@@ -1,0 +1,33 @@
+name: Review governance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy-files:
+    name: Verify review and maintenance policy files
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Require explicit review and verification policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s REVIEW.md
+          test -s .claude/skills/verify/SKILL.md
+          test -s .claude/skills/steward/SKILL.md
+          grep -qi human REVIEW.md
+          grep -qi rollback .claude/skills/steward/SKILL.md
+          echo 'Governance policy files are present and contain required safeguards.'
