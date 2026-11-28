@@ -28,6 +28,7 @@ jobs:
           test -s REVIEW.md
           test -s .claude/skills/verify/SKILL.md
           test -s .claude/skills/steward/SKILL.md
+          test -s .claude/skills/review/SKILL.md
           grep -qi human REVIEW.md
           grep -qi rollback .claude/skills/steward/SKILL.md
           echo 'Governance policy files are present and contain required safeguards.'
