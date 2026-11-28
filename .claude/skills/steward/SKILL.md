@@ -13,3 +13,12 @@ disable-model-invocation: true
 - Preserve all domain-specific safeguards in REVIEW.md. Escalate security, privacy, financial, clinical, architectural, or ambiguous decisions to a human.
 - Make at most three attempts per issue, then stop and report evidence.
 - Report changed files, commands run, results, unresolved risks, and rollback instructions.
+
+
+## Decision ownership and evidence
+- Require a task brief and definition of done; ask for clarification rather than inventing intent.
+- Record defaults, assumptions, alternatives rejected, scope interpretations, and irreversible implications.
+- Require a verification report distinguishing passed checks from exercised behaviors and stating each check's blind spots.
+- Request a fresh-context review of the exact commit using base-branch REVIEW.md; the authoring session cannot approve its own work.
+- Include a short owner comprehension quiz for material changes; it is not an approval substitute.
+- Keep PRs small. Stop after three failed repair attempts and escalate with logs.
