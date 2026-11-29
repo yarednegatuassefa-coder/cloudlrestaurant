@@ -537,3 +537,53 @@ img{height:auto}
     bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* Cloud L homepage brand finish: restrained liquid-metal sheen on the header logo. */
+.site-brand{
+  position:relative;
+  isolation:isolate;
+}
+.site-brand::after{
+  position:absolute;
+  inset:4px 6px 4px 0;
+  z-index:1;
+  content:"";
+  pointer-events:none;
+  background:linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(255,255,255,.04) 27%,
+    rgba(255,255,255,.78) 43%,
+    rgba(226,177,133,.56) 49%,
+    rgba(255,255,255,.12) 56%,
+    transparent 72%
+  );
+  background-size:230% 100%;
+  background-position:120% 0;
+  opacity:0;
+  mix-blend-mode:screen;
+  -webkit-mask-image:url("/assets/restaurant/cloud-l-trading-logo.png");
+  mask-image:url("/assets/restaurant/cloud-l-trading-logo.png");
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-position:left center;
+  mask-position:left center;
+  -webkit-mask-size:contain;
+  mask-size:contain;
+  animation:cloudl-logo-liquid-sheen 6s ease-in-out 1.1s infinite;
+}
+.site-brand img{
+  backface-visibility:hidden;
+  transform-origin:left center;
+}
+@keyframes cloudl-logo-liquid-sheen{
+  0%,12%{background-position:120% 0;opacity:0}
+  22%{opacity:.72}
+  48%{background-position:-30% 0;opacity:.58}
+  58%,100%{background-position:-30% 0;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-brand::after{animation:none;opacity:0}
+  .site-brand img{transition:none}
+}
