@@ -587,3 +587,15 @@ img{height:auto}
   .site-brand::after{animation:none;opacity:0}
   .site-brand img{transition:none}
 }
+
+/* Ordering-flow hierarchy: inspired by shipped checkout patterns, with no external assets. */
+.checkout-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:0;list-style:none}
+.checkout-progress li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px;min-width:0;color:#9a9187;font-size:8px;line-height:1.2}
+.checkout-progress li span{display:grid;width:19px;height:19px;place-items:center;border:1px solid #d8ccbd;border-radius:50%;font-size:8px}
+.checkout-progress li strong{font-weight:600}
+.checkout-progress li.is-current{color:#6f4837}
+.checkout-progress li.is-current span{border-color:#a8664d;background:#a8664d;color:#fffaf2}
+.checkout-choice label{transition:border-color .16s ease,background-color .16s ease,transform .16s ease}
+.checkout-choice label.is-selected{transform:translateY(-1px)}
+@media (prefers-reduced-motion: reduce){.checkout-choice label{transition:none}.checkout-choice label.is-selected{transform:none}}
+@media (max-width:360px){.checkout-progress li{grid-template-columns:1fr;text-align:center}.checkout-progress li span{margin-inline:auto}}
