@@ -35,3 +35,13 @@
 - **Verification:** CloudL Harness CI passed: harness preflight, lint, API tests and production build. Playwright workflow passed: migration smoke tests, API validation tests, E2E/visual regression and PWA/offline privacy smoke test.
 - **Scope:** Notification dispatcher regression tests use a synthetic injected sender. No real SMS was sent and no provider was enabled.
 - **Remaining:** Live customer-order acceptance and SMS provider contract verification remain outstanding. Do not describe SMS delivery as operational.
+
+## 2026-12-01 — DESIGN-ORDERING-FLOW-001
+- **Objective:** Apply the first active design-resource slice to the Cloud L customer ordering flow: make the request path easier to scan from cart review to guest details while preserving human review and payment safeguards.
+- **Branch:** `feat/cloudl-ordering-flow` (PR not yet created).
+- **References:** Mobbin for shipped cart/checkout flow hierarchy and explicit state language; Iconly for icon-system/licensing awareness without copying assets; 60fps for restrained selected-state feedback only. Full specification: `docs/design-research/cloudl-ordering-flow.md`.
+- **Changed:** `src/components/CheckoutForm.tsx` adds an accessible three-step request path (`Your order`, `Request details`, `Staff review`) that reflects review/details/sending states. `src/site.css` adds responsive progress styling, subtle selection feedback, and a reduced-motion override. No external assets or dependencies were added.
+- **Safeguards preserved:** No changes to order payloads, fulfillment values, payment options, tracking tokens, idempotency, server validation, customer-data handling, or tenant boundaries. Submission remains a request awaiting staff confirmation.
+- **Verification:** `npm run harness:check` passed; `npm run test:api` passed (58/58); `git diff --check` passed.
+- **Blocked checks:** `npm run architecture:check` and `npm run build`/`npm run test:pwa` could not run because this checkout has no installed TypeScript/Vite dev dependencies; `npm run lint` could not run because `oxlint` is not installed. `npm run test:e2e` was not run because the build/toolchain is unavailable. No dependencies were installed.
+- **Next action:** Review the branch diff and open a PR for UI review. Do not merge or deploy this UI change without separate authorization.
