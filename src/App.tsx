@@ -28,8 +28,6 @@ const routeLoadingFallback = (
 
 const featured = [
   {
-    number: "01",
-    label: "Guest favorite",
     name: "Beyaynetu",
     amharic: "በያይነቱ",
     price: "450",
@@ -37,8 +35,6 @@ const featured = [
     alt: "Colorful Ethiopian fasting platter with a variety of vegetable stews",
   },
   {
-    number: "02",
-    label: "House classic",
     name: "Tibs",
     amharic: "ጥብስ",
     price: "500",
@@ -46,8 +42,6 @@ const featured = [
     alt: "A rich Ethiopian tibs dish served fresh",
   },
   {
-    number: "03",
-    label: "For the table",
     name: "Special Pizza",
     amharic: "ስፔሻል ፒዛ",
     price: "700",
@@ -318,7 +312,6 @@ function App() {
 
           <div className="hero-content">
             <div className="hero-copy">
-              <p className="eyebrow eyebrow--light"><span />A table for every mood</p>
               <h1>Ethiopian<br /><em>food for Addis.</em></h1>
               <p className="hero-lede">Find Cloud L in Kebena, Addis Ababa for Ethiopian injera platters, fasting-friendly dishes, tibs, and familiar favorites.</p>
               <div className="hero-buttons">
@@ -326,32 +319,25 @@ function App() {
                 <a className="button button--ghost" href={mapSearchUrl} target="_blank" rel="noreferrer" aria-label="Get directions to Cloud L in Kebena, Addis Ababa">Get directions <span aria-hidden="true">↗</span></a>
               </div>
               <div className="hero-proof" aria-label="Restaurant highlights">
-                <span><i>✳</i>43 dishes</span>
-                <span><i>◉</i>Fasting-friendly</span>
-                <span><i>✦</i>Made to share</span>
+                <span>43 dishes</span>
+                <span>Fasting-friendly</span>
+                <span>Made to share</span>
               </div>
               <ArifPayStatus variant="hero" />
             </div>
             <div className="hero-visual">
               <img className="hero-food" src="/assets/restaurant/hero-ethiopian.webp" {...responsiveImageProps("/assets/restaurant/hero-ethiopian.webp", [480, 960], "(max-width: 650px) calc(100vw - 80px), (max-width: 1200px) 42vw, 438px")} alt="A generous Ethiopian platter of colorful stews and injera" fetchPriority="high" decoding="async" />
-              <div className="hero-note"><small>Today at Cloud L</small><strong>Come hungry.<br />Leave lighter.<span>✦</span></strong></div>
-              <div className="hours-card"><small>Open daily</small><strong>◷ &nbsp;7:00 — 21:00</strong><span>⌖ &nbsp;Queen Elizabeth II St · Kebena</span></div>
             </div>
           </div>
-          <div className="hero-footerline"><span>Cloud L</span><i /> <span>Kebena · Addis Ababa · Ethiopia</span></div>
         </section>
 
         <section className="story-section content-wrap" id="story">
-          <div className="story-rail">The Cloud L feeling</div>
           <div className="story-copy">
-            <p className="eyebrow"><span />A generous kind of welcome</p>
-            <h2>Your neighborhood table,<br />with a little more feeling.<br /><em>እንኳን ደህና መጡ</em></h2>
+            <h2>Your neighborhood table, with a little more feeling.</h2>
             <p className="story-text">At our table in Kebena, Addis Ababa, Ethiopian cooking brings people together over food that feels familiar, vibrant, and full of care. Start with injera and tibs, share a fasting platter or pizza, and finish with something warm.</p>
-            <p className="story-signoff">Made for Addis, with love <span>✦</span></p>
           </div>
           <figure className="story-photo-wrap">
             <img src="/assets/restaurant/coffee-dessert.webp" {...responsiveImageProps("/assets/restaurant/coffee-dessert.webp", [480, 960], "(max-width: 680px) 92vw, 38vw")} alt="A traditional Ethiopian coffee moment at Cloud L" loading="lazy" decoding="async" />
-            <figcaption><span>Slow moments</span><i /> <span>Fast plates</span></figcaption>
           </figure>
         </section>
 
@@ -359,7 +345,6 @@ function App() {
           <div className="content-wrap shortlist-inner">
             <div className="shortlist-heading">
               <div>
-                <p className="eyebrow"><span />Start here</p>
                 <h2 id="shortlist-title">The Cloud L <em>shortlist</em></h2>
                 <p>የቀኑ ምርጥ · A few favorites to begin with.</p>
               </div>
@@ -367,14 +352,11 @@ function App() {
             </div>
             <div className="featured-grid">
               {featured.map((dish) => (
-                <article className="featured-card" key={dish.number}>
+                <article className="featured-card" key={dish.name}>
                   <div className="featured-photo">
                     <img src={dish.image} {...responsiveImageProps(dish.image, [480, 960], "(max-width: 680px) calc(100vw - 36px), (max-width: 760px) 46vw, 32vw")} alt={dish.alt} loading="lazy" decoding="async" />
-                    <span className="featured-number">{dish.number}</span>
-                    <span className="featured-image-caption">Cloud L · Signature selection</span>
                   </div>
                   <div className="featured-details">
-                    <p>{dish.label}</p>
                     <div className="featured-details__main"><div><h3>{dish.name}</h3><span lang="am">{dish.amharic}</span></div><strong>{dish.price}<small> ETB</small></strong></div>
                     <button
                       className="featured-add"
@@ -398,7 +380,6 @@ function App() {
 
         <section className="menu-intro content-wrap" aria-labelledby="menu-intro-title">
           <div>
-            <p className="eyebrow"><span />The full table</p>
             <h2 id="menu-intro-title">Choose your <em>mood.</em></h2>
           </div>
           <p>43 dishes, shown in English and Amharic.<br />Prices in ETB · Fasting choices are plant-based.</p>
@@ -410,8 +391,7 @@ function App() {
         <section className="visit-section" id="visit" aria-labelledby="visit-heading">
           <div className="visit-inner content-wrap">
             <div className="visit-copy">
-              <p className="eyebrow"><span />Plan a visit</p>
-              <h2 id="visit-heading">Your table is<br /><em>waiting.</em></h2>
+              <h2 id="visit-heading">Your table is waiting.</h2>
               <p>Come share Ethiopian favorites, fasting-friendly plates, and familiar comfort food at Cloud L in Kebena.</p>
               <div className="visit-meta">
                 <p><strong>Find us</strong><span>Queen Elizabeth II Street, Kebena · Addis Ababa</span></p>
@@ -422,7 +402,6 @@ function App() {
               <div className="visit-card__brand">
                 <img src="/assets/restaurant/cloud-l-trading-logo.png" alt="Cloud L Trading P.L.C." />
               </div>
-              <p className="visit-card__eyebrow">Cloud L · Kebena</p>
               <h3>Find our table.</h3>
               <address>Queen Elizabeth II Street<br />Kebena · Addis Ababa · Ethiopia</address>
               <div className="visit-links">

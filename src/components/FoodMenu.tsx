@@ -6,7 +6,6 @@ import { responsiveImageProps } from "./responsiveImageProps";
 type Item = { en: string; am: string; price: string; breakfast?: boolean };
 type Section = {
   id: string;
-  eyebrow: string;
   title: string;
   am: string;
   description: string;
@@ -21,7 +20,7 @@ type FoodMenuProps = {
   favoriteIds?: string[];
   onToggleFavorite?: (id: string) => void;
 };
-type DishImage = { src: string; alt: string; illustrative: boolean };
+type DishImage = { src: string; alt: string };
 
 const MENU_LAST_UPDATED = "21 October 2026";
 
@@ -31,143 +30,25 @@ function foodItemOrderId(sectionId: string, name: string) {
   return `food-${sectionId}-${slug}`;
 }
 
-// The 22 generated entries from mapping.json are embedded here so this file
-// works without a separate JSON import or TypeScript configuration change.
-// Generated images are illustrative, not photographs of Cloud L's actual food.
+// Only the three confirmed Cloud L dish photographs are shown beside menu items.
 const dishImages: Record<string, DishImage> = {
-  Dulet: {
-    src: "/assets/restaurant/dishes/dulet.webp",
-    alt: "Illustrative image of Ethiopian dulet served in a small ceramic dish.",
-    illustrative: true,
-  },
-  "Kuanta Firfir": {
-    src: "/assets/restaurant/dishes/kuanta-firfir.webp",
-    alt: "Illustrative image of kuanta firfir, injera mixed with dried meat.",
-    illustrative: true,
-  },
-  "Tibs Firfir": {
-    src: "/assets/restaurant/dishes/tibs-firfir.webp",
-    alt: "Illustrative image of tibs firfir, tibs with injera.",
-    illustrative: true,
-  },
-  "Enkulal Firfir": {
-    src: "/assets/restaurant/dishes/enkulal-firfir.webp",
-    alt: "Illustrative image of enkulal firfir, scrambled egg with injera.",
-    illustrative: true,
-  },
-  "Bozena Shiro": {
-    src: "/assets/restaurant/dishes/bozena-shiro.webp",
-    alt: "Illustrative image of bozena shiro with meat.",
-    illustrative: true,
-  },
-  Firfir: {
-    src: "/assets/restaurant/dishes/firfir.webp",
-    alt: "Illustrative image of plant-based Ethiopian firfir.",
-    illustrative: true,
-  },
-  "Dirkosh Firfir": {
-    src: "/assets/restaurant/dishes/dirkosh-firfir.webp",
-    alt: "Illustrative image of fasting dirkosh firfir.",
-    illustrative: true,
-  },
-  "Shiro Feses": {
-    src: "/assets/restaurant/dishes/shiro-feses.webp",
-    alt: "Illustrative image of plant-based shiro feses.",
-    illustrative: true,
-  },
-  Tegabino: {
-    src: "/assets/restaurant/dishes/tegabino.webp",
-    alt: "Illustrative image of plant-based Ethiopian tegabino.",
-    illustrative: true,
-  },
-  "Telba Fitfit": {
-    src: "/assets/restaurant/dishes/telba-fitfit.webp",
-    alt: "Illustrative image of plant-based telba fitfit.",
-    illustrative: true,
-  },
-  "Shiro Fitfit": {
-    src: "/assets/restaurant/dishes/shiro-fitfit.webp",
-    alt: "Illustrative image of plant-based shiro fitfit.",
-    illustrative: true,
-  },
-  "Rice with Vegetables": {
-    src: "/assets/restaurant/dishes/rice-with-vegetables.webp",
-    alt: "Illustrative image of fasting rice with vegetables.",
-    illustrative: true,
-  },
-  "Macaroni with Tomato Sauce": {
-    src: "/assets/restaurant/dishes/macaroni-with-tomato-sauce.webp",
-    alt: "Illustrative image of macaroni with tomato sauce.",
-    illustrative: true,
-  },
-  "Timatim Kurte (Tomato Salad)": {
-    src: "/assets/restaurant/dishes/timatim-kurte-tomato-salad.webp",
-    alt: "Illustrative image of Timatim Kurte tomato salad.",
-    illustrative: true,
-  },
-  "Pasta with Tomato Sauce": {
-    src: "/assets/restaurant/dishes/pasta-with-tomato-sauce.webp",
-    alt: "Illustrative image of pasta with tomato sauce.",
-    illustrative: true,
-  },
-  "Pasta with Vegetables": {
-    src: "/assets/restaurant/dishes/pasta-with-vegetables.webp",
-    alt: "Illustrative image of plant-based pasta with vegetables.",
-    illustrative: true,
-  },
-  Chechebsa: {
-    src: "/assets/restaurant/dishes/chechebsa.webp",
-    alt: "Illustrative image of plant-based Ethiopian chechebsa.",
-    illustrative: true,
-  },
-  Fatira: {
-    src: "/assets/restaurant/dishes/fatira.webp",
-    alt: "Illustrative image of plain fasting Ethiopian fatira.",
-    illustrative: true,
-  },
-  "Cheese Pizza": {
-    src: "/assets/restaurant/dishes/cheese-pizza.webp",
-    alt: "Illustrative image of a plain cheese pizza.",
-    illustrative: true,
-  },
-  "Margherita Pizza": {
-    src: "/assets/restaurant/dishes/margherita-pizza.webp",
-    alt: "Illustrative image of Margherita pizza with tomato, mozzarella, and basil.",
-    illustrative: true,
-  },
-  "Tuna Pizza": {
-    src: "/assets/restaurant/dishes/tuna-pizza.webp",
-    alt: "Illustrative image of tuna pizza.",
-    illustrative: true,
-  },
-  "French Fries": {
-    src: "/assets/restaurant/dishes/french-fries.webp",
-    alt: "Illustrative image of plain French fries.",
-    illustrative: true,
-  },
-
-  // Keep these three existing dish photos in their original location.
   Beyaynetu: {
     src: "/assets/restaurant/dish-beyaynetu.webp",
     alt: "A vibrant Ethiopian fasting platter served on injera",
-    illustrative: false,
   },
   Tibs: {
     src: "/assets/restaurant/dish-tibs.webp",
     alt: "Ethiopian tibs served in a traditional dish",
-    illustrative: false,
   },
   "Special Pizza": {
     src: "/assets/restaurant/dish-special-pizza.webp",
     alt: "Cloud L special pizza",
-    illustrative: false,
   },
 };
 
 const sections: Section[] = [
   {
     id: "non-fasting",
-    eyebrow: "01 / Ethiopian table",
     title: "Ethiopian Non-Fasting Foods",
     am: "የፍስክ ምግቦች",
     description: "The deep, generous flavors of the Ethiopian table — seasoned, soulful, and meant to share.",
@@ -192,7 +73,6 @@ const sections: Section[] = [
   },
   {
     id: "fasting",
-    eyebrow: "02 / Plant-forward",
     title: "Ethiopian Fasting Foods",
     am: "የጾም ምግቦች",
     description: "Bright, vegetable-rich plates and comforting sauces that let every ingredient speak.",
@@ -223,7 +103,6 @@ const sections: Section[] = [
   },
   {
     id: "american",
-    eyebrow: "03 / Familiar favorites",
     title: "American Foods",
     am: "አሜሪካዊ ምግቦች",
     description: "Crisp, comforting, and made to order — from loaded pizzas to the perfect club sandwich.",
@@ -250,20 +129,6 @@ const mutedNote = {
   opacity: 0.75,
   letterSpacing: "0.02em",
 } as const;
-
-const breakfastTag = {
-  display: "inline-block",
-  marginLeft: "8px",
-  padding: "1px 8px",
-  border: "1px solid currentColor",
-  borderRadius: "999px",
-  fontSize: "0.65rem",
-  fontWeight: 600,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase" as const,
-  opacity: 0.75,
-  verticalAlign: "middle",
-};
 
 export default function FoodMenu({
   onAddToOrder,
@@ -332,10 +197,8 @@ export default function FoodMenu({
             <section className="fm__category" key={section.id} id={section.id}>
               <div className="fm__visual">
                 <img src={section.image} {...responsiveImageProps(section.image, [480, 960], "(max-width: 680px) calc(100vw - 36px), (max-width: 900px) 40vw, 36vw")} alt={section.imageAlt} loading="lazy" decoding="async" />
-                <span>{section.eyebrow}</span>
               </div>
               <div className="fm__category-content">
-                <p className="fm__eyebrow">{section.eyebrow}</p>
                 <h2>{section.title}</h2>
                 <p className="fm__amharic" lang="am">{section.am}</p>
                 <p className="fm__description">{section.description}</p>
@@ -381,31 +244,12 @@ export default function FoodMenu({
                                   objectFit: "cover",
                                 }}
                               />
-                              {dishImage.illustrative && (
-                                <span
-                                  aria-label="Illustrative image, not a photograph of the actual dish"
-                                  style={{
-                                    position: "absolute",
-                                    left: "3px",
-                                    bottom: "3px",
-                                    padding: "2px 4px",
-                                    borderRadius: "3px",
-                                    background: "rgba(40, 42, 49, 0.9)",
-                                    color: "#fffaf2",
-                                    fontSize: "8px",
-                                    lineHeight: 1.2,
-                                    whiteSpace: "nowrap",
-                                  }}
-                                >
-                                  Illustrative
-                                </span>
-                              )}
                             </div>
                           )}
                           <div className="fm__item-name">
                             <strong>
                               {item.en}
-                              {item.breakfast && <span style={breakfastTag}>Breakfast</span>}
+                              {item.breakfast && <span className="fm__breakfast">Breakfast</span>}
                             </strong>
                             <span lang="am">{item.am}</span>
                             {isSoldOut && <span className="menu-sold-out">Sold out</span>}

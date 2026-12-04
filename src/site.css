@@ -599,3 +599,82 @@ img{height:auto}
 .checkout-choice label.is-selected{transform:translateY(-1px)}
 @media (prefers-reduced-motion: reduce){.checkout-choice label{transition:none}.checkout-choice label.is-selected{transform:none}}
 @media (max-width:360px){.checkout-progress li{grid-template-columns:1fr;text-align:center}.checkout-progress li span{margin-inline:auto}}
+
+/* Shared type and spacing refinement for the Cloud L guest and staff surfaces. */
+:root{
+  --font-body:"DM Sans","Noto Sans Ethiopic",sans-serif;
+  --font-heading:"Playfair Display",Georgia,"Times New Roman",serif;
+  --type-small:.875rem;
+  --type-body:1rem;
+  --type-large:1.125rem;
+  --section-space:clamp(5rem,9vw,8rem);
+  --serif:var(--font-heading);
+  font-family:var(--font-body);
+  font-weight:400;
+}
+body,button,input,select,textarea{font-family:var(--font-body)}
+body{font-weight:400;line-height:1.55}
+h1,h2,h3,h4{
+  font-family:var(--font-heading);
+  font-style:normal;
+  font-weight:500;
+  text-wrap:balance;
+}
+h1,h2{letter-spacing:-.045em;line-height:1.03}
+h3{letter-spacing:-.025em;line-height:1.15}
+h4{letter-spacing:-.015em;line-height:1.3}
+h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
+
+/* Keep the wordmark and real photography as the hero's only visual focus. */
+.hero-visual::after,.featured-photo::after{display:none}
+.hero-food{filter:none;box-shadow:0 24px 54px rgba(0,0,0,.22)}
+.hero-visual:hover .hero-food{filter:none;transform:none}
+.hero-proof{gap:0;margin-top:34px;padding-top:17px;border-top:1px solid rgba(255,255,255,.18);font-size:12px;line-height:1.5}
+.hero-proof span{gap:0;padding-inline:13px;border-right:1px solid rgba(255,255,255,.22)}
+.hero-proof span:first-child{padding-left:0}
+.hero-proof span:last-child{border-right:0}
+.hero-copy h1{font-size:clamp(3.75rem,7.8vw,7rem);letter-spacing:-.06em;line-height:.96;text-wrap:balance}
+.hero-lede{max-width:430px;font-size:16px;line-height:1.65}
+.story-section{padding-block:var(--section-space)}
+.story-copy h2,.shortlist-heading h2,.menu-intro h2,.visit-section h2{font-family:var(--font-heading);font-weight:500;letter-spacing:-.05em;line-height:1.04;text-wrap:balance}
+.story-copy h2{font-size:clamp(2.5rem,4.8vw,4.4rem)}
+.story-text{font-size:16px;line-height:1.75}
+.shortlist-section{padding-block:var(--section-space)}
+.shortlist-heading{margin-bottom:36px}
+.shortlist-heading h2,.menu-intro h2{font-size:clamp(2.5rem,4.8vw,4.25rem)}
+.shortlist-heading>div>p:last-child,.menu-intro>p{font-size:14px;line-height:1.65}
+.featured-photo{aspect-ratio:1.28}
+.featured-details{padding:20px 18px 22px}
+.featured-details h3{font-size:20px;font-weight:500;letter-spacing:-.025em;line-height:1.2}
+.featured-details__main>div>span{font-size:13px}
+.featured-add{font-size:11px;font-weight:500;letter-spacing:.04em}
+.menu-intro{padding-top:var(--section-space);padding-bottom:26px}
+.fm__sections{gap:var(--section-space)}
+.fm__category-content h2{font-size:clamp(2rem,3.6vw,3rem);font-weight:500;letter-spacing:-.045em;line-height:1.04}
+.fm__description{font-size:14px;line-height:1.7}
+.fm__item{min-height:64px}
+.fm__item-name strong{font-size:14px;font-weight:500;line-height:1.35}
+.fm__item-name span{font-size:12px;line-height:1.45}
+.fm__price{font-size:13px;font-weight:500}
+.fm__breakfast{margin-left:7px;color:#826b58;font-size:11px;font-weight:400}
+.visit-inner{padding-block:var(--section-space)}
+.visit-section h2{font-size:clamp(3rem,6vw,5.5rem)}
+.visit-copy>p:not(.eyebrow){font-size:16px;line-height:1.7}
+.visit-card h3{font-size:24px;font-weight:500;letter-spacing:-.035em}
+.tracking-card>h1,.staff-heading h1,.staff-login h1{font-family:var(--font-heading);font-weight:500;letter-spacing:-.05em;line-height:1.04;text-wrap:balance}
+.staff-order>header h2,.tracking-summary h2,.tracking-history h2,.telebirr-card h2{font-family:var(--font-heading);font-weight:500;letter-spacing:-.025em}
+.staff-order>header h2{font-size:19px}
+
+@media(max-width:680px){
+  .hero-copy h1{font-size:clamp(3.4rem,14vw,5.2rem);line-height:.98;letter-spacing:-.055em}
+  .hero-lede,.story-text,.visit-copy>p:not(.eyebrow){font-size:15px}
+  .hero-proof{flex-wrap:wrap;row-gap:9px;font-size:11px}
+  .hero-proof span{padding-inline:9px}
+  .hero-proof span:first-child{padding-left:0}
+  .story-copy h2,.shortlist-heading h2,.menu-intro h2{font-size:clamp(2.35rem,10vw,3.35rem)}
+  .featured-grid{gap:24px}
+  .featured-photo{aspect-ratio:1.4}
+  .featured-details{padding:15px 14px 17px}
+  .fm__item-name strong{font-size:13px}
+  .fm__price{font-size:12px}
+}
