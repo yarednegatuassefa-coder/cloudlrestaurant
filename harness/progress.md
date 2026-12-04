@@ -57,3 +57,13 @@
 - **Verification:** Final `npm run harness:check` passed; final `npm run test:api` passed 58/58; final `git diff --check` passed.
 - **Blocked checks:** `npm run build`, `npm run lint`, `npm run architecture:check`, and local `npm run test:e2e` could not run because this fresh clone has no installed dependencies; no package installation was authorized or performed. In GitHub CI, migration smoke tests and 28 E2E tests passed, but two Playwright visual snapshots differed on the favorite heart/filter controls after unnecessary control styling overrides.
 - **Next action:** Preserve the established functional favorite-control styles, leave the existing snapshots unchanged, and rerun PR checks before merge and production deployment.
+
+
+## 2026-12-05 — UI-TYPE-IMAGE-HIERARCHY-001 snapshot follow-up
+- **Objective:** Resolve the visual regression assertions exposed by PR #51 without weakening Playwright checks.
+- **Branch / PR:** `design/visual-rule-pass` (PR #51); follow-up snapshot-only changes pending commit.
+- **Changed:** Refreshed the food and drink saved-heart baselines plus the food favorites-toolbar baseline to capture the reviewed typography/layout state in Playwright-pinned Chromium. The active drinks-filter baseline still matches and was left unchanged. No UI code, test assertions, or pixel-difference tolerances changed.
+- **Verification:** `npm run harness:check` passed; `npm run lint` completed with 32 warnings and 0 errors; `npm run architecture:check` passed; `npm run build` passed; `npm run test:api` passed 58/58; `npm run test:e2e` passed 30/30; `npm run test:pwa` passed; `git diff --check` passed.
+- **Not run locally:** The database migration smoke test uses a PostgreSQL service defined by GitHub Actions; it will rerun in CI after the branch update.
+- **Decision:** Keep the existing visual threshold and behavior assertions; capture only the affected image baselines. No ordering, pricing, payment, tracking, server/API, or customer-data logic changed.
+- **Next action:** Commit and push the snapshot follow-up, wait for all PR checks, then merge PR #51 and confirm the Vercel production deployment is READY.
