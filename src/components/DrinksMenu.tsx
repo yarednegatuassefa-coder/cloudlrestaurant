@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import "./DrinksMenu.css";
 import FavoriteButton from "./FavoriteButton";
-import { responsiveImageProps } from "./responsiveImageProps";
 
 export type DrinkCategory =
   | "Soft drinks & bottled water"
@@ -26,8 +25,6 @@ export type DrinkMenuItem = {
   variants?: DrinkVariant[];
   /** Wine subheading; not a claim about grape, appellation, or origin. */
   subsection?: "Named selections" | "Reserve & international bottles";
-  imageSrc?: string;
-  imageAlt?: string;
   description?: string;
 };
 
@@ -49,8 +46,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ሶዳ",
     category: "Soft drinks & bottled water",
     price: 70,
-    imageSrc: "/assets/drinks/soda.jpg",
-    imageAlt: "Chilled sparkling soda in a clear glass",
   },
   {
     id: "ambo",
@@ -58,8 +53,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "አምቦ ውሃ",
     category: "Soft drinks & bottled water",
     price: 50,
-    imageSrc: "/assets/drinks/ambo.jpg",
-    imageAlt: "Sparkling mineral water in a clear bottle and glass",
   },
 
   {
@@ -68,8 +61,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ሻይ",
     category: "Tea & infusions",
     price: 40,
-    imageSrc: "/assets/drinks/tea.jpg",
-    imageAlt: "Traditional black tea in a clear glass cup",
   },
   {
     id: "peanut-tea",
@@ -77,8 +68,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "የኦቾሎኒ ሻይ",
     category: "Tea & infusions",
     price: 70,
-    imageSrc: "/assets/drinks/peanut-tea.jpg",
-    imageAlt: "Tea served with roasted peanuts on the side",
   },
   {
     id: "keshir-ginger-tea",
@@ -86,8 +75,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ቀሽር ሻይ",
     category: "Tea & infusions",
     price: 60,
-    imageSrc: "/assets/drinks/keshir-ginger-tea.jpg",
-    imageAlt: "Amber ginger tea with fresh ginger on the saucer",
   },
   {
     id: "special-tea",
@@ -95,8 +82,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ልዩ ሻይ",
     category: "Tea & infusions",
     price: 90,
-    imageSrc: "/assets/drinks/special-tea.jpg",
-    imageAlt: "A cup of spiced special tea",
   },
   {
     id: "lemon-tea",
@@ -104,8 +89,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "የሎሚ ሻይ",
     category: "Tea & infusions",
     price: 60,
-    imageSrc: "/assets/drinks/lemon-tea.jpg",
-    imageAlt: "Hot tea served with a slice of lemon",
   },
 
   {
@@ -114,8 +97,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ማኪያቶ",
     category: "Coffee & milk drinks",
     price: 70,
-    imageSrc: "/assets/drinks/macchiato.jpg",
-    imageAlt: "Ethiopian macchiato with steamed milk in a small glass cup",
   },
   {
     id: "coffee",
@@ -123,8 +104,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ቡና",
     category: "Coffee & milk drinks",
     price: 60,
-    imageSrc: "/assets/drinks/coffee.jpg",
-    imageAlt: "Rich black Ethiopian coffee in a small cup",
   },
   {
     id: "spiris",
@@ -132,8 +111,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ስፕሪስ",
     category: "Coffee & milk drinks",
     price: 60,
-    imageSrc: "/assets/drinks/spiris.jpg",
-    imageAlt: "Layered Ethiopian Spiris with tea below and coffee above",
     description: "A 50/50 mix of black tea and strong coffee, traditionally served sweetened.",
   },
   {
@@ -142,8 +119,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ካፑቺኖ",
     category: "Coffee & milk drinks",
     price: 130,
-    imageSrc: "/assets/drinks/cappuccino.jpg",
-    imageAlt: "Cappuccino with simple latte art in a ceramic cup",
   },
   {
     id: "milk",
@@ -151,8 +126,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ወተት",
     category: "Coffee & milk drinks",
     price: 80,
-    imageSrc: "/assets/drinks/milk.jpg",
-    imageAlt: "A glass of fresh milk",
   },
 
   {
@@ -161,8 +134,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ድራፍት ቢራ",
     category: "Beer",
     price: 65,
-    imageSrc: "/assets/drinks/draft-beer.jpg",
-    imageAlt: "Freshly poured amber draft beer with a foamy head",
   },
   {
     id: "beer",
@@ -170,8 +141,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ቢራ",
     category: "Beer",
     price: 110,
-    imageSrc: "/assets/drinks/beer.jpg",
-    imageAlt: "A chilled unbranded beer bottle beside a glass of lager",
   },
   {
     id: "special-beer",
@@ -179,8 +148,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ልዩ ቢራ",
     category: "Beer",
     price: 150,
-    imageSrc: "/assets/drinks/special-beer.jpg",
-    imageAlt: "Golden special beer in a stemmed glass",
   },
 
   {
@@ -251,8 +218,6 @@ export type DrinksMenuProps = {
   onAddToOrder?: (item: DrinkOrderSelection) => void;
   /** Optional currency label, e.g. "ETB". Defaults to no suffix. */
   currencySuffix?: string;
-  /** Map drink IDs plus `wine-category` to WebDev-managed image URLs. */
-  imageUrlById?: Partial<Record<string, string>>;
   soldOutItemIds?: Set<string>;
   favoriteIds?: string[];
   onToggleFavorite?: (id: string) => void;
@@ -264,7 +229,6 @@ const formatPrice = (price: number, currencySuffix: string) =>
 export default function DrinksMenu({
   onAddToOrder,
   currencySuffix = "",
-  imageUrlById = {},
   soldOutItemIds = new Set<string>(),
   favoriteIds = [],
   onToggleFavorite,
@@ -331,7 +295,6 @@ export default function DrinksMenu({
     <section className="drinks-menu" id="drinks" aria-labelledby="drinks-menu-title">
       <div className="drinks-menu__inner">
         <header className="drinks-menu__header">
-          <p className="drinks-menu__eyebrow">CLOUD L · ADDIS ABABA</p>
           <div className="drinks-menu__heading-row">
             <div>
               <h2 className="drinks-menu__title" id="drinks-menu-title">
@@ -422,18 +385,7 @@ export default function DrinksMenu({
                       </h3>
                       <p className="drinks-menu__category-amharic" lang="am">{nameAmharic}</p>
                     </div>
-                    {id === "Wine" ? (
-                      <img
-                        className="drinks-menu__wine-visual"
-                        src={imageUrlById["wine-category"] ?? "/assets/drinks/wine-category.jpg"}
-                        {...responsiveImageProps(imageUrlById["wine-category"] ?? "/assets/drinks/wine-category.jpg", [240, 480], "(max-width: 600px) 108px, 208px")}
-                        alt="Two unbranded wine glasses, one red and one white"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span aria-hidden="true" />
-                    )}
+                    <span aria-hidden="true" />
                   </div>
 
                   {subgroups.map((subgroup) => {
@@ -459,17 +411,6 @@ export default function DrinksMenu({
                                 className={`drinks-menu__card${item.category === "Wine" ? " drinks-menu__card--text-only" : ""}`}
                                 key={item.id}
                               >
-                                {item.imageSrc && (
-                                  <div className="drinks-menu__photo">
-                                    <img
-                                      src={imageUrlById[item.id] ?? item.imageSrc}
-                                      {...responsiveImageProps(imageUrlById[item.id] ?? item.imageSrc, [480, 960], "(max-width: 600px) 36vw, (max-width: 900px) 48vw, 34vw")}
-                                      alt={`${item.imageAlt ?? item.name} / ${item.name} — ${item.nameAmharic}`}
-                                      loading="lazy"
-                                      decoding="async"
-                                    />
-                                  </div>
-                                )}
                                 <div className="drinks-menu__card-body">
                                   <div className="drinks-menu__card-heading">
                                     <div className="drinks-menu__card-copy">

@@ -45,3 +45,15 @@
 - **Verification:** `npm run harness:check` passed; `npm run test:api` passed (58/58); `git diff --check` passed.
 - **Blocked checks:** `npm run architecture:check` and `npm run build`/`npm run test:pwa` could not run because this checkout has no installed TypeScript/Vite dev dependencies; `npm run lint` could not run because `oxlint` is not installed. `npm run test:e2e` was not run because the build/toolchain is unavailable. No dependencies were installed.
 - **Next action:** Review the branch diff and open a PR for UI review. Do not merge or deploy this UI change without separate authorization.
+
+
+## 2026-12-05 — UI-TYPE-IMAGE-HIERARCHY-001
+- **Objective:** Apply the requested restrained typography, heading balance, spacing, and image-authenticity rules to the existing Cloud L guest-facing experience without changing brand colors or customer/staff workflows.
+- **Branch / commit:** `main`; local working tree only, no commit created.
+- **Changed:** `src/App.tsx`, `src/components/FoodMenu.tsx`, `src/components/DrinksMenu.tsx`, `src/components/DrinksMenu.css`, `src/index.css`, `src/site.css`.
+- **Design decisions:** Removed decorative hero/card labels, overlays, image stamps, italic-heading accents, and redundant category micro-labels. Standardized the shared DM Sans / Playfair Display pairing, 400 body / 500 headings, balanced heading wrapping, tighter large-heading leading/tracking, smaller menu-card titles, more legible menu copy, and generous section spacing while preserving Cloud L's cream/charcoal/copper palette and all functional controls.
+- **Image treatment:** Kept the existing restaurant/menu photography in place. The drink asset manifest explicitly identifies its product images as AI-generated, and the food menu code identified 22 mapped dishes as illustrative; neither set is now displayed or referenced by the menu UI. Only the three existing Cloud L dish photos remain as item thumbnails.
+- **Safeguards:** No cart, checkout, pricing, availability, order, payment, tracking, staff, server/API, or customer-data logic was changed. No production access, external asset retrieval, dependency installation, commit, push, PR, remote setting change, or deployment occurred.
+- **Verification:** Final `npm run harness:check` passed; final `npm run test:api` passed 58/58; final `git diff --check` passed.
+- **Blocked checks:** `npm run build` could not type-check because this fresh clone has no installed dependencies (`vite/client` and `node` type definitions missing); `npm run lint` could not start because `oxlint` is absent; `npm run architecture:check` requires the missing TypeScript dev dependency; `npm run test:e2e` stopped at the same missing Vite/Node type definitions. No package installation was authorized or performed.
+- **Next action:** After dependencies are available through an approved setup, rerun the build, lint, architecture, Playwright, and visual responsive QA before review. Keep this work uncommitted and local unless separately authorized.
