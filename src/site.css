@@ -664,9 +664,6 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 .tracking-card>h1,.staff-heading h1,.staff-login h1{font-family:var(--font-heading);font-weight:500;letter-spacing:-.05em;line-height:1.04;text-wrap:balance}
 .staff-order>header h2,.tracking-summary h2,.tracking-history h2,.telebirr-card h2{font-family:var(--font-heading);font-weight:500;letter-spacing:-.025em}
 .staff-order>header h2{font-size:19px}
-.fm__add,.menu-favorite-button,.fm__favorite-filter{border-radius:0}
-.menu-favorite-button{border-color:transparent;background:transparent}
-.menu-favorite-button:hover,.menu-favorite-button.is-saved{border-color:#a96d51;background:#f5ede3}
 
 @media(max-width:680px){
   .hero-copy h1{font-size:clamp(3.4rem,14vw,5.2rem);line-height:.98;letter-spacing:-.055em}
