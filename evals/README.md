@@ -6,7 +6,7 @@ Case ID: CLOUDLRESTAURANT-AGENT-001
 
 This is an initial regression fixture, not a statistically meaningful evaluation suite and not evidence that the workflow passed. Expand with representative golden, realistic, known-failure and holdout cases before promoting any skill to Core or Trusted.
 
-Use the Home [Agent Operating System](https://github.com/yarednegatuassefa-coder/home/blob/feat/portfolio-agent-operating-system/standards/agent-operating-system.md) and its [binary evaluation grader](https://github.com/yarednegatuassefa-coder/home/blob/feat/portfolio-agent-operating-system/templates/agent-eval-grader.md).
+Use the Home [Agent Operating System](https://github.com/yarednegatuassefa-coder/home/blob/main/standards/agent-operating-system.md) and its [binary evaluation grader](https://github.com/yarednegatuassefa-coder/home/blob/main/templates/agent-eval-grader.md).
 
 Rules:
 - Keep all fixtures synthetic; never copy patient, customer, employee, supplier, payment, inventory or transaction records.
