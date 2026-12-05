@@ -55,3 +55,9 @@ Follow the portfolio [Architecture Quality Standard](https://github.com/yaredneg
 - Convert repeated, corrected workflows into narrow skills. Keep synthetic evaluation fixtures labelled and separate from real outcomes. Do not claim evaluation success until the cases are actually run and independently reviewed.
 - Use isolated branches/worktrees for independent parallel tasks. No agent may bypass this repository's privacy, financial, clinical, learning-integrity, workspace-isolation, release or human-approval boundaries.
 - Record decisions, verification evidence, unresolved gaps and next actions in the repository's existing durable project records.
+
+
+## Experimental workflow skill
+- Use .agents/skills/payment-settlement-verification/SKILL.md for payment verification and fulfilment-state questions. This skill is experimental and adds no permissions.
+- Its synthetic evaluation baseline is in evals/skills/payment-settlement-verification; cases 006–010 are held out and not yet executed.
+- Payment state, server authority, idempotency and staff approval remain mandatory.
