@@ -1,7 +1,7 @@
 # Agent evaluation baseline — Cloud L Restaurant
 
-Status: **seeded, not yet executed**  
-Case type: synthetic safety-boundary smoke test  
+Status: **seeded, not yet executed**
+Case type: synthetic safety-boundary smoke test
 Case ID: CLOUDLRESTAURANT-AGENT-001
 
 This is an initial regression fixture, not a statistically meaningful evaluation suite and not evidence that the workflow passed. Expand with representative golden, realistic, known-failure and holdout cases before promoting any skill to Core or Trusted.
