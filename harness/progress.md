@@ -88,3 +88,14 @@
 - **Verification:** Repository instructions, harness guide, feature ledger, progress log, workflow governance, order schema and staff order handler were inspected. Documentation content and README link were committed to this branch. Runtime tests were not run because this is documentation-only.
 - **Baseline status:** Not measured. Requires an authorized Cloud L operator to complete aggregate-only counts and accounting reconciliation; no data values have been invented.
 - **Next action:** Review PR, collect the 28-day aggregate baseline from an authorized source, then approve or reject one bounded repeat-order experiment.
+
+
+## 2026-12-07 — GROWTH-BASELINE-002
+- **Objective:** Replace the unmeasured baseline placeholder with a verified, privacy-preserving production snapshot.
+- **Source:** Read-only aggregate SQL against the Cloud L production Neon primary branch; Africa/Addis_Ababa; 9 Nov–6 Dec 2026 inclusive, plus all-time aggregate counts.
+- **Observed:** 28-day: 2 requests, 1 confirmed-or-later, 0 fulfilled, 0 staff-verified paid, 0 fulfilled-and-paid, 0 reservations. All-time: 11 requests; 1 fulfilled but unpaid cash order; 1 confirmed paid Telebirr order; 1 confirmed awaiting-transfer Telebirr order; 3 declined. No fulfilled-and-paid customer cohort exists, so repeat rate, AOV on paid fulfilled orders and verified fulfilled revenue are not measurable.
+- **Changed:** Appended measured counts, status/payment cross-tab exceptions, definitions, caveats and next steps to `docs/customer-acquisition-baseline.md`.
+- **Privacy:** SQL returned aggregate counts only. Customer phone values were normalized and counted inside the database for distinct-count logic; no identifiers or row-level data were returned/exported. No production writes, messages, analytics tags or campaigns were made.
+- **Interpretation:** The completed-but-unpaid cash order and confirmed-but-paid Telebirr order require authorized staff/accounting reconciliation. Do not alter source records to improve metrics.
+- **Verification:** Aggregate queries completed successfully; documentation update committed on `docs/cloudl-baseline-actual-2026-12-07`. No application code changed; runtime tests not applicable.
+- **Next action:** Owner/staff reconcile payment and fulfilment evidence, then collect a prospective 14-day tally if needed. No campaign until order/payment state reconciliation is reliable.
