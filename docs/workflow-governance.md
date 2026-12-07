@@ -42,3 +42,8 @@ This document defines the evaluation and operating requirements. It does not ass
 ## Letter 5 implementation
 
 See the shared [Portfolio AI and Resilience Standard](https://github.com/yarednegatuassefa-coder/home/blob/main/standards/ai-resilience.md) and the Cloud L [AI/resilience rollout](ai-resilience-rollout.md). The first pilot is draft-only bilingual operations assistance; order, payment and customer-data authority remains deterministic and staff-controlled.
+
+
+## Cost-to-outcome pilot
+
+The draft-only copilot is governed by the [Cost-to-Outcome Evaluation Plan](cost-to-outcome-evaluation.md). No staff-time baseline, model cost, approval rate or production benefit is currently measured. A price-bearing draft must identify exactly one menu item in the same sentence and match its exact authoritative catalogue price; names alone do not authorize a price claim. Provider integration remains out of scope until the baseline, frozen synthetic evaluation set, privacy review and owner approval are complete.
