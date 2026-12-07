@@ -67,3 +67,14 @@
 - **Not run locally:** The database migration smoke test uses a PostgreSQL service defined by GitHub Actions; it will rerun in CI after the branch update.
 - **Decision:** Keep the existing visual threshold and behavior assertions; capture only the affected image baselines. No ordering, pricing, payment, tracking, server/API, or customer-data logic changed.
 - **Next action:** Commit and push the snapshot follow-up, wait for all PR checks, then merge PR #51 and confirm the Vercel production deployment is READY.
+
+
+## 2026-12-07 — C2O-CLOUDL-001
+- **Objective:** Strengthen the existing draft-only copilot policy and prepare a measurable cost-to-outcome evaluation without connecting a model provider.
+- **Branch:** `feat/cost-to-outcome-cloudl-pilot`.
+- **Changed:** `lib/server/draft-copilot-policy.mjs` now requires price-bearing sentences to name exactly one catalogue item and match its exact authoritative ETB price; ambiguous/missing/mismatched claims are rejected. Added an untrusted-source instruction boundary, bounded task redaction and English/Amharic authority-claim refusals. Expanded `tests/api/draft-copilot-policy.test.mjs` to 10 synthetic test groups. Added `docs/cost-to-outcome-evaluation.md` and aligned the AI rollout and workflow governance docs. Updated the feature ledger.
+- **Verification:** Not yet run in a project runtime or GitHub Actions at the time of this progress entry. The PR CI is the required next verification step.
+- **Not run / blocked:** No dependency installation, local runtime execution, provider call, customer/order/payment data access, production route integration, telemetry, live transaction, database migration or deployment.
+- **Decision:** Keep provider integration disconnected. Manual staff-time baseline, language-quality scoring, model costs and business benefit are all **not measured**. Establish a representative baseline and frozen synthetic evaluation set before any provider comparison.
+- **Risk / approval:** High. Owner approval and privacy/provider review are required before connecting any external model.
+- **Next action:** Review CI results; fix failures on this branch. After tests pass, review/merge the PR separately. Do not deploy or enable AI from this change alone.
