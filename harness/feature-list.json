@@ -1,8 +1,30 @@
 {
   "schema_version": 1,
   "project": "cloudlrestaurant",
-  "updated_at": "2026-11-28",
+  "updated_at": "2026-12-07",
   "features": [
+    {
+      "id": "C2O-CLOUDL-001",
+      "title": "Catalogue-grounded draft copilot policy and cost-to-outcome evaluation plan",
+      "status": "implemented_unverified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Price-bearing output names exactly one catalogue item in the same sentence and matches its exact authoritative ETB price",
+        "Missing, mismatched, invalid or ambiguous catalogue price claims are rejected",
+        "English and Amharic payment/order authority claims are rejected",
+        "Draft input marks source text as untrusted and keeps mandatory human review",
+        "A baseline/evaluation plan defines metrics, synthetic cases, hard blockers and provider approval gates"
+      ],
+      "verification": [
+        "node --check lib/server/draft-copilot-policy.mjs",
+        "node --test tests/api/draft-copilot-policy.test.mjs",
+        "npm run harness:check"
+      ],
+      "risk": "high",
+      "owner_approval_required": true,
+      "evidence": [],
+      "notes": "Implementation is on feat/cost-to-outcome-cloudl-pilot. Verification has not yet run in CI. No provider integration, customer data, production route, live order/payment action or deployment is included. Baseline and economic benefit remain not measured."
+    },
     {
       "id": "LETTER5-001",
       "title": "Bounded draft-only bilingual operations copilot policy",
