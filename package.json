@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "build": "npm run eval:minimal-harness && tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint",
     "test:api": "node --test tests/api/*.test.mjs",
     "test:e2e": "tsc -p tsconfig.e2e.json && playwright test",
