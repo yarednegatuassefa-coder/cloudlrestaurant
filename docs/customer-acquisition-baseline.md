@@ -1,6 +1,6 @@
 # Cloud L Customer Acquisition & Order Economics Baseline
 
-**Status:** Measurement protocol; baseline not yet collected  
+**Status:** Measurement protocol with initial production baseline captured 7 December 2026  
 **Scope:** Existing Cloud L ordering, payment-verification, reservation and fulfilment workflows  
 **Purpose:** Establish a trustworthy baseline before running referral, loyalty, direct-order or corporate-account experiments.
 
