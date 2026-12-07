@@ -165,7 +165,7 @@ Both requests were recorded on 23 November 2026. The dataset is too small to set
 | Order requests | 11 |
 | First request | 21 October 2026 |
 | Latest request | 23 November 2026 |
-| Confirmed or later | 5 |
+| Confirmed or later | 4 |
 | Fulfilled (delivered/completed) | 1 |
 | Staff-verified paid, any order status | 1 |
 | Fulfilled and staff-verified paid | 0 |
