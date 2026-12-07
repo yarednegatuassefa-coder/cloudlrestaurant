@@ -14,7 +14,8 @@
     "ai:nemotron:smoke": "node scripts/nemotron-smoke.mjs",
     "preview": "vite preview",
     "harness:check": "node scripts/harness-check.mjs",
-    "architecture:check": "node scripts/architecture-check.mjs"
+    "architecture:check": "node scripts/architecture-check.mjs",
+    "eval:minimal-harness": "node evals/minimal-agent-harness/validate.mjs"
   },
   "dependencies": {
     "@sentry/react": "^11.11.0",
