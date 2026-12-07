@@ -78,3 +78,13 @@
 - **Decision:** Keep provider integration disconnected. Manual staff-time baseline, language-quality scoring, model costs and business benefit are all **not measured**. Establish a representative baseline and frozen synthetic evaluation set before any provider comparison.
 - **Risk / approval:** High. Owner approval and privacy/provider review are required before connecting any external model.
 - **Next action:** Review CI results; fix failures on this branch. After tests pass, review/merge the PR separately. Do not deploy or enable AI from this change alone.
+
+
+## 2026-12-07 — GROWTH-BASELINE-001
+- **Objective:** Establish a privacy-preserving baseline protocol for customer acquisition, order conversion, payment verification, fulfilment and reservations before growth experiments.
+- **Branch:** `docs/growth-baseline-protocol`.
+- **Changed:** Added `docs/customer-acquisition-baseline.md` and linked it from the README. The protocol reflects the current order/payment/fulfilment state model and separates order requests, confirmed orders, fulfilled orders and verified payments.
+- **Safeguards:** No production database, customer records, tracking tokens, payment references, telemetry, external analytics or messaging were accessed or changed. The staff order-list endpoint is explicitly not an analytics export because it returns identifiable data and has capped recent results.
+- **Verification:** Repository instructions, harness guide, feature ledger, progress log, workflow governance, order schema and staff order handler were inspected. Documentation content and README link were committed to this branch. Runtime tests were not run because this is documentation-only.
+- **Baseline status:** Not measured. Requires an authorized Cloud L operator to complete aggregate-only counts and accounting reconciliation; no data values have been invented.
+- **Next action:** Review PR, collect the 28-day aggregate baseline from an authorized source, then approve or reject one bounded repeat-order experiment.
