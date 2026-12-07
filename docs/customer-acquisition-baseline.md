@@ -1,6 +1,6 @@
 # Cloud L Customer Acquisition & Order Economics Baseline
 
-**Status:** Measurement protocol; baseline not yet collected  
+**Status:** Measurement protocol with initial production baseline captured 7 December 2026  
 **Scope:** Existing Cloud L ordering, payment-verification, reservation and fulfilment workflows  
 **Purpose:** Establish a trustworthy baseline before running referral, loyalty, direct-order or corporate-account experiments.
 
@@ -137,3 +137,65 @@ Do not promise credit, fixed delivery windows, special pricing or recurring capa
 - Approved next experiment and spend ceiling:
 
 **Current status:** No production data was accessed for this plan. All baseline values remain **Not measured** until an authorized Cloud L operator completes and signs off this worksheet.
+
+
+## 11. Measured production baseline — 7 December 2026
+
+**Source:** read-only aggregate SQL against the Cloud L production Neon PostgreSQL primary branch. No row-level customer, contact, address, tracking-token, payment-reference or free-text data was returned or exported. Timezone: Africa/Addis_Ababa. The 28-day window is 9 November 2026 through 6 December 2026 inclusive.
+
+### Last 28 complete days
+
+| Metric | Observed |
+|---|---:|
+| Order requests | 2 |
+| Confirmed or later | 1 |
+| Fulfilled (delivered/completed) | 0 |
+| Staff-verified paid, any order status | 0 |
+| Fulfilled and staff-verified paid | 0 |
+| Declined/cancelled | 0 |
+| Verified fulfilled sales | ETB 0 |
+| Reservation requests | 0 |
+
+Both requests were recorded on 23 November 2026. The dataset is too small to set a reliable conversion target, calculate CAC, or infer demand trends.
+
+### All-time database baseline at extraction
+
+| Metric | Observed |
+|---|---:|
+| Order requests | 11 |
+| First request | 21 October 2026 |
+| Latest request | 23 November 2026 |
+| Confirmed or later | 5 |
+| Fulfilled (delivered/completed) | 1 |
+| Staff-verified paid, any order status | 1 |
+| Fulfilled and staff-verified paid | 0 |
+| Declined | 3 |
+| Reservations | 0 |
+
+### Status/payment reconciliation exception
+
+Aggregate status/payment cross-tab shows:
+- 1 `completed` order with payment status `unpaid` and payment method `cash`.
+- 1 `confirmed` order with payment status `paid` and payment method `telebirr_manual`.
+- 1 `confirmed` order with payment status `awaiting_transfer` and payment method `telebirr_manual`.
+- The remaining requests are unpaid and in received, preparing or declined states.
+
+This is an **owner/staff reconciliation queue**, not permission to change records. Verify the cash collection and the Telebirr settlement evidence against the source records. Do not manually mark a payment paid without the required verification, and do not edit the order history to force the dashboard to look cleaner.
+
+### Repeat-order and acquisition conclusions
+
+- **Repeat purchase rate:** not measurable. There are zero orders that are both fulfilled and staff-verified paid in the observed database snapshot, so there is no valid completed-customer cohort for this metric.
+- **CAC:** not measurable. Attributable acquisition spend and channel attribution were not available in the production order database.
+- **AOV / verified revenue:** not meaningful for the 28-day window because there were no fulfilled-and-paid orders. The all-time paid confirmed order is not fulfilled revenue.
+- **Contribution margin:** not measurable from the order database alone; ingredient/product cost, packaging, delivery and variable fulfilment costs are not contained in this order ledger.
+- **Reservations:** no reservation records exist in the queried table at extraction.
+
+### Next actions — no production writes authorized
+
+1. Authorized Cloud L operator reviews the two confirmed orders and the completed-cash/unpaid exception in the staff system.
+2. Reconcile payment and fulfilment against cash/settlement evidence and accounting records; preserve original audit events.
+3. Begin a prospective 14-day daily aggregate tally if the current 28-day sample is too small for operational diagnosis.
+4. Record acquisition source and approved spend outside customer-level exports, using aggregate channel totals.
+5. Do not launch discounts, paid acquisition or repeat-order campaigns until fulfilment and verified payment states reconcile reliably.
+
+**Extraction note:** all-time database totals are a snapshot at 7 December 2026, not an audited financial statement. The 28-day figures are order-event counts, not unique people. Phone keys were normalized only inside the database for aggregate distinct-count calculation; no phone value or customer identity was returned. The database snapshot had no fulfilled-and-paid customer cohort, so no repeat-customer estimate is reported.
