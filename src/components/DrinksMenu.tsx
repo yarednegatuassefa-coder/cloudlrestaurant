@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import "./DrinksMenu.css";
+import { getCatalogueItem } from "../catalogue";
 import FavoriteButton from "./FavoriteButton";
 
 export type DrinkCategory =
@@ -12,7 +13,6 @@ export type DrinkCategory =
 export type DrinkVariant = {
   id: string;
   size: string;
-  price: number;
 };
 
 export type DrinkMenuItem = {
@@ -21,7 +21,6 @@ export type DrinkMenuItem = {
   /** Draft Amharic name/transliteration; verify against Cloud L's preferred spelling before publishing. */
   nameAmharic: string;
   category: DrinkCategory;
-  price?: number;
   variants?: DrinkVariant[];
   /** Wine subheading; not a claim about grape, appellation, or origin. */
   subsection?: "Named selections" | "Reserve & international bottles";
@@ -45,14 +44,12 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     name: "Soda",
     nameAmharic: "ሶዳ",
     category: "Soft drinks & bottled water",
-    price: 70,
   },
   {
     id: "ambo",
     name: "Ambo",
     nameAmharic: "አምቦ ውሃ",
     category: "Soft drinks & bottled water",
-    price: 50,
   },
 
   {
@@ -60,35 +57,30 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     name: "Tea",
     nameAmharic: "ሻይ",
     category: "Tea & infusions",
-    price: 40,
   },
   {
     id: "peanut-tea",
     name: "Peanut Tea",
     nameAmharic: "የኦቾሎኒ ሻይ",
     category: "Tea & infusions",
-    price: 70,
   },
   {
     id: "keshir-ginger-tea",
     name: "Keshir Ginger Tea",
     nameAmharic: "ቀሽር ሻይ",
     category: "Tea & infusions",
-    price: 60,
   },
   {
     id: "special-tea",
     name: "Special Tea",
     nameAmharic: "ልዩ ሻይ",
     category: "Tea & infusions",
-    price: 90,
   },
   {
     id: "lemon-tea",
     name: "Lemon Tea",
     nameAmharic: "የሎሚ ሻይ",
     category: "Tea & infusions",
-    price: 60,
   },
 
   {
@@ -96,21 +88,18 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     name: "Macchiato",
     nameAmharic: "ማኪያቶ",
     category: "Coffee & milk drinks",
-    price: 70,
   },
   {
     id: "coffee",
     name: "Coffee",
     nameAmharic: "ቡና",
     category: "Coffee & milk drinks",
-    price: 60,
   },
   {
     id: "spiris",
     name: "Spiris",
     nameAmharic: "ስፕሪስ",
     category: "Coffee & milk drinks",
-    price: 60,
     description: "A 50/50 mix of black tea and strong coffee, traditionally served sweetened.",
   },
   {
@@ -118,14 +107,12 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     name: "Cappuccino",
     nameAmharic: "ካፑቺኖ",
     category: "Coffee & milk drinks",
-    price: 130,
   },
   {
     id: "milk",
     name: "Milk",
     nameAmharic: "ወተት",
     category: "Coffee & milk drinks",
-    price: 80,
   },
 
   {
@@ -133,21 +120,18 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     name: "Draft Beer",
     nameAmharic: "ድራፍት ቢራ",
     category: "Beer",
-    price: 65,
   },
   {
     id: "beer",
     name: "Beer",
     nameAmharic: "ቢራ",
     category: "Beer",
-    price: 110,
   },
   {
     id: "special-beer",
     name: "Special Beer",
     nameAmharic: "ልዩ ቢራ",
     category: "Beer",
-    price: 150,
   },
 
   {
@@ -156,7 +140,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ገበታ ወይን",
     category: "Wine",
     subsection: "Named selections",
-    price: 2000,
   },
   {
     id: "qine-wine",
@@ -164,7 +147,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ቅኔ ወይን",
     category: "Wine",
     subsection: "Named selections",
-    price: 2200,
   },
   {
     id: "guder-wine",
@@ -172,7 +154,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ጉደር ወይን",
     category: "Wine",
     subsection: "Named selections",
-    price: 1000,
   },
   {
     id: "geez-wine",
@@ -180,7 +161,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ግዕዝ ወይን",
     category: "Wine",
     subsection: "Named selections",
-    price: 2200,
   },
   {
     id: "bg-reserve-cabernet-sauvignon",
@@ -188,7 +168,6 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     nameAmharic: "ባርተን እና ጌስቲየር ሪዘርቭ ካበርኔ ሶቪኞን",
     category: "Wine",
     subsection: "Reserve & international bottles",
-    price: 5500,
   },
   {
     id: "mary-taylor-wine",
@@ -197,8 +176,8 @@ export const DRINK_MENU_ITEMS: DrinkMenuItem[] = [
     category: "Wine",
     subsection: "Reserve & international bottles",
     variants: [
-      { id: "3l", size: "3 L", price: 5500 },
-      { id: "5l", size: "5 L", price: 8500 },
+      { id: "3l", size: "3 L" },
+      { id: "5l", size: "5 L" },
     ],
   },
 ];
@@ -278,7 +257,7 @@ export default function DrinksMenu({
 
   const addItem = (item: DrinkMenuItem) => {
     const variant = selectedVariant(item);
-    const price = variant?.price ?? item.price;
+    const price = getCatalogueItem(variant ? `${item.id}-${variant.id}` : item.id).price;
     if (!onAddToOrder || price === undefined) return;
     onAddToOrder({
       id: variant ? `${item.id}-${variant.id}` : item.id,
@@ -399,7 +378,7 @@ export default function DrinksMenu({
                         <div className="drinks-menu__grid">
                           {subgroupItems.map((item) => {
                             const variant = selectedVariant(item);
-                            const displayedPrice = variant?.price ?? item.price ?? 0;
+                            const displayedPrice = getCatalogueItem(variant ? `${item.id}-${variant.id}` : item.id).price;
                             const itemSoldOut = item.variants?.length
                               ? item.variants.every((option) => soldOutItemIds.has(`${item.id}-${option.id}`))
                               : soldOutItemIds.has(item.id);
@@ -434,7 +413,7 @@ export default function DrinksMenu({
                                           onClick={() => selectVariant(item.id, option.id)}
                                         >
                                           <span>{option.size}{soldOutItemIds.has(`${item.id}-${option.id}`) ? " · Sold out" : ""}</span>
-                                          <span>{formatPrice(option.price, currencySuffix)}</span>
+                                          <span>{formatPrice(getCatalogueItem(`${item.id}-${option.id}`).price, currencySuffix)}</span>
                                         </button>
                                       ))}
                                     </div>

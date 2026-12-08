@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import type { OrderSelection } from "./orderTypes";
 import FavoriteButton from "./FavoriteButton";
 import { responsiveImageProps } from "./responsiveImageProps";
+import { getCatalogueItem } from "../catalogue";
 
-type Item = { en: string; am: string; price: string; breakfast?: boolean };
+type Item = { en: string; am: string; breakfast?: boolean };
 type Section = {
   id: string;
   title: string;
@@ -55,20 +56,20 @@ const sections: Section[] = [
     image: "/assets/restaurant/nonfasting-platter.webp",
     imageAlt: "A colorful non-fasting Ethiopian platter served on injera",
     items: [
-      { en: "Dulet", am: "ዱለት", price: "350" },
-      { en: "Tibs", am: "ጥብስ", price: "500" },
-      { en: "Kuanta Firfir", am: "ቋንጣ ፍርፍር", price: "350" },
-      { en: "Tibs Firfir", am: "ጥብስ ፍርፍር", price: "350" },
-      { en: "Pasta with Meat", am: "ፓስታ ከስጋ ጋር", price: "300" },
-      { en: "Enkulal Firfir", am: "እንቁላል ፍርፍር", price: "280" },
-      { en: "Enkulal Sils", am: "እንቁላል ስልስ", price: "260" },
-      { en: "Chikina", am: "ጭቅና", price: "500" },
-      { en: "Bozena Shiro", am: "ቦዘና ሽሮ", price: "300" },
-      { en: "Macaroni with Meat", am: "ማካሮኒ ከስጋ ጋር", price: "300" },
-      { en: "Kimsha Yefeski", am: "ቅምሻ የፍስክ", price: "300" },
-      { en: "Special Fatira", am: "ስፔሻል ፋጢራ", price: "280", breakfast: true },
-      { en: "Special Ful", am: "ስፔሻል ፉል", price: "300", breakfast: true },
-      { en: "Fish Goulash", am: "የዓሳ ጉላሽ", price: "500" },
+      { en: "Dulet", am: "ዱለት" },
+      { en: "Tibs", am: "ጥብስ" },
+      { en: "Kuanta Firfir", am: "ቋንጣ ፍርፍር" },
+      { en: "Tibs Firfir", am: "ጥብስ ፍርፍር" },
+      { en: "Pasta with Meat", am: "ፓስታ ከስጋ ጋር" },
+      { en: "Enkulal Firfir", am: "እንቁላል ፍርፍር" },
+      { en: "Enkulal Sils", am: "እንቁላል ስልስ" },
+      { en: "Chikina", am: "ጭቅና" },
+      { en: "Bozena Shiro", am: "ቦዘና ሽሮ" },
+      { en: "Macaroni with Meat", am: "ማካሮኒ ከስጋ ጋር" },
+      { en: "Kimsha Yefeski", am: "ቅምሻ የፍስክ" },
+      { en: "Special Fatira", am: "ስፔሻል ፋጢራ", breakfast: true },
+      { en: "Special Ful", am: "ስፔሻል ፉል", breakfast: true },
+      { en: "Fish Goulash", am: "የዓሳ ጉላሽ" },
     ],
   },
   {
@@ -80,25 +81,25 @@ const sections: Section[] = [
     image: "/assets/restaurant/fasting-platter.webp",
     imageAlt: "A vibrant Ethiopian fasting platter with vegetables and lentil stews",
     items: [
-      { en: "Beyaynetu", am: "በያይነቱ", price: "450" },
-      { en: "Firfir", am: "ፍርፍር", price: "250" },
-      { en: "Dirkosh Firfir", am: "ድርቆሽ ፍርፍር", price: "350" },
-      { en: "Shiro Feses", am: "ሽሮ ፈሰስ", price: "200" },
-      { en: "Tegabino", am: "ተጋቢኖ", price: "250" },
-      { en: "Telba Fitfit", am: "ተልባ ፍትፍት", price: "250" },
-      { en: "Shiro Fitfit", am: "ሽሮ ፍትፍት", price: "250" },
-      { en: "Ye Tsom Agelgil", am: "የጾም አገልግል", price: "700" },
-      { en: "Rice with Vegetables", am: "ሩዝ ከአትክልት ጋር", price: "250" },
-      { en: "Macaroni with Tomato Sauce", am: "ማካሮኒ በቲማቲም ሶስ", price: "300" },
-      { en: "Timatim Kurte (Tomato Salad)", am: "ቲማቲም ቁርጥ", price: "250" },
-      { en: "Pasta with Tomato Sauce", am: "ፓስታ በቲማቲም ሶስ", price: "220" },
-      { en: "Pasta with Vegetables", am: "ፓስታ ከአትክልት ጋር", price: "250" },
-      { en: "Salad", am: "ሰላጣ", price: "400" },
-      { en: "Chechebsa", am: "ጨጨብሳ", price: "220", breakfast: true },
-      { en: "Half-Half", am: "ሃፍ ሃፍ", price: "400" },
-      { en: "Fatira", am: "ፈጢራ", price: "220", breakfast: true },
-      { en: "Special Chechebsa", am: "ስፔሻል ጨጨብሳ", price: "250", breakfast: true },
-      { en: "Kimsha", am: "ቅምሻ", price: "1,500" },
+      { en: "Beyaynetu", am: "በያይነቱ" },
+      { en: "Firfir", am: "ፍርፍር" },
+      { en: "Dirkosh Firfir", am: "ድርቆሽ ፍርፍር" },
+      { en: "Shiro Feses", am: "ሽሮ ፈሰስ" },
+      { en: "Tegabino", am: "ተጋቢኖ" },
+      { en: "Telba Fitfit", am: "ተልባ ፍትፍት" },
+      { en: "Shiro Fitfit", am: "ሽሮ ፍትፍት" },
+      { en: "Ye Tsom Agelgil", am: "የጾም አገልግል" },
+      { en: "Rice with Vegetables", am: "ሩዝ ከአትክልት ጋር" },
+      { en: "Macaroni with Tomato Sauce", am: "ማካሮኒ በቲማቲም ሶስ" },
+      { en: "Timatim Kurte (Tomato Salad)", am: "ቲማቲም ቁርጥ" },
+      { en: "Pasta with Tomato Sauce", am: "ፓስታ በቲማቲም ሶስ" },
+      { en: "Pasta with Vegetables", am: "ፓስታ ከአትክልት ጋር" },
+      { en: "Salad", am: "ሰላጣ" },
+      { en: "Chechebsa", am: "ጨጨብሳ", breakfast: true },
+      { en: "Half-Half", am: "ሃፍ ሃፍ" },
+      { en: "Fatira", am: "ፈጢራ", breakfast: true },
+      { en: "Special Chechebsa", am: "ስፔሻል ጨጨብሳ", breakfast: true },
+      { en: "Kimsha", am: "ቅምሻ" },
     ],
   },
   {
@@ -109,16 +110,16 @@ const sections: Section[] = [
     image: "/assets/restaurant/american-platter.webp",
     imageAlt: "A table of familiar American-style favorites at Cloud L",
     items: [
-      { en: "Special Burger", am: "ስፔሻል በርገር", price: "500" },
-      { en: "Special Pizza", am: "ስፔሻል ፒዛ", price: "700" },
-      { en: "Sandwich", am: "ሳንድዊች", price: "300" },
-      { en: "Club Sandwich", am: "ክለብ ሳንድዊች", price: "500" },
-      { en: "Vegetable Pizza", am: "የአትክልት ፒዛ", price: "400" },
-      { en: "Cheese Pizza", am: "ቺዝ ፒዛ", price: "500" },
-      { en: "Margherita Pizza", am: "ማርጋሪታ ፒዛ", price: "500" },
-      { en: "Tuna Pizza", am: "ቱና ፒዛ", price: "700" },
-      { en: "Vegetable Sandwich", am: "የአትክልት ሳንድዊች", price: "200" },
-      { en: "French Fries", am: "ፍሬንች ፍራይስ", price: "280" },
+      { en: "Special Burger", am: "ስፔሻል በርገር" },
+      { en: "Special Pizza", am: "ስፔሻል ፒዛ" },
+      { en: "Sandwich", am: "ሳንድዊች" },
+      { en: "Club Sandwich", am: "ክለብ ሳንድዊች" },
+      { en: "Vegetable Pizza", am: "የአትክልት ፒዛ" },
+      { en: "Cheese Pizza", am: "ቺዝ ፒዛ" },
+      { en: "Margherita Pizza", am: "ማርጋሪታ ፒዛ" },
+      { en: "Tuna Pizza", am: "ቱና ፒዛ" },
+      { en: "Vegetable Sandwich", am: "የአትክልት ሳንድዊች" },
+      { en: "French Fries", am: "ፍሬንች ፍራይስ" },
     ],
   },
 ];
@@ -149,7 +150,7 @@ export default function FoodMenu({
       .map((section) => ({
         ...section,
         items: section.items.filter((item) => {
-          const matchesSearch = `${item.en} ${item.am} ${item.price} ${item.breakfast ? "breakfast" : ""}`
+          const matchesSearch = `${item.en} ${item.am} ${getCatalogueItem(foodItemOrderId(section.id, item.en)).price.toLocaleString()} ${item.breakfast ? "breakfast" : ""}`
             .toLocaleLowerCase()
             .includes(normalizedQuery);
           const isFavorite = favoriteIdSet.has(foodItemOrderId(section.id, item.en));
@@ -207,6 +208,7 @@ export default function FoodMenu({
                   {section.items.map((item) => {
                     const dishImage = dishImages[item.en];
                     const itemId = foodItemOrderId(section.id, item.en);
+                    const price = getCatalogueItem(itemId).price;
                     const isSoldOut = soldOutItemIds.has(itemId);
                     return (
                       <article className={`fm__item${isSoldOut ? " is-sold-out" : ""}`} key={item.en}>
@@ -256,7 +258,7 @@ export default function FoodMenu({
                           </div>
                         </div>
                         <strong className="fm__price">
-                          {item.price}<small> ETB</small>
+                          {price.toLocaleString()}<small> ETB</small>
                         </strong>
                         {onToggleFavorite && <FavoriteButton itemId={itemId} name={item.en} nameAmharic={item.am} isFavorite={favoriteIdSet.has(itemId)} onToggle={onToggleFavorite} />}
                         <button
@@ -268,7 +270,7 @@ export default function FoodMenu({
                             id: itemId,
                             name: item.en,
                             nameAmharic: item.am,
-                            price: Number(item.price.replaceAll(",", "")),
+                            price,
                           })}
                         >
                           <span aria-hidden="true">+</span>

@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { isValidTrackingToken, orderRequestFingerprint } from "../lib/server/order-idempotency.mjs";
 import { MENU_AVAILABILITY_LOCK_SQL, pool } from "./_server.js";
-import catalogData from "./_catalog.json" with { type: "json" };
+import { MENU_CATALOGUE } from "../lib/catalogue.mjs";
 import { normalizeGuestCount } from "../lib/server/guest-count.mjs";
 import { parseDeliveryCoordinates } from "../lib/server/delivery-coordinates.mjs";
 import { findMatchingZones } from "../lib/server/delivery-geometry.mjs";
@@ -13,7 +13,7 @@ type Req = { method?: string; headers: Record<string, string | string[] | undefi
 type Res = { status: (code: number) => Res; setHeader: (name: string, value: string | number) => void; json: (data: unknown) => void; end: () => void };
 type CatalogEntry = { id: string; name: string; nameAmharic: string; price: number; size?: string };
 type HistoricalOrderItem = { menuItemId?: string | null; name: string; nameAmharic: string; size: string | null; quantity: number; unitPriceEtb: number; lineTotalEtb: number };
-const catalog = new Map((catalogData as CatalogEntry[]).map((item) => [item.id, item]));
+const catalog = new Map((MENU_CATALOGUE as CatalogEntry[]).map((item) => [item.id, item]));
 const rate = new Map<string, { count: number; until: number }>();
 
 function reply(res: Res, status: number, data: unknown) { res.status(status).json(data); }
