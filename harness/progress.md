@@ -88,3 +88,13 @@
 - **Verification:** Repository instructions, harness guide, feature ledger, progress log, workflow governance, order schema and staff order handler were inspected. Documentation content and README link were committed to this branch. Runtime tests were not run because this is documentation-only.
 - **Baseline status:** Not measured. Requires an authorized Cloud L operator to complete aggregate-only counts and accounting reconciliation; no data values have been invented.
 - **Next action:** Review PR, collect the 28-day aggregate baseline from an authorized source, then approve or reject one bounded repeat-order experiment.
+
+
+## 2026-12-08 — P0-CLOUDL-CATALOG-001
+- **Objective:** Remove client/server menu price drift by using the server order catalogue for customer-visible prices and cart selections.
+- **Branch:** `roadmap/p0-cloudlrestaurant`.
+- **Changed:** Added a validated shared catalogue module backed by `api/_catalog.json`, TypeScript declarations and a frontend adapter. Server order validation now imports the same catalogue module. Food and drink menus no longer duplicate price literals; base and wine-variant displays and cart payloads resolve prices through the shared lookup. Added synthetic catalogue integrity and integration-boundary regression tests.
+- **Safeguards:** No order export, payment status, customer data, database, credentials, external service or production system was accessed or changed.
+- **Verification:** `npm run harness:check` passed. `node --check lib/catalogue.mjs` passed. `node --test tests/api/catalogue.test.mjs` passed 3/3. `npm run test:api` passed 67/67. `git diff --check` passed.
+- **Not run / blocked:** `npm run architecture:check` reported that the repository's TypeScript devDependency is unavailable. `npm run build` stopped because `vite/client` and `node` type definitions are missing; `npm run lint` stopped because `oxlint` is unavailable. No `node_modules`, `vite` or `oxlint` is present; no dependencies were installed. Browser tests were not run.
+- **Risk / next action:** Run the normal CI build, typecheck, lint, architecture and browser tests with the lockfile-installed project dependencies before review or merge. No commit, push, PR, deployment or migration was performed.
