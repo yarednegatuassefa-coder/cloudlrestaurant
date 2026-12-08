@@ -85,6 +85,7 @@ API handlers validate requests on the server. Do not bypass server-side price, a
 - Do not use real customer data in automated tests or screenshots.
 
 - [Customer acquisition and order economics baseline](docs/customer-acquisition-baseline.md)
+- [8 December commercial baseline refresh and reconciliation status](docs/commercial-baseline-refresh-2026-12-08.md)
 
 ## Repository guides
 - [Workflow governance and evaluation](docs/workflow-governance.md)
