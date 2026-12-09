@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const visualSnapshotOptions = {
   animations: "disabled",
@@ -6,6 +6,15 @@ const visualSnapshotOptions = {
   maxDiffPixelRatio: 0.01,
 } as const;
 const heartSnapshotOptions = { ...visualSnapshotOptions, maxDiffPixelRatio: 0.03 };
+
+async function alignScreenshotTarget(page: Page, locator: Locator) {
+  await locator.evaluate((element) => {
+    document.documentElement.style.scrollBehavior = "auto";
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    const top = element.getBoundingClientRect().top;
+    window.scrollBy({ top: top - Math.round(top), behavior: "instant" });
+  });
+}
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/menu-availability", async (route) => {
