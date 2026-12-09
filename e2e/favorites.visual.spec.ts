@@ -27,18 +27,22 @@ test("food heart states and the bilingual favorites bar match visual baselines",
   const foodCard = page.locator(".fm__item").filter({ hasText: "Beyaynetu" });
   const heart = foodCard.locator(".menu-favorite-button");
   await page.mouse.move(0, 0);
+  await alignScreenshotTarget(page, heart);
   await expect(heart).toHaveScreenshot("food-heart-unsaved.png", heartSnapshotOptions);
 
   await heart.click();
   await expect(heart).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
+  await alignScreenshotTarget(page, heart);
   await expect(heart).toHaveScreenshot("food-heart-saved.png", heartSnapshotOptions);
 
   const favoritesFilter = page.locator(".fm__favorite-filter");
   await favoritesFilter.click();
   await expect(favoritesFilter).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await expect(page.locator(".fm__favorite-tools")).toHaveScreenshot("food-favorites-filter-active.png", visualSnapshotOptions);
+  const foodFavoritesTools = page.locator(".fm__favorite-tools");
+  await alignScreenshotTarget(page, foodFavoritesTools);
+  await expect(foodFavoritesTools).toHaveScreenshot("food-favorites-filter-active.png", visualSnapshotOptions);
 });
 
 test("drink heart and bilingual favorites filter match visual baselines", async ({ page }) => {
@@ -52,16 +56,20 @@ test("drink heart and bilingual favorites filter match visual baselines", async 
   const teaHeart = teaCard.locator(".menu-favorite-button");
   await expect(teaHeart).toHaveAttribute("aria-pressed", "false");
   await page.mouse.move(0, 0);
+  await alignScreenshotTarget(page, teaHeart);
   await expect(teaHeart).toHaveScreenshot("drink-heart-unsaved.png", heartSnapshotOptions);
 
   await teaHeart.click();
   await expect(teaHeart).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
+  await alignScreenshotTarget(page, teaHeart);
   await expect(teaHeart).toHaveScreenshot("drink-heart-saved.png", heartSnapshotOptions);
 
   const favoritesFilter = page.locator(".drinks-menu__filters > .drinks-menu__filter").first();
   await favoritesFilter.click();
   await expect(favoritesFilter).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await expect(page.locator(".drinks-menu__filters")).toHaveScreenshot("drinks-favorites-filter-active.png", visualSnapshotOptions);
+  const drinksFavoritesFilter = page.locator(".drinks-menu__filters");
+  await alignScreenshotTarget(page, drinksFavoritesFilter);
+  await expect(drinksFavoritesFilter).toHaveScreenshot("drinks-favorites-filter-active.png", visualSnapshotOptions);
 });
