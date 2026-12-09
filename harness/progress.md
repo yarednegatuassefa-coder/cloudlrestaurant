@@ -109,3 +109,14 @@
 - **Verification:** Pending GitHub Actions and preview visual QA. Desktop/mobile, keyboard focus and reduced-motion checks remain required before merge.
 - **Release boundary:** PR only. No merge, production access, deployment, migration, external asset retrieval, or dependency installation was performed.
 - **Next action:** Review PR #63 checks and preview; verify the original logo renders unchanged at desktop and mobile sizes before any release decision.
+
+
+## 2026-12-07 — GROWTH-BASELINE-002
+- **Objective:** Replace the unmeasured baseline placeholder with a verified, privacy-preserving production snapshot.
+- **Source:** Read-only aggregate SQL against the Cloud L production Neon primary branch; Africa/Addis_Ababa; 9 Nov–6 Dec 2026 inclusive, plus all-time aggregate counts.
+- **Observed:** 28-day: 2 requests, 1 confirmed-or-later, 0 fulfilled, 0 staff-verified paid, 0 fulfilled-and-paid, 0 reservations. All-time: 11 requests, 4 confirmed-or-later, 1 fulfilled, 1 staff-verified paid in any status, 0 fulfilled-and-paid, 3 declined. No fulfilled-and-paid customer cohort exists, so repeat rate, CAC and contribution margin remain not measurable.
+- **Reconciliation exceptions:** one completed cash order remains marked unpaid; one confirmed Telebirr order is paid; one confirmed Telebirr order awaits transfer. Authorized staff/accounting reconciliation is required; no records were changed.
+- **Changed:** Appended measured counts, status/payment cross-tab, caveats and next steps to `docs/customer-acquisition-baseline.md`.
+- **Privacy:** SQL returned aggregate counts only. Phone values were normalized and counted inside the database for distinct-count logic; no identifiers or row-level data were returned/exported. No production writes, messages, analytics tags or campaigns were made.
+- **Verification:** Aggregate queries completed; all-time status counts were independently rechecked. Documentation update committed on `docs/cloudl-baseline-actual-v2`. Runtime tests not applicable.
+- **Next action:** Owner/staff reconcile payment and fulfilment evidence, then collect a prospective 14-day tally if needed. No campaign until payment/fulfilment states reconcile reliably.
