@@ -678,3 +678,13 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
   .fm__item-name strong{font-size:13px}
   .fm__price{font-size:12px}
 }
+
+
+/* Food-menu discovery: compact, keyboard-operable category filters */
+.fm__tabs{display:flex;flex-wrap:wrap;gap:8px}
+.fm__tabs button{min-height:35px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,250,242,.55);color:#6c675f;font:600 9px/1.35 "DM Sans","Noto Sans Ethiopic",sans-serif;letter-spacing:.015em;cursor:pointer;transition:background .16s,color .16s,border-color .16s}
+.fm__tabs button:hover,.fm__tabs button.is-active{border-color:#a96d51;background:#f5ede3;color:#704631}
+.fm__tabs button:focus-visible{outline:3px solid #d5a17f;outline-offset:3px}
+.fm__result-count{margin:-26px 0 28px;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.fm__tabs{gap:7px}.fm__tabs button{min-height:34px;padding:7px 10px;font-size:8px}.fm__result-count{margin:-17px 0 22px}}
+@media(prefers-reduced-motion:reduce){.fm__tabs button{transition:none}}
