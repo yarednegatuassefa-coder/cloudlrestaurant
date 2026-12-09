@@ -38,7 +38,7 @@ test("food heart has bilingual accessible labels, toggles by keyboard, and persi
   expect(savedIds).not.toContain("food-fasting-beyaynetu");
 });
 
-test("food Favorites view limits category links to visible sections and explains empty search results", async ({ page }) => {
+test("food favorites, category filters, and search compose without losing saved items", async ({ page }) => {
   await page.addInitScript((ids: string[]) => {
     localStorage.setItem("cloud-l-favorites-v1", JSON.stringify(ids));
   }, ["food-fasting-beyaynetu"]);
@@ -47,18 +47,22 @@ test("food Favorites view limits category links to visible sections and explains
   const favoritesFilter = page.locator(".fm__favorite-filter");
   await favoritesFilter.click();
   await expect(favoritesFilter).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".fm__tabs a")).toHaveCount(1);
-  await expect(page.locator(".fm__tabs a")).toHaveAttribute("href", "#fasting");
+  await expect(page.locator(".fm__tabs button")).toHaveCount(4);
+  await expect(page.locator(".fm__tabs button").first()).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".fm__sections .fm__category")).toHaveCount(1);
   await expect(page.locator(".fm__sections")).toContainText("Beyaynetu");
   await expect(page.locator(".fm__sections")).not.toContainText("Tibs");
+  await expect(page.locator(".fm__result-count")).toHaveText("1 dish shown");
 
-  await page.locator(".fm__tabs a").click();
-  await expect(page).toHaveURL(/#fasting$/);
+  const fastingFilter = page.getByRole("button", { name: /^Fasting Foods/ });
+  await expect(fastingFilter).toHaveAttribute("aria-pressed", "false");
+  await fastingFilter.click();
+  await expect(fastingFilter).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#fasting")).toBeVisible();
+  await expect(page.locator(".fm__sections")).toContainText("Beyaynetu");
 
   await page.locator(".fm__search").fill("Tibs");
-  await expect(page.locator(".fm__tabs a")).toHaveCount(0);
+  await expect(page.locator(".fm__result-count")).toHaveText("0 dishes shown");
   await expect(page.locator(".fm__empty")).toContainText("No saved dishes match this search.");
 });
 
