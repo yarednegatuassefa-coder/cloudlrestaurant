@@ -98,3 +98,12 @@
 - **Verification:** `npm run harness:check` passed. `node --check lib/catalogue.mjs` passed. `node --test tests/api/catalogue.test.mjs` passed 3/3. `npm run test:api` passed 67/67. `git diff --check` passed.
 - **Not run / blocked:** `npm run architecture:check` reported that the repository's TypeScript devDependency is unavailable. `npm run build` stopped because `vite/client` and `node` type definitions are missing; `npm run lint` stopped because `oxlint` is unavailable. No `node_modules`, `vite` or `oxlint` is present; no dependencies were installed. Browser tests were not run.
 - **Risk / next action:** Run the normal CI build, typecheck, lint, architecture and browser tests with the lockfile-installed project dependencies before review or merge. No commit, push, PR, deployment or migration was performed.
+
+## 2026-12-09 — MENU-DISCOVERY-001
+- **Objective:** Reduce menu-scanning friction by allowing guests to narrow food choices by category while retaining search and saved-favorites filters.
+- **Branch:** `feat/cloudl-menu-discovery`.
+- **Changed:** `src/components/FoodMenu.tsx` adds accessible category filter buttons (All, Ethiopian non-fasting, Ethiopian fasting, American), an announced result count, and composable category/search/favorites filtering. `src/site.css` adds compact responsive filter-chip styling, visible keyboard focus, and reduced-motion handling. `harness/feature-list.json` records acceptance criteria.
+- **Design constraints:** Existing category imagery, item ordering, Amharic labels, catalogue price lookup, sold-out state, favorite persistence and add-to-order callback are preserved. No third-party assets or dependencies.
+- **Safeguards:** No order payload, price, availability API, checkout, payment, tracking, staff, server/API, database, customer data or production configuration changes.
+- **Verification:** Pending GitHub Actions; no local project runtime or dependencies were installed during this edit.
+- **Next action:** Run all project CI checks, inspect the diff and rendered mobile/desktop preview. Keep the PR unmerged and do not deploy until visual review is complete.
