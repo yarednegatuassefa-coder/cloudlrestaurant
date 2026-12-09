@@ -8,7 +8,6 @@ const visualSnapshotOptions = {
 const heartSnapshotOptions = { ...visualSnapshotOptions, maxDiffPixelRatio: 0.03 };
 
 test.beforeEach(async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/menu-availability", async (route) => {
     await route.fulfill({
       status: 200,
@@ -63,11 +62,8 @@ test("drink heart and bilingual favorites filter match visual baselines", async 
   await teaHeart.click();
   await expect(teaHeart).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await teaHeart.evaluate((element) => {
-    element.blur();
-    element.style.transition = "none";
-    element.style.transform = "none";
-  });
+  await teaHeart.evaluate((element) => element.blur());
+  await expect(teaHeart).toHaveCSS("transform", "none");
   await expect(teaHeart).toHaveScreenshot("drink-heart-saved.png", heartSnapshotOptions);
 
   const favoritesFilter = page.locator(".drinks-menu__filters > .drinks-menu__filter").first();
