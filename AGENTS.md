@@ -6,6 +6,10 @@ Home is the portfolio coordination repository, not a source-code monorepo. Its s
 - [Home agent instructions](https://github.com/yarednegatuassefa-coder/home/blob/main/AGENTS.md)
 - [Shared skill catalog and routing](https://github.com/yarednegatuassefa-coder/home/blob/main/skills/README.md)
 - [Portfolio map and instruction precedence](https://github.com/yarednegatuassefa-coder/home/blob/main/architecture/portfolio-map.md)
+- [Portfolio Brand Visual Production Standard](https://github.com/yarednegatuassefa-coder/home/blob/main/standards/brand-visual-production.md)
+- [Cloud L brand visual production guide](docs/brand-visual-production.md)
+
+For public-facing flyers, campaign graphics, social media creatives and promotional material, follow the two brand-visual documents above. Preserve the official Cloud L logo and use verified menu/catalogue details. AI-generated food imagery must not be presented as actual menu photography.
 
 Before a task that matches a specialized workflow, consult the Home skill catalog and read the relevant skill and integration guidance. Examples: substantial UI/UX work or demos → portfolio design research and the matching design/demo skill; schema, data-model, or migration work → portfolio database architecture; an explicitly requested security audit → portfolio security-audit guidance and its upstream audit workflow; SEO/GEO → portfolio SEO; maps or delivery-zone analysis → portfolio geospatial; documentation/code review/project planning/social content → the matching Home skill; research-led media or video → Research-to-Video, Animated Shorts, or Motion Studio only when that deliverable is requested. The Home catalog is the source of truth for the full, current collection.
 
