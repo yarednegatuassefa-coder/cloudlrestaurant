@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const visualSnapshotOptions = {
   animations: "disabled",
@@ -7,7 +7,7 @@ const visualSnapshotOptions = {
 } as const;
 const heartSnapshotOptions = { ...visualSnapshotOptions, maxDiffPixelRatio: 0.03 };
 
-async function alignScreenshotTarget(page: Page, locator: Locator) {
+async function alignScreenshotTarget(locator: Locator) {
   await locator.evaluate((element) => {
     document.documentElement.style.scrollBehavior = "auto";
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
@@ -36,7 +36,7 @@ test("food heart states and the bilingual favorites bar match visual baselines",
   const foodCard = page.locator(".fm__item").filter({ hasText: "Beyaynetu" });
   const heart = foodCard.locator(".menu-favorite-button");
   await page.mouse.move(0, 0);
-  await alignScreenshotTarget(page, heart);
+  await alignScreenshotTarget(heart);
   await expect(heart).toHaveScreenshot("food-heart-unsaved.png", heartSnapshotOptions);
 
   await heart.click();
