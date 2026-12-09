@@ -181,7 +181,7 @@ export default function FoodMenu({
               placeholder="Search 43 dishes / ምግቦችን ይፈልጉ"
             />
           </label>
-          <nav className="fm__tabs" aria-label="Filter food menu by category">
+          <div className="fm__tabs" role="group" aria-label="Filter food menu by category">
             <button type="button" className={selectedCategory === "all" ? "is-active" : ""} aria-pressed={selectedCategory === "all"} onClick={() => setSelectedCategory("all")}>
               All dishes / ሁሉም ምግቦች
             </button>
@@ -190,7 +190,7 @@ export default function FoodMenu({
                 {section.title.replace("Ethiopian ", "")} / {section.am}
               </button>
             ))}
-          </nav>
+          </div>
         </div>
         {onToggleFavorite && <div className="fm__favorite-tools">
           <button className={`fm__favorite-filter${favoritesOnly ? " is-active" : ""}`} type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((value) => !value)}>
