@@ -52,7 +52,7 @@ test("food favorites, category filters, and search compose without losing saved 
   await expect(page.locator(".fm__sections .fm__category")).toHaveCount(1);
   await expect(page.locator(".fm__sections")).toContainText("Beyaynetu");
   await expect(page.locator(".fm__sections")).not.toContainText("Tibs");
-  await expect(page.locator(".fm__result-count")).toHaveText("1 dishes shown");
+  await expect(page.locator(".fm__result-count")).toHaveText("1 dish shown");
 
   const fastingFilter = page.locator(".fm__tabs button").filter({ hasText: "Fasting Foods" });
   await expect(fastingFilter).toHaveAttribute("aria-pressed", "false");

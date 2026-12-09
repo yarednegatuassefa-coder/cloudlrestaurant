@@ -163,6 +163,8 @@ export default function FoodMenu({
     [normalizedQuery, favoritesOnly, favoriteIdSet, selectedCategory],
   );
 
+  const visibleItemCount = visibleSections.reduce((count, section) => count + section.items.length, 0);
+
   return (
     <section className="fm" id="food" aria-label="Food menu">
       <div className="fm__inner">
@@ -199,7 +201,7 @@ export default function FoodMenu({
           <p className="fm__favorites-note">Saved only in this browser / በዚህ አሳሽ ላይ ብቻ ይቀመጣሉ።</p>
         </div>}
         <p className="fm__result-count" role="status" aria-live="polite">
-          {visibleSections.reduce((count, section) => count + section.items.length, 0)} dishes shown
+          {visibleItemCount} {visibleItemCount === 1 ? "dish" : "dishes"} shown
         </p>
         <div className="fm__sections">
           {visibleSections.map((section) => (

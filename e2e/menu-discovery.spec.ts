@@ -24,7 +24,7 @@ test("food menu category filters expose selected state and update the result cou
   await expect(page.locator(".fm__result-count")).toHaveText("19 dishes shown");
 
   await page.locator(".fm__search").fill("Beyaynetu");
-  await expect(page.locator(".fm__result-count")).toHaveText("1 dishes shown");
+  await expect(page.locator(".fm__result-count")).toHaveText("1 dish shown");
   await expect(page.locator(".fm__sections")).toContainText("Beyaynetu");
 
   await americanFilter.click();
@@ -34,7 +34,7 @@ test("food menu category filters expose selected state and update the result cou
 
   await allFilter.click();
   await expect(allFilter).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".fm__result-count")).toHaveText("1 dishes shown");
+  await expect(page.locator(".fm__result-count")).toHaveText("1 dish shown");
 });
 
 test("food menu category filters remain keyboard-operable and wrap on mobile", async ({ page }) => {
