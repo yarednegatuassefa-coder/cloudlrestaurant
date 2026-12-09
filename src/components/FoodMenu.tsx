@@ -139,6 +139,7 @@ export default function FoodMenu({
 }: FoodMenuProps) {
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const favoriteCount = sections.reduce(
     (count, section) => count + section.items.filter((item) => favoriteIdSet.has(foodItemOrderId(section.id, item.en))).length,
@@ -147,6 +148,7 @@ export default function FoodMenu({
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const visibleSections = useMemo(
     () => sections
+      .filter((section) => selectedCategory === "all" || section.id === selectedCategory)
       .map((section) => ({
         ...section,
         items: section.items.filter((item) => {
@@ -158,7 +160,7 @@ export default function FoodMenu({
         }),
       }))
       .filter((section) => section.items.length > 0),
-    [normalizedQuery, favoritesOnly, favoriteIdSet],
+    [normalizedQuery, favoritesOnly, favoriteIdSet, selectedCategory],
   );
 
   return (
@@ -177,11 +179,14 @@ export default function FoodMenu({
               placeholder="Search 43 dishes / ምግቦችን ይፈልጉ"
             />
           </label>
-          <nav className="fm__tabs" aria-label="Food menu categories">
-            {visibleSections.map((section) => (
-              <a key={section.id} href={`#${section.id}`}>
-                {section.title.replace("Ethiopian ", "")}
-              </a>
+          <nav className="fm__tabs" aria-label="Filter food menu by category">
+            <button type="button" className={selectedCategory === "all" ? "is-active" : ""} aria-pressed={selectedCategory === "all"} onClick={() => setSelectedCategory("all")}>
+              All dishes / ሁሉም ምግቦች
+            </button>
+            {sections.map((section) => (
+              <button key={section.id} type="button" className={selectedCategory === section.id ? "is-active" : ""} aria-pressed={selectedCategory === section.id} onClick={() => setSelectedCategory(section.id)}>
+                {section.title.replace("Ethiopian ", "")} / {section.am}
+              </button>
             ))}
           </nav>
         </div>
@@ -193,6 +198,9 @@ export default function FoodMenu({
           </button>
           <p className="fm__favorites-note">Saved only in this browser / በዚህ አሳሽ ላይ ብቻ ይቀመጣሉ።</p>
         </div>}
+        <p className="fm__result-count" role="status" aria-live="polite">
+          {visibleSections.reduce((count, section) => count + section.items.length, 0)} dishes shown
+        </p>
         <div className="fm__sections">
           {visibleSections.map((section) => (
             <section className="fm__category" key={section.id} id={section.id}>

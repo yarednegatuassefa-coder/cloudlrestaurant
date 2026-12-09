@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "cloudlrestaurant",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-09",
   "features": [
     {
       "id": "C2O-CLOUDL-001",
@@ -145,6 +145,30 @@
         "PR #36: API test suite passed, including notification-dispatch.test.mjs."
       ],
       "notes": "Dispatcher behavior verified with synthetic sender tests only. SMS provider remains disabled pending API contract verification; no live SMS delivery is claimed."
+    },
+    {
+      "id": "MENU-DISCOVERY-001",
+      "title": "Accessible food-menu category filtering and live result count",
+      "status": "implemented_unverified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Guests can filter the food menu by all dishes or one of the three existing categories",
+        "Category selection is keyboard-operable and exposes its state with aria-pressed",
+        "Category filtering composes correctly with search and saved-favorites filtering",
+        "The result count updates when search, category, or favorites filters change",
+        "Catalogue prices, availability, favorite persistence, and add-to-order payloads remain unchanged"
+      ],
+      "verification": [
+        "npm run harness:check",
+        "npm run lint",
+        "npm run build",
+        "npm run test:api",
+        "npm run test:e2e"
+      ],
+      "risk": "low",
+      "owner_approval_required": false,
+      "evidence": [],
+      "notes": "Implementation is isolated to the food-menu presentation layer. Automated verification is pending CI; no ordering, pricing, availability, payment, tracking, staff, API, or database behavior is intentionally changed."
     }
   ]
 }
