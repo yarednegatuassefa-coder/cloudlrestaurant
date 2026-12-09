@@ -8,6 +8,7 @@ const visualSnapshotOptions = {
 const heartSnapshotOptions = { ...visualSnapshotOptions, maxDiffPixelRatio: 0.03 };
 
 test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/menu-availability", async (route) => {
     await route.fulfill({
       status: 200,
@@ -38,7 +39,12 @@ test("food heart states and the bilingual favorites bar match visual baselines",
   await favoritesFilter.click();
   await expect(favoritesFilter).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await expect(page.locator(".fm__favorite-tools")).toHaveScreenshot("food-favorites-filter-active.png", visualSnapshotOptions);
+  const favoriteTools = page.locator(".fm__favorite-tools");
+  await favoriteTools.evaluate((element) => {
+    const top = element.getBoundingClientRect().top;
+    element.style.transform = `translateY(${Math.round(top) - top}px)`;
+  });
+  await expect(favoriteTools).toHaveScreenshot("food-favorites-filter-active.png", visualSnapshotOptions);
 });
 
 test("drink heart and bilingual favorites filter match visual baselines", async ({ page }) => {
