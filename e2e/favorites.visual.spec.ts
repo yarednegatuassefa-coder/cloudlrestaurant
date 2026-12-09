@@ -1,3 +1,4 @@
+// Diagnostic comparison branch: includes the menu-discovery feature changes.
 import { expect, test } from "@playwright/test";
 
 const visualSnapshotOptions = {
