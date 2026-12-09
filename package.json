@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "build": "npm run eval:minimal-harness && tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "oxlint",
     "test:api": "node --test tests/api/*.test.mjs",
     "test:e2e": "tsc -p tsconfig.e2e.json && playwright test",
@@ -14,7 +14,8 @@
     "ai:nemotron:smoke": "node scripts/nemotron-smoke.mjs",
     "preview": "vite preview",
     "harness:check": "node scripts/harness-check.mjs",
-    "architecture:check": "node scripts/architecture-check.mjs"
+    "architecture:check": "node scripts/architecture-check.mjs",
+    "eval:minimal-harness": "node evals/minimal-agent-harness/validate.mjs"
   },
   "dependencies": {
     "@sentry/react": "^11.11.0",
