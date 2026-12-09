@@ -63,6 +63,11 @@ test("drink heart and bilingual favorites filter match visual baselines", async 
   await teaHeart.click();
   await expect(teaHeart).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
+  await teaHeart.evaluate((element) => {
+    element.blur();
+    element.style.transition = "none";
+    element.style.transform = "none";
+  });
   await expect(teaHeart).toHaveScreenshot("drink-heart-saved.png", heartSnapshotOptions);
 
   const favoritesFilter = page.locator(".drinks-menu__filters > .drinks-menu__filter").first();
