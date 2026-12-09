@@ -11,7 +11,7 @@ test("food menu category filters expose selected state and update the result cou
   await page.goto("/");
 
   const allFilter = page.getByRole("button", { name: /All dishes/ });
-  const fastingFilter = page.locator(".fm__tabs button").filter({ hasText: "Fasting Foods" });
+  const fastingFilter = page.getByRole("button", { name: /^Fasting Foods/ });
   const americanFilter = page.locator(".fm__tabs button").filter({ hasText: "American Foods" });
 
   await expect(allFilter).toHaveAttribute("aria-pressed", "true");

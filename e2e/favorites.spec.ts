@@ -54,7 +54,7 @@ test("food favorites, category filters, and search compose without losing saved 
   await expect(page.locator(".fm__sections")).not.toContainText("Tibs");
   await expect(page.locator(".fm__result-count")).toHaveText("1 dish shown");
 
-  const fastingFilter = page.locator(".fm__tabs button").filter({ hasText: "Fasting Foods" });
+  const fastingFilter = page.getByRole("button", { name: /^Fasting Foods/ });
   await expect(fastingFilter).toHaveAttribute("aria-pressed", "false");
   await fastingFilter.click();
   await expect(fastingFilter).toHaveAttribute("aria-pressed", "true");
