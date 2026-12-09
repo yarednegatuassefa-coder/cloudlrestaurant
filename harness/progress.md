@@ -98,3 +98,14 @@
 - **Verification:** `npm run harness:check` passed. `node --check lib/catalogue.mjs` passed. `node --test tests/api/catalogue.test.mjs` passed 3/3. `npm run test:api` passed 67/67. `git diff --check` passed.
 - **Not run / blocked:** `npm run architecture:check` reported that the repository's TypeScript devDependency is unavailable. `npm run build` stopped because `vite/client` and `node` type definitions are missing; `npm run lint` stopped because `oxlint` is unavailable. No `node_modules`, `vite` or `oxlint` is present; no dependencies were installed. Browser tests were not run.
 - **Risk / next action:** Run the normal CI build, typecheck, lint, architecture and browser tests with the lockfile-installed project dependencies before review or merge. No commit, push, PR, deployment or migration was performed.
+
+
+## 2026-12-09 — BRAND-SYSTEM-001
+- **Objective:** Align the customer-facing Cloud L visual accents with the protected navy/gold/teal logo identity while retaining the warm restaurant editorial surfaces.
+- **Branch / PR:** `design/cloudl-brand-system-2026-12` (PR #63).
+- **Changed:** `src/site.css` adds explicit brand color tokens, maps the main dark frame and primary CTA to navy/gold, improves gold CTA text contrast, gives navigation actions a restrained gold outline, and uses teal for keyboard focus visibility. Cream surfaces, existing type, imagery, and layout remain intact.
+- **Logo protection:** No logo, favicon, wordmark, image, or brand-asset path was changed. No artwork recoloring, replacement, cropping, or animation was introduced.
+- **Safeguards:** CSS-only. No ordering, pricing, payment, availability, authentication, tracking, staff, API, database, customer-data, or production configuration changes.
+- **Verification:** Pending GitHub Actions and preview visual QA. Desktop/mobile, keyboard focus and reduced-motion checks remain required before merge.
+- **Release boundary:** PR only. No merge, production access, deployment, migration, external asset retrieval, or dependency installation was performed.
+- **Next action:** Review PR #63 checks and preview; verify the original logo renders unchanged at desktop and mobile sizes before any release decision.
