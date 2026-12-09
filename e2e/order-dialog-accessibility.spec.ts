@@ -76,6 +76,73 @@ test("network retry reuses the same tracking/idempotency token", async ({ page }
   expect(payloads[1].trackingToken).toBe(payloads[0].trackingToken);
 });
 
+test("checkout reuses its idempotency key after a committed request loses its response and the drawer is reopened", async ({ page }) => {
+  const requests: Array<{ trackingToken?: string }> = [];
+  const committedOrders = new Map<string, { reference: string; trackingUrl: string }>();
+  await page.route("**/api/menu-availability", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ soldOutItemIds: [] }) });
+  });
+  await page.route("**/api/payment-methods", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ methods: [{ id: "cash", label: "Cash", payment_type: "cash" }] }),
+    });
+  });
+  await page.route("**/api/orders", async (route) => {
+    const payload = route.request().postDataJSON() as { trackingToken?: string };
+    requests.push(payload);
+    const token = payload.trackingToken ?? "";
+    let committed = committedOrders.get(token);
+    if (!committed) {
+      committed = {
+        reference: "CL-IDEMPOTENCY-RECOVERED",
+        trackingUrl: "https://www.cloudlrestaurant.com/#track/" + token,
+      };
+      committedOrders.set(token, committed);
+    }
+    if (requests.length === 1) {
+      // Simulate the server committing the order before the response is lost.
+      await route.abort("failed");
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        reference: committed.reference,
+        trackingUrl: committed.trackingUrl,
+        status: "received",
+        subtotalEtb: 450,
+        currency: "ETB",
+      }),
+    });
+  });
+
+  const dialog = await addMenuItemAndOpenCart(page);
+  await dialog.getByRole("button", { name: /Continue to checkout/ }).click();
+  await dialog.getByLabel("Your name").fill("Test Customer");
+  await dialog.getByLabel("Mobile number").fill("+251 911 234 567");
+  await dialog.getByRole("button", { name: /Place order request/ }).click();
+  await expect(dialog.getByRole("alert")).toContainText(/Failed to fetch|network|connection/i);
+
+  await dialog.getByRole("button", { name: "Close order panel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.locator(".order-cart-trigger").click();
+
+  const reopenedDialog = page.getByRole("dialog");
+  await reopenedDialog.getByRole("button", { name: /Continue to checkout/ }).click();
+  await reopenedDialog.getByLabel("Your name").fill("Test Customer");
+  await reopenedDialog.getByLabel("Mobile number").fill("+251 911 234 567");
+  await reopenedDialog.getByRole("button", { name: /Place order request/ }).click();
+  await expect(reopenedDialog.getByRole("heading", { name: "Request received" })).toBeVisible();
+
+  expect(requests).toHaveLength(2);
+  expect(requests[0]?.trackingToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  expect(requests[1]?.trackingToken).toBe(requests[0]?.trackingToken);
+  expect(committedOrders.size).toBe(1);
+});
+
 test("rapid repeated checkout submits create only one order request", async ({ page }) => {
   let createRequests = 0;
   await page.route("**/api/menu-availability", async (route) => {

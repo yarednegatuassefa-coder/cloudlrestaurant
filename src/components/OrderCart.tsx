@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { CartLine } from "./orderTypes";
+import type { CheckoutIdempotencyState } from "./CheckoutForm";
 const CheckoutForm = lazy(() => import("./CheckoutForm"));
 
 type OrderCartProps = {
@@ -45,6 +46,7 @@ export default function OrderCart({
 }: OrderCartProps) {
   const [receipt, setReceipt] = useState<{ reference: string; trackingUrl: string } | null>(null);
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
+  const [checkoutIdempotency, setCheckoutIdempotency] = useState<CheckoutIdempotencyState | null>(null);
   const checkoutSubmittingRef = useRef(false);
   checkoutSubmittingRef.current = checkoutSubmitting;
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -139,7 +141,7 @@ export default function OrderCart({
               <p className="checkout-privacy">This edits the existing request only. No new payment or order will be submitted.</p>
             </div> : items.length > 0 && <>
               <Suspense fallback={<p className="checkout-note" role="status">Loading secure checkout / የክፍያ መረጃን በመጫን ላይ…</p>}>
-                <CheckoutForm items={items} subtotal={subtotal} onSubmittingChange={setCheckoutSubmitting} onPlaced={(trackingUrl, reference) => { onOrderPlaced(); setReceipt({ trackingUrl, reference }); }} />
+                <CheckoutForm items={items} subtotal={subtotal} idempotencyState={checkoutIdempotency} onIdempotencyStateChange={setCheckoutIdempotency} onSubmittingChange={setCheckoutSubmitting} onPlaced={(trackingUrl, reference) => { setCheckoutIdempotency(null); onOrderPlaced(); setReceipt({ trackingUrl, reference }); }} />
               </Suspense>
               {whatsappHref && <div className="checkout-whatsapp-fallback"><p>Prefer to request your order in chat?</p><a href={whatsappHref} target="_blank" rel="noreferrer">Continue with WhatsApp <span aria-hidden="true">↗</span></a></div>}
             </>}

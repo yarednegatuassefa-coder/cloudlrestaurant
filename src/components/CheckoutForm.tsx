@@ -3,15 +3,15 @@ import ArifPayStatus from "./ArifPayStatus";
 import type { CartLine } from "./orderTypes";
 import DeliveryLocationPicker from "./DeliveryLocationPicker";
 
-type Props = { items: CartLine[]; subtotal: number; onPlaced: (trackingUrl: string, reference: string) => void; onSubmittingChange?: (submitting: boolean) => void };
+type Props = { items: CartLine[]; subtotal: number; onPlaced: (trackingUrl: string, reference: string) => void; onSubmittingChange?: (submitting: boolean) => void; idempotencyState: CheckoutIdempotencyState | null; onIdempotencyStateChange: (state: CheckoutIdempotencyState) => void };
+export type CheckoutIdempotencyState = { fingerprint: string; token: string };
 type Fulfillment = "pickup" | "delivery" | "dine_in";
 type PaymentOption = { id: string; label: string; payment_type: "cash" | "manual_transfer" };
 const money = (value: number) => value.toLocaleString("en-US");
 
-export default function CheckoutForm({ items, subtotal, onPlaced, onSubmittingChange }: Props) {
+export default function CheckoutForm({ items, subtotal, onPlaced, onSubmittingChange, idempotencyState, onIdempotencyStateChange }: Props) {
   const [stage, setStage] = useState<"review" | "details" | "sending" | "error">("review");
   const submittingRef = useRef(false);
-  const idempotencyRef = useRef<{ fingerprint: string; token: string } | null>(null);
   const [error, setError] = useState("");
   const [fulfillment, setFulfillment] = useState<Fulfillment>("pickup");
   const [methods, setMethods] = useState<PaymentOption[]>([]);
@@ -52,13 +52,15 @@ export default function CheckoutForm({ items, subtotal, onPlaced, onSubmittingCh
     try {
       const payload = { action: "create", customerName, customerPhone, fulfillment, paymentMethod, deliveryAddress, deliveryLandmark, deliveryNotes, deliveryLatitude: deliveryCoordinates?.latitude ?? null, deliveryLongitude: deliveryCoordinates?.longitude ?? null, specialInstructions, guestCount: fulfillment === "dine_in" && guestCount ? Number(guestCount) : null, tableNumber, wantsWhatsAppUpdates, wantsSmsUpdates, wantsSmsMarketing, items: items.map(({ id, quantity }) => ({ id, quantity })) };
       const fingerprint = JSON.stringify(payload);
-      if (!idempotencyRef.current || idempotencyRef.current.fingerprint !== fingerprint) {
+      let requestKey = idempotencyState;
+      if (!requestKey || requestKey.fingerprint !== fingerprint) {
         const bytes = crypto.getRandomValues(new Uint8Array(32));
         const binary = Array.from(bytes, (value) => String.fromCharCode(value)).join("");
         const token = btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-        idempotencyRef.current = { fingerprint, token };
+        requestKey = { fingerprint, token };
+        onIdempotencyStateChange(requestKey);
       }
-      const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, trackingToken: idempotencyRef.current.token }) });
+      const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, trackingToken: requestKey.token }) });
       const data = await response.json() as { error?: string; trackingUrl?: string; reference?: string };
       if (!response.ok || !data.trackingUrl || !data.reference) throw new Error(data.error || "The order could not be submitted.");
       onPlaced(data.trackingUrl, data.reference);
