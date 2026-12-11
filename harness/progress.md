@@ -120,3 +120,13 @@
 - **Privacy:** SQL returned aggregate counts only. Phone values were normalized and counted inside the database for distinct-count logic; no identifiers or row-level data were returned/exported. No production writes, messages, analytics tags or campaigns were made.
 - **Verification:** Aggregate queries completed; all-time status counts were independently rechecked. Documentation update committed on `docs/cloudl-baseline-actual-v2`. Runtime tests not applicable.
 - **Next action:** Owner/staff reconcile payment and fulfilment evidence, then collect a prospective 14-day tally if needed. No campaign until payment/fulfilment states reconcile reliably.
+
+
+## 2026-12-11 — MULTIMODAL-VOICE-001
+- **Objective:** Establish a safe, staff-only voice-note transcript contract as the first Cloud L multimodal workflow.
+- **Branch:** `feat/staff-voice-note-draft-contract`.
+- **Changed:** Added `lib/server/voice-note-policy.mjs`, synthetic tests in `tests/api/voice-note-policy.test.mjs`, `test:voice-note` script, and `docs/staff-voice-note-draft.md`.
+- **Controls:** Recorded speech requires a consent reference; transcript timestamps and size are bounded; private identifiers/secrets and payment/order authority claims are rejected; structured output is allowlisted and always requires staff review.
+- **Boundaries:** No audio capture, provider SDK, external model call, customer data, database persistence, UI, order/payment mutation, message dispatch or deployment.
+- **Verification:** Pending GitHub Actions. Commands required: harness preflight, targeted policy tests, full API tests, lint, architecture checks and production build.
+- **Next action:** Inspect CI and diff; fix any failures before considering merge. Provider integration remains blocked on separate explicit authorization and data-flow review.
