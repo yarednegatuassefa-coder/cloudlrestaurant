@@ -130,3 +130,20 @@
 - **Boundaries:** No audio capture, provider SDK, external model call, customer data, database persistence, UI, order/payment mutation, message dispatch or deployment.
 - **Verification:** Pending GitHub Actions. Commands required: harness preflight, targeted policy tests, full API tests, lint, architecture checks and production build.
 - **Next action:** Inspect CI and diff; fix any failures before considering merge. Provider integration remains blocked on separate explicit authorization and data-flow review.
+
+
+## 2026-12-11 — MULTIMODAL-VOICE-001 merged
+- **PR:** #70 — Add staff voice-note draft safety foundation.
+- **Merge commit:** 8dfa6970639428c34eaf5e5166da2c279eb31a08.
+- **Verification:** All six PR workflows passed, including Playwright E2E/visual regression, architecture quality, release controls, review governance, trusted review policy and harness CI.
+- **Scope:** Offline transcript/provenance policy only. No recording, Gemini provider call, persistence, staff UI, production data or deployment.
+- **Next action:** Provider adapter remains blocked on explicit owner approval and a data-flow review.
+
+## 2026-12-11 — MULTIMODAL-IMAGE-001
+- **Objective:** Protect Cloud L's existing brand identity before any Nano Banana image-generation/editing workflow.
+- **Branch:** `feat/cloudl-brand-asset-integrity`.
+- **Changed:** Added `docs/nano-banana-asset-safety.md`, a protected asset manifest pinning the official `restaurant/cloud-l-logo.svg` and `public/favicon.svg` Git blob identities, and `scripts/check-protected-brand-assets.mjs`. Added `npm run check:brand-assets` and made Release Controls CI execute it.
+- **Controls:** CI fails if either protected source is missing or its content hash changes. Generated creative assets are specified as separate derivatives; exact text/logo composition remains separate; AI food concepts cannot be presented as real menu photography.
+- **Boundaries:** No Nano Banana SDK, external image call, upload, generated image, logo modification, public campaign, production change or deployment.
+- **Verification:** Pending GitHub Actions on the PR. The checker is deterministic and uses Git's blob hash against the pinned source manifest.
+- **Next action:** Review the diff and CI. If green, merge the protection gate. Then continue to the Palma supplier-call/quotation transcription workflow; provider integration still requires explicit approval.

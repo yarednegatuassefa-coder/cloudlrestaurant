@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "policy": "immutable-source-assets",
+  "assets": [
+    {
+      "path": "public/assets/restaurant/cloud-l-logo.svg",
+      "gitBlobSha": "bf9b2eaccfe830c93d1b928d9782ae2b42ffcf6f",
+      "role": "official Cloud L logo"
+    },
+    {
+      "path": "public/favicon.svg",
+      "gitBlobSha": "02deace50e80d8205d0c855ba4007fd308e03b89",
+      "role": "official favicon"
+    }
+  ]
+}
