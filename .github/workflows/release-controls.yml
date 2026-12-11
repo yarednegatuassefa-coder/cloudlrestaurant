@@ -24,6 +24,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Protected brand assets
+        run: npm run check:brand-assets
       - name: Lint
         run: npm run lint
       - name: API tests
