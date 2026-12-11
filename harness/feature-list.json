@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "cloudlrestaurant",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-11",
   "features": [
     {
       "id": "C2O-CLOUDL-001",
@@ -145,6 +145,30 @@
         "PR #36: API test suite passed, including notification-dispatch.test.mjs."
       ],
       "notes": "Dispatcher behavior verified with synthetic sender tests only. SMS provider remains disabled pending API contract verification; no live SMS delivery is claimed."
+    },
+    {
+      "id": "MULTIMODAL-VOICE-001",
+      "title": "Staff voice-note transcript and draft-only policy foundation",
+      "status": "implemented_unverified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Recorded staff speech requires a consent reference and transcript segments have valid ordered timestamps",
+        "Private identifiers and consequential payment/order authority claims are rejected before any future external model call",
+        "Structured model output is allowlisted to operational draft fields and always requires human review",
+        "No order, payment, menu, inventory or customer communication state can be changed by this policy"
+      ],
+      "verification": [
+        "npm run harness:check",
+        "npm run test:voice-note",
+        "npm run test:api",
+        "npm run lint",
+        "npm run architecture:check",
+        "npm run build"
+      ],
+      "risk": "high",
+      "owner_approval_required": true,
+      "evidence": [],
+      "notes": "Offline policy only. No audio capture, provider SDK, external API call, persistence, UI, customer data or production deployment. External transcription/model processing requires separate approval and data-flow review."
     }
   ]
 }

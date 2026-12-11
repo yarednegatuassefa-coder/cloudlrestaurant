@@ -14,7 +14,8 @@
     "ai:nemotron:smoke": "node scripts/nemotron-smoke.mjs",
     "preview": "vite preview",
     "harness:check": "node scripts/harness-check.mjs",
-    "architecture:check": "node scripts/architecture-check.mjs"
+    "architecture:check": "node scripts/architecture-check.mjs",
+    "test:voice-note": "node --test tests/api/voice-note-policy.test.mjs"
   },
   "dependencies": {
     "@sentry/react": "^11.11.0",
