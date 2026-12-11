@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "harness:check": "node scripts/harness-check.mjs",
     "architecture:check": "node scripts/architecture-check.mjs",
-    "test:voice-note": "node --test tests/api/voice-note-policy.test.mjs"
+    "test:voice-note": "node --test tests/api/voice-note-policy.test.mjs",
+    "check:brand-assets": "node scripts/check-protected-brand-assets.mjs"
   },
   "dependencies": {
     "@sentry/react": "^11.11.0",
