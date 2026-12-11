@@ -3,7 +3,7 @@
   "policy": "immutable-source-assets",
   "assets": [
     {
-      "path": "restaurant/cloud-l-logo.svg",
+      "path": "public/assets/restaurant/cloud-l-logo.svg",
       "gitBlobSha": "bf9b2eaccfe830c93d1b928d9782ae2b42ffcf6f",
       "role": "official Cloud L logo"
     },
