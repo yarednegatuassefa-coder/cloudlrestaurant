@@ -169,6 +169,31 @@
       "owner_approval_required": true,
       "evidence": [],
       "notes": "Offline policy only. No audio capture, provider SDK, external API call, persistence, UI, customer data or production deployment. External transcription/model processing requires separate approval and data-flow review."
+    },
+    {
+      "id": "MULTIMODAL-IMAGE-001",
+      "title": "Protected brand-asset integrity and Nano Banana creative workflow boundary",
+      "status": "implemented_unverified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Official Cloud L logo and favicon source files are pinned to their existing Git blob identities",
+        "CI fails if a protected brand source is modified, replaced or deleted",
+        "AI-generated creative outputs remain separate derivatives and cannot replace official identity assets",
+        "Generated food imagery is not represented as actual menu photography",
+        "Provider use and publication remain separately authorized"
+      ],
+      "verification": [
+        "npm run check:brand-assets",
+        "npm run harness:check",
+        "npm run lint",
+        "npm run test:api",
+        "npm run architecture:check",
+        "npm run build"
+      ],
+      "risk": "high",
+      "owner_approval_required": true,
+      "evidence": [],
+      "notes": "Provider-neutral safety gate only. No Nano Banana SDK, external image call, image upload, generated output, logo edit, production change or deployment."
     }
   ]
 }
