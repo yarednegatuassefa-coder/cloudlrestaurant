@@ -65,3 +65,9 @@ Follow the portfolio [Architecture Quality Standard](https://github.com/yaredneg
 - Use .agents/skills/payment-settlement-verification/SKILL.md for payment verification and fulfilment-state questions. This skill is experimental and adds no permissions.
 - Its synthetic evaluation baseline is in evals/skills/payment-settlement-verification; cases 006–010 are held out and not yet executed.
 - Payment state, server authority, idempotency and staff approval remain mandatory.
+
+## C++ 3D Styles video workflow
+
+For an explicitly requested cinematic brand film, procedural 3D scene or C++-generated video, follow [the Cloud L C++ 3D Styles integration guide](docs/cpp-3d-styles-integration.md). Read the upstream [630-style repository](https://github.com/petergpt/cpp-3d-styles), especially its `AGENTS.md` and `skills/code-to-video-cpp/SKILL.md`, plus the portfolio [C++ visual production standard](https://github.com/yarednegatuassefa-coder/home/blob/feat/portfolio-cpp-visual-engine-standard/standards/portfolio-code-driven-visual-production.md).
+
+This workflow is for videos and moving scenes only. It does not replace authentic food photography, approved menu assets, the protected Cloud L logo, or the normal web UI stack. All existing brand, catalogue, payment, order-state, privacy, owner-approval and release safeguards remain controlling. No production or publication action is authorized by the availability of this workflow.
