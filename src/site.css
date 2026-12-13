@@ -688,7 +688,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 .cloudl-site .featured-photo,.cloudl-site .visit-card,.cloudl-site .hours-card{box-shadow:0 14px 38px rgba(25,31,42,.09)}
 .cloudl-site .featured-card,.cloudl-site .visit-card{transition:transform .22s ease,box-shadow .22s ease}
 .cloudl-site .featured-card:hover,.cloudl-site .visit-card:hover{transform:translateY(-3px);box-shadow:0 20px 48px rgba(25,31,42,.13)}
-.cloudl-site a:focus-visible,.cloudl-site button:focus-visible{outline:3px solid var(--brand-gold);outline-offset:4px}
+.cloudl-site a:focus-visible,.cloudl-site button:focus-visible:not(.fm__favorite-filter):not(.drinks-menu__filter){outline:3px solid var(--brand-gold);outline-offset:4px}
 @media(max-width:680px){.cloudl-site .hero-visual:hover .hero-food{transform:none}.cloudl-site .hero-content{gap:30px}}
 @media(prefers-reduced-motion:reduce){.cloudl-site .hero-food,.cloudl-site .featured-card,.cloudl-site .visit-card{transition:none}.cloudl-site .hero-visual:hover .hero-food,.cloudl-site .featured-card:hover,.cloudl-site .visit-card:hover{transform:none}}
 
