@@ -312,6 +312,7 @@ function App() {
 
           <div className="hero-content">
             <div className="hero-copy">
+              <p className="cl-editorial-kicker"><span>ADDIS ABABA</span><i aria-hidden="true" /> KEBENA · ETHIOPIA</p>
               <h1>Ethiopian<br /><em>food for Addis.</em></h1>
               <p className="hero-lede">Find Cloud L in Kebena, Addis Ababa for Ethiopian injera platters, fasting-friendly dishes, tibs, and familiar favorites.</p>
               <div className="hero-buttons">
@@ -326,6 +327,7 @@ function App() {
               <ArifPayStatus variant="hero" />
             </div>
             <div className="hero-visual">
+              <span className="cl-image-index">01 / THE CLOUD L TABLE</span>
               <img className="hero-food" src="/assets/restaurant/hero-ethiopian.webp" {...responsiveImageProps("/assets/restaurant/hero-ethiopian.webp", [480, 960], "(max-width: 650px) calc(100vw - 80px), (max-width: 1200px) 42vw, 438px")} alt="A generous Ethiopian platter of colorful stews and injera" fetchPriority="high" decoding="async" />
             </div>
           </div>
