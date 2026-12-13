@@ -694,7 +694,7 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 
 
 /* Cloud L editorial redesign — deliberate layout, contrast and responsive rhythm. */
-.cloudl-site{--cl-ink:#171916;--cl-paper:#f4f0e8;--cl-gold:#c7a56a;--cl-muted:#8d8b82;background:var(--cl-paper);color:var(--cl-ink)}
+.cloudl-site{--cl-ink:#171916;--cl-paper:#f4f0e8;--cl-gold:#c7a56a;--cl-muted:#8d8b82}
 .cloudl-site .hero-shell{background:#171b18;color:#f5f0e6;position:relative;overflow:hidden}
 .cloudl-site .hero-shell:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background:linear-gradient(115deg,transparent 0 58%,rgba(199,165,106,.18) 58.1%,transparent 58.3%),radial-gradient(ellipse at 78% 18%,rgba(199,165,106,.2),transparent 40%)}
 .cloudl-site .site-nav{position:relative;z-index:3;max-width:1440px;margin:auto;padding:22px clamp(22px,5vw,76px);border-bottom:1px solid rgba(255,255,255,.12);background:transparent;backdrop-filter:none}
