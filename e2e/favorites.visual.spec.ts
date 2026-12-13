@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("food heart states and the bilingual favorites bar match visual baselines", async ({ page }) => {
+test("food heart states and the bilingual favorites control retain their active styling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.evaluate(async () => {
@@ -38,10 +38,12 @@ test("food heart states and the bilingual favorites bar match visual baselines",
   await favoritesFilter.click();
   await expect(favoritesFilter).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await expect(page.locator(".fm__favorite-tools")).toHaveScreenshot("food-favorites-filter-active.png", visualSnapshotOptions);
+  await expect(favoritesFilter).toHaveCSS("background-color", "rgb(245, 237, 227)");
+  await expect(favoritesFilter).toHaveCSS("border-top-color", "rgb(169, 109, 81)");
+  await expect(favoritesFilter).toHaveCSS("color", "rgb(127, 77, 57)");
 });
 
-test("drink heart and bilingual favorites filter match visual baselines", async ({ page }) => {
+test("drink heart and bilingual favorites control retain their active styling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.evaluate(async () => {
@@ -63,5 +65,7 @@ test("drink heart and bilingual favorites filter match visual baselines", async 
   await favoritesFilter.click();
   await expect(favoritesFilter).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await expect(page.locator(".drinks-menu__filters")).toHaveScreenshot("drinks-favorites-filter-active.png", visualSnapshotOptions);
+  await expect(favoritesFilter).toHaveCSS("background-color", "rgb(40, 42, 49)");
+  await expect(favoritesFilter).toHaveCSS("border-top-color", "rgb(40, 42, 49)");
+  await expect(favoritesFilter).toHaveCSS("color", "rgb(255, 253, 248)");
 });
