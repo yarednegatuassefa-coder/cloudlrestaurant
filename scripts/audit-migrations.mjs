@@ -43,18 +43,18 @@ for (const name of files) {
   const sql = fs.readFileSync(path.join(migrationDir, name), "utf8");
   const normalized = sql.replace(/--[^\n]*/g, " ");
 
-  for (const match of normalized.matchAll(/\\bALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:(?:"?([\\w]+)"?)\\s*\\.\\s*)?"?([\\w]+)"?\\s+ENABLE\\s+ROW\\s+LEVEL\\s+SECURITY\\b/gi)) {
+  for (const match of normalized.matchAll(/\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:(?:"?([\w]+)"?)\s*\.\s*)?"?([\w]+)"?\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY\b/gi)) {
     const table = match[2].toLowerCase();
     if (!rlsEnabled.has(table)) rlsEnabled.set(table, []);
     rlsEnabled.get(table).push(name);
   }
 
-  for (const match of normalized.matchAll(/\\bCREATE\\s+POLICY\\s+(?:"?([\\w]+)"?)\\s+ON\\s+(?:(?:"?([\\w]+)"?)\\s*\\.\\s*)?"?([\\w]+)"?/gi)) {
+  for (const match of normalized.matchAll(/\bCREATE\s+POLICY\s+(?:"?([\w]+)"?)\s+ON\s+(?:(?:"?([\w]+)"?)\s*\.\s*)?"?([\w]+)"?/gi)) {
     const table = match[3].toLowerCase();
     policies.set(table, (policies.get(table) ?? 0) + 1);
   }
 
-  for (const match of normalized.matchAll(/\\bCREATE\\s+TABLE\\s+IF\\s+NOT\\s+EXISTS\\s+(?:(?:"?([\\w]+)"?)\\s*\\.\\s*)?"?([\\w]+)"?/gi)) {
+  for (const match of normalized.matchAll(/\bCREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+(?:(?:"?([\w]+)"?)\s*\.\s*)?"?([\w]+)"?/gi)) {
     const table = match[2].toLowerCase();
     if (!createIfNotExists.has(table)) createIfNotExists.set(table, []);
     createIfNotExists.get(table).push(name);
