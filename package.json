@@ -16,7 +16,8 @@
     "harness:check": "node scripts/harness-check.mjs",
     "architecture:check": "node scripts/architecture-check.mjs",
     "test:voice-note": "node --test tests/api/voice-note-policy.test.mjs",
-    "check:brand-assets": "node scripts/check-protected-brand-assets.mjs"
+    "check:brand-assets": "node scripts/check-protected-brand-assets.mjs",
+    "db:migrations:audit": "node scripts/audit-migrations.mjs"
   },
   "dependencies": {
     "@sentry/react": "^11.11.0",
