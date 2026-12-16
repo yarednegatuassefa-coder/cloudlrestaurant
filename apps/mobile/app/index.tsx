@@ -37,7 +37,7 @@ const COPY = {
     loading: "{copy.loading}", retry: "{copy.retry}",
     empty: "No dishes found", emptyHint: "Try another search or category.", clear: "Clear filters",
     soldOut: "Currently unavailable", add: "Add", items: "items", item: "item",
-    review: "Review basket", secure: "Secure checkout", reserve: "Reserve a table", all: "All",
+    review: "Review basket", secure: "Secure checkout", reserve: "Reserve a table", orders: "Orders", all: "All",
     categories: { "Non-fasting": "Non-fasting", Fasting: "Fasting", American: "American", Drinks: "Drinks" } as Record<Exclude<MenuCategory, "all">, string>,
   },
   am: {
@@ -50,7 +50,7 @@ const COPY = {
     loading: "የ Cloud L ምናሌ በመጫን ላይ…", retry: "እንደገና ይሞክሩ",
     empty: "ምግብ አልተገኘም", emptyHint: "ሌላ ፍለጋ ወይም ምድብ ይምረጡ።", clear: "ማጣሪያዎችን አጽዳ",
     soldOut: "በአሁኑ ጊዜ የለም", add: "ጨምር", items: "እቃዎች", item: "እቃ",
-    review: "ቅርጫትዎን ይመልከቱ", secure: "ደህንነቱ የተጠበቀ ክፍያ", reserve: "ጠረጴዛ ይያዙ", all: "ሁሉም",
+    review: "ቅርጫትዎን ይመልከቱ", secure: "ደህንነቱ የተጠበቀ ክፍያ", reserve: "ጠረጴዛ ይያዙ", orders: "ትዕዛዞች", all: "ሁሉም",
     categories: { "Non-fasting": "የፍስክ", Fasting: "የጾም", American: "አሜሪካን", Drinks: "መጠጦች" } as Record<Exclude<MenuCategory, "all">, string>,
   },
 };
@@ -231,13 +231,18 @@ useFocusEffect(useCallback(() => {
               <Text style={styles.tagline}>{copy.tagline}</Text>
             </View>
           </View>
-          <View style={styles.languageSwitch}>
-            <Pressable accessibilityRole="button" onPress={() => setLanguage("en")} style={[styles.languageOption, language === "en" && styles.languageActive]}>
-              <Text style={[styles.languageText, language === "en" && styles.languageTextActive]}>EN</Text>
+          <View style={styles.headerActions}>
+            <Pressable accessibilityRole="button" onPress={() => router.push("/orders")} style={styles.ordersButton}>
+              <Text style={styles.ordersButtonText}>{copy.orders}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => setLanguage("am")} style={[styles.languageOption, language === "am" && styles.languageActive]}>
-              <Text style={[styles.languageText, language === "am" && styles.languageTextActive]}>አማ</Text>
-            </Pressable>
+            <View style={styles.languageSwitch}>
+              <Pressable accessibilityRole="button" onPress={() => setLanguage("en")} style={[styles.languageOption, language === "en" && styles.languageActive]}>
+                <Text style={[styles.languageText, language === "en" && styles.languageTextActive]}>EN</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setLanguage("am")} style={[styles.languageOption, language === "am" && styles.languageActive]}>
+                <Text style={[styles.languageText, language === "am" && styles.languageTextActive]}>አማ</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
 
@@ -364,6 +369,9 @@ const styles = StyleSheet.create({
   brandMarkText: { color: "#FFFFFF", fontSize: 25, fontWeight: "900", fontStyle: "italic" },
   wordmark: { color: "#0B3D2E", fontSize: 22, fontWeight: "900", letterSpacing: 2.1 },
   tagline: { color: "#718078", fontSize: 8, fontWeight: "700", letterSpacing: 1.5, marginTop: 3 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 7 },
+  ordersButton: { paddingHorizontal: 9, paddingVertical: 9, borderRadius: 15, backgroundColor: "#EAF0E9" },
+  ordersButtonText: { color: "#0B3D2E", fontSize: 9, fontWeight: "900" },
   languageSwitch: { flexDirection: "row", backgroundColor: "#E9EAE3", borderRadius: 20, padding: 3 },
   languageOption: { minWidth: 40, paddingVertical: 8, alignItems: "center", borderRadius: 16 },
   languageActive: { backgroundColor: "#0B3D2E" },
