@@ -16,13 +16,19 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cloudlrestaurant.customer"
+      "bundleIdentifier": "com.cloudlrestaurant.customer",
+      "icon": "../../public/icons/cloudl-icon-512.png"
     },
     "android": {
       "package": "com.cloudlrestaurant.customer",
       "adaptiveIcon": {
-        "backgroundColor": "#0B3D2E"
+        "backgroundColor": "#0B3D2E",
+        "foregroundImage": "../../public/icons/cloudl-maskable-512.png"
       }
+    },
+    "icon": "../../public/icons/cloudl-icon-512.png",
+    "splash": {
+      "backgroundColor": "#0B3D2E"
     }
   }
 }
