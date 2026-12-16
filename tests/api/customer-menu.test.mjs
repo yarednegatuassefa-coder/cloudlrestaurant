@@ -18,6 +18,7 @@ test("customer menu exposes the authoritative catalogue in ETB without internal 
       priceEtb: source.price,
       category: source.id.startsWith("food-non-fasting-") ? "Non-fasting" : source.id.startsWith("food-fasting-") ? "Fasting" : source.id.startsWith("food-american-") ? "American" : "Drinks",
       categoryAmharic: source.id.startsWith("food-non-fasting-") ? "የፍስክ ምግቦች" : source.id.startsWith("food-fasting-") ? "የጾም ምግቦች" : source.id.startsWith("food-american-") ? "አሜሪካን" : "መጠጦች",
+      ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
       ...(source.size ? { size: source.size } : {}),
     });
     assert.equal(Number.isSafeInteger(item.priceEtb), true);
