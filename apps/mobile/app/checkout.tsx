@@ -151,7 +151,11 @@ export default function CheckoutScreen() {
       await SecureStore.deleteItemAsync(PENDING_KEY);
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
     } catch (cause) {
-      if (orderRequestStarted && cause instanceof CloudLApiError && typeof cause.status === "number") {
+      if (orderRequestStarted && cause instanceof CloudLApiError
+        && typeof cause.status === "number" && cause.status >= 400 && cause.status < 500
+        && cause.code !== "idempotency_key_reused") {
+        // A definitive client rejection did not create an order. Keep the key on
+        // 5xx/network ambiguity so a retry can safely recover a committed order.
         await SecureStore.deleteItemAsync(PENDING_KEY).catch(() => undefined);
       }
       setError(cause instanceof Error ? cause.message : "We could not submit the request. Your basket is still available; try again.");
