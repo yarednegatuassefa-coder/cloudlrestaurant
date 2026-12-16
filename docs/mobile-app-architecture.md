@@ -24,7 +24,7 @@ The mobile client must never connect directly to PostgreSQL or contain database 
 - `GET /api/payment-methods` returns enabled payment method IDs, labels, and types.
 - The authoritative price and item identity catalogue is `api/_catalog.json`, imported by the server through `lib/catalogue.mjs`.
 - Order creation validates item IDs and quantities on the server, recalculates the subtotal from the authoritative catalogue, validates Ethiopian phone numbers, validates fulfillment and delivery data, and uses a tracking token plus idempotency fingerprint.
-- Private order tracking uses the unguessable tracking token; a public reference alone must never grant access.
+- Private order tracking uses the unguessable 43-character tracking token; a public reference alone must never grant access. The tracking response now uses an explicit customer-facing field allowlist rather than spreading the database row, excluding customer contact details, delivery address/coordinates, internal notes, and table metadata.
 - The existing web app is a React/Vite PWA and includes guest checkout, pickup/delivery/dine-in, order tracking, reorder/edit flows, and staff operations.
 
 ## 3. Required backend work before native checkout
