@@ -56,6 +56,7 @@ const STATUS_LABELS: Record<string, [string, string]> = {
 
 
 const MESSAGE_TRANSLATIONS: Record<string, string> = {
+  "A previous checkout attempt may have reached Cloud L. Retry using the original details first; do not change the order until its result is resolved.": "የቀድሞ የትዕዛዝ ሙከራ ወደ Cloud L ደርሶ ሊሆን ይችላል። ውጤቱ እስኪጣራ ድረስ የመጀመሪያውን ዝርዝር ብቻ በመጠቀም እንደገና ይሞክሩ፤ የትዕዛዙን ዝርዝር አይቀይሩ።",
   "The order reference is missing.": "የትዕዛዝ ማጣቀሻ ቁጥሩ የለም።",
   "This device does not have the private tracking key. Use the original device or contact Cloud L with your order reference.": "ይህ መሣሪያ የግል የክትትል ቁልፉን አልያዘም። የመጀመሪያውን መሣሪያ ይጠቀሙ ወይም የትዕዛዝ ማጣቀሻ ቁጥርዎን ይዘው Cloud L ያነጋግሩ።",
   "The private tracking key does not match this order.": "የግል የክትትል ቁልፉ ከዚህ ትዕዛዝ ጋር አይዛመድም።",
