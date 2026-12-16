@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Tex
 import { CloudLApiError, createOrder, getMenu, getMenuAvailability, getPaymentMethods, type CreateOrderPayload, type Fulfillment, type MenuItem, type PaymentMethod } from "../src/api/cloudl";
 import { createTrackingToken } from "../src/security/tracking-token";
 import { rememberOrder } from "../src/security/order-history";
+import { tr, useCustomerLanguage } from "../src/i18n";
 
 type CartLine = { id: string; quantity: number };
 type PendingCheckout = { fingerprint: string; token: string };
@@ -25,6 +26,8 @@ function parseCart(raw: string | undefined): CartLine[] {
 }
 
 export default function CheckoutScreen() {
+  const { language, setLanguage } = useCustomerLanguage();
+  const tx = (english: string, amharic: string) => tr(language, english, amharic);
   const params = useLocalSearchParams<{ cart?: string }>();
   const cartLines = useMemo(() => parseCart(params.cart), [params.cart]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -82,17 +85,17 @@ export default function CheckoutScreen() {
     if (submitting || submittingRef.current) return;
     setError("");
     if (!cartLines.length || cart.length !== cartLines.length || missingItems.length) {
-      setError("Your basket could not be verified against the current menu. Return to the menu and rebuild it."); return;
+      setError(tx("Your basket could not be verified against the current menu. Return to the menu and rebuild it.", "ቅርጫትዎን ከአሁኑ ምናሌ ጋር ማረጋገጥ አልተቻለም። ወደ ምናሌው ተመልሰው እንደገና ይምረጡ።")); return;
     }
-    if (unavailableItems.length) { setError("One or more items are sold out. Return to the menu and update your basket."); return; }
-    if (!availabilityReady || !methods.length || !selectedPayment) { setError("Live availability and payment options must load before checkout."); return; }
-    if (customerName.trim().length < 2) { setError("Enter your name."); return; }
+    if (unavailableItems.length) { setError(tx("One or more items are sold out. Return to the menu and update your basket.", "ከቅርጫትዎ ውስጥ አንድ ወይም ከዚያ በላይ ምግቦች አልቀዋል። ወደ ምናሌው ተመልሰው ያስተካክሉ።")); return; }
+    if (!availabilityReady || !methods.length || !selectedPayment) { setError(tx("Live availability and payment options must load before checkout.", "ትዕዛዝዎን ከመላክዎ በፊት የአሁኑ መገኘት እና የክፍያ አማራጮች መጫን አለባቸው።")); return; }
+    if (customerName.trim().length < 2) { setError(tx("Enter your name.", "ስምዎን ያስገቡ።")); return; }
     const normalizedPhone = customerPhone.replace(/[\s().-]/g, "");
-    if (!/^((\+251|251)?9\d{8}|09\d{8})$/.test(normalizedPhone)) { setError("Enter a valid Ethiopian mobile number, such as +251 9… or 09…"); return; }
-    if (fulfillment === "delivery" && deliveryAddress.trim().length < 5) { setError("Enter the delivery area, street and building or house details."); return; }
+    if (!/^((\+251|251)?9\d{8}|09\d{8})$/.test(normalizedPhone)) { setError(tx("Enter a valid Ethiopian mobile number, such as +251 9… or 09…", "ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ፤ ለምሳሌ +251 9… ወይም 09…")); return; }
+    if (fulfillment === "delivery" && deliveryAddress.trim().length < 5) { setError(tx("Enter the delivery area, street and building or house details.", "የማድረሻ አካባቢ፣ መንገድ እና የህንፃ ወይም የቤት ዝርዝር ያስገቡ።")); return; }
     const guests = guestCount.trim() ? Number(guestCount) : null;
     if (fulfillment === "dine_in" && guests !== null && (!Number.isInteger(guests) || guests < 1 || guests > 40)) {
-      setError("Guest count must be a whole number from 1 to 40."); return;
+      setError(tx("Guest count must be a whole number from 1 to 40.", "የእንግዶች ብዛት ከ1 እስከ 40 ያለ ሙሉ ቁጥር መሆን አለበት።")); return;
     }
     submittingRef.current = true;
     setSubmitting(true);
@@ -102,7 +105,7 @@ export default function CheckoutScreen() {
       setSoldOutIds(liveAvailability.soldOutItemIds);
       setAvailabilityReady(true);
       if (cartLines.some((line) => liveAvailability.soldOutItemIds.includes(line.id))) {
-        setError("An item in your basket has just sold out. Remove it before placing your request."); return;
+        setError(tx("An item in your basket has just sold out. Remove it before placing your request.", "በቅርጫትዎ ያለ አንድ ምግብ አሁን አልቋል። ጥያቄዎን ከመላክዎ በፊት ያስወግዱት။")); return;
       }
       const payloadWithoutToken = {
         action: "create" as const,
@@ -158,71 +161,71 @@ export default function CheckoutScreen() {
         // 5xx/network ambiguity so a retry can safely recover a committed order.
         await SecureStore.deleteItemAsync(PENDING_KEY).catch(() => undefined);
       }
-      setError(cause instanceof Error ? cause.message : "We could not submit the request. Your basket is still available; try again.");
+      setError(cause instanceof Error ? cause.message : tx("We could not submit the request. Your basket is still available; try again.", "ጥያቄዎን መላክ አልተቻለም። ቅርጫትዎ እንዳለ ይቆያል፤ እንደገና ይሞክሩ።"));
     } finally { submittingRef.current = false; setSubmitting(false); }
   };
 
   const fulfillmentOptions: Array<{ value: Fulfillment; label: string; detail: string }> = [
-    { value: "pickup", label: "Pickup", detail: "Collect at Cloud L" },
-    { value: "delivery", label: "Delivery", detail: "Staff confirms coverage and fee" },
-    { value: "dine_in", label: "Dine in", detail: "For a table at the restaurant" },
+    { value: "pickup", label: tx("Pickup", "በራስ መውሰድ"), detail: tx("Collect at Cloud L", "ከ Cloud L ይውሰዱ") },
+    { value: "delivery", label: tx("Delivery", "ማድረስ"), detail: tx("Staff confirms coverage and fee", "ሰራተኞች የማድረሻ አካባቢንና ክፍያን ያረጋግጣሉ") },
+    { value: "dine_in", label: tx("Dine in", "በምግብ ቤቱ መመገብ"), detail: tx("For a table at the restaurant", "በምግብ ቤቱ ጠረጴዛ ላይ ለመመገብ") },
   ];
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹  Menu</Text></Pressable>
-        <Text style={styles.headerTitle}>Checkout</Text><Text style={styles.headerTag}>GUEST ORDER</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>{tx("‹  Menu", "‹  ምናሌ")}</Text></Pressable>
+        <Text style={styles.headerTitle}>{tx("Checkout", "ትዕዛዝ ማጠናቀቅ")}</Text><Text style={styles.headerTag}>{tx("GUEST ORDER", "የእንግዳ ትዕዛዝ")}</Text>
       </View>
-      {loading ? <View style={styles.loading}><ActivityIndicator color="#0B3D2E" size="large" /><Text style={styles.muted}>Loading live menu and payment options…</Text></View> : (
+      {loading ? <View style={styles.loading}><ActivityIndicator color="#0B3D2E" size="large" /><Text style={styles.muted}>{tx("Loading live menu and payment options…", "የአሁኑ ምናሌና የክፍያ አማራጮች በመጫን ላይ…")}</Text></View> : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.intro}><Text style={styles.kicker}>YOUR ORDER REQUEST</Text><Text style={styles.title}>Review before we send.</Text><Text style={styles.subtitle}>Cloud L staff will confirm availability and any delivery charge before preparation or payment.</Text></View>
+          <View style={styles.intro}><Text style={styles.kicker}>{tx("YOUR ORDER REQUEST", "የትዕዛዝ ጥያቄዎ")}</Text><Text style={styles.title}>{tx("Review before we send.", "ከመላክዎ በፊት ይመርምሩ።")}</Text><Text style={styles.subtitle}>{tx("Cloud L staff will confirm availability and any delivery charge before preparation or payment.", "Cloud L ሰራተኞች ከዝግጅት ወይም ክፍያ በፊት የምግብ መገኘትንና የማድረሻ ክፍያን ያረጋግጣሉ።")}</Text></View>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Your basket</Text>
-            {cart.map((line) => <View key={line.id} style={styles.line}><View style={styles.lineCopy}><Text style={styles.lineName}>{line.name}</Text><Text style={styles.muted}>{line.quantity} × {money(line.priceEtb)}</Text></View><Text style={styles.lineTotal}>{money(line.quantity * line.priceEtb)}</Text></View>)}
-            <View style={styles.totalRow}><Text style={styles.totalLabel}>Menu subtotal</Text><Text style={styles.total}>{money(subtotal)}</Text></View>
-            <Text style={styles.helper}>Final amount may change if staff confirms a delivery charge. The server recalculates menu prices.</Text>
+            <Text style={styles.sectionTitle}>{tx("Your basket", "ቅርጫትዎ")}</Text>
+            {cart.map((line) => <View key={line.id} style={styles.line}><View style={styles.lineCopy}><Text style={styles.lineName}>{language === "am" ? line.nameAmharic || line.name : line.name}</Text><Text style={styles.muted}>{line.quantity} × {money(line.priceEtb)}</Text></View><Text style={styles.lineTotal}>{money(line.quantity * line.priceEtb)}</Text></View>)}
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>{tx("Menu subtotal", "የምናሌ ንዑስ ድምር")}</Text><Text style={styles.total}>{money(subtotal)}</Text></View>
+            <Text style={styles.helper}>{tx("Final amount may change if staff confirms a delivery charge. The server recalculates menu prices.", "ሰራተኞች የማድረሻ ክፍያ ካረጋገጡ የመጨረሻው ድምር ሊቀየር ይችላል። ሰርቨሩ የምናሌ ዋጋዎችን እንደገና ያሰላል።")}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Contact details</Text>
-            <Text style={styles.label}>Your name</Text><TextInput value={customerName} onChangeText={setCustomerName} placeholder="Name for the order" autoComplete="name" maxLength={120} style={styles.input} />
-            <Text style={styles.label}>Ethiopian mobile number</Text><TextInput value={customerPhone} onChangeText={setCustomerPhone} placeholder="+251 9… or 09…" keyboardType="phone-pad" autoComplete="tel" maxLength={24} style={styles.input} />
-            <Text style={styles.helper}>Used for order clarification and any updates you explicitly choose.</Text>
+            <Text style={styles.sectionTitle}>{tx("Contact details", "የመገኛ መረጃ")}</Text>
+            <Text style={styles.label}>{tx("Your name", "ስምዎ")}</Text><TextInput value={customerName} onChangeText={setCustomerName} placeholder={tx("Name for the order", "በትዕዛዙ ላይ የሚጠቀም ስም")} autoComplete="name" maxLength={120} style={styles.input} />
+            <Text style={styles.label}>{tx("Ethiopian mobile number", "የኢትዮጵያ ሞባይል ቁጥር")}</Text><TextInput value={customerPhone} onChangeText={setCustomerPhone} placeholder="+251 9… or 09…" keyboardType="phone-pad" autoComplete="tel" maxLength={24} style={styles.input} />
+            <Text style={styles.helper}>{tx("Used for order clarification and any updates you explicitly choose.", "ለትዕዛዝ ማብራሪያና እርስዎ ለመቀበል ለመረጡት ማሳወቂያ ይጠቅማል።")}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Fulfillment</Text>
+            <Text style={styles.sectionTitle}>{tx("Fulfillment", "የትዕዛዝ አቀባበል")}</Text>
             {fulfillmentOptions.map((option) => <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: fulfillment === option.value }} onPress={() => setFulfillment(option.value)} style={[styles.option, fulfillment === option.value && styles.optionSelected]}><View style={styles.radioOuter}>{fulfillment === option.value ? <View style={styles.radioInner} /> : null}</View><View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.label}</Text><Text style={styles.helper}>{option.detail}</Text></View></Pressable>)}
             {fulfillment === "delivery" ? <>
-              <Text style={styles.label}>Delivery address</Text><TextInput value={deliveryAddress} onChangeText={setDeliveryAddress} placeholder="Area, street, building or house number" autoComplete="street-address" maxLength={400} style={styles.input} />
-              <Text style={styles.label}>Landmark (optional)</Text><TextInput value={deliveryLandmark} onChangeText={setDeliveryLandmark} placeholder="Nearby place or building" maxLength={200} style={styles.input} />
-              <Text style={styles.label}>Delivery notes (optional)</Text><TextInput value={deliveryNotes} onChangeText={setDeliveryNotes} placeholder="Gate, floor or directions" multiline maxLength={500} style={[styles.input, styles.multiline]} />
-              <Text style={styles.helper}>This first mobile release accepts a written address. Staff confirms delivery coverage and fee. Map-pin selection is a later enhancement.</Text>
+              <Text style={styles.label}>{tx("Delivery address", "የማድረሻ አድራሻ")}</Text><TextInput value={deliveryAddress} onChangeText={setDeliveryAddress} placeholder={tx("Area, street, building or house number", "አካባቢ፣ መንገድ፣ የህንፃ ወይም የቤት ቁጥር")} autoComplete="street-address" maxLength={400} style={styles.input} />
+              <Text style={styles.label}>{tx("Landmark (optional)", "መለያ ቦታ (አማራጭ)")}</Text><TextInput value={deliveryLandmark} onChangeText={setDeliveryLandmark} placeholder={tx("Nearby place or building", "በአቅራቢያ ያለ ቦታ ወይም ህንፃ")} maxLength={200} style={styles.input} />
+              <Text style={styles.label}>{tx("Delivery notes (optional)", "የማድረሻ ማስታወሻ (አማራጭ)")}</Text><TextInput value={deliveryNotes} onChangeText={setDeliveryNotes} placeholder={tx("Gate, floor or directions", "በር፣ ፎቅ ወይም መንገድ መግለጫ")} multiline maxLength={500} style={[styles.input, styles.multiline]} />
+              <Text style={styles.helper}>{tx("This first mobile release accepts a written address. Staff confirms delivery coverage and fee. Map-pin selection is a later enhancement.", "ይህ የመጀመሪያ የሞባይል ስሪት በጽሑፍ የተጻፈ አድራሻ ይቀበላል። ሰራተኞች የማድረሻ አካባቢንና ክፍያን ያረጋግጣሉ። በካርታ ላይ መምረጥ በኋላ ይጨመራል።")}</Text>
             </> : null}
             {fulfillment === "dine_in" ? <>
-              <Text style={styles.label}>Number of guests (optional)</Text><TextInput value={guestCount} onChangeText={setGuestCount} keyboardType="number-pad" placeholder="1–40" maxLength={2} style={styles.input} />
-              <Text style={styles.label}>Table number (optional)</Text><TextInput value={tableNumber} onChangeText={setTableNumber} placeholder="If already seated" maxLength={40} style={styles.input} />
+              <Text style={styles.label}>{tx("Number of guests (optional)", "የእንግዶች ብዛት (አማራጭ)")}</Text><TextInput value={guestCount} onChangeText={setGuestCount} keyboardType="number-pad" placeholder="1–40" maxLength={2} style={styles.input} />
+              <Text style={styles.label}>{tx("Table number (optional)", "የጠረጴዛ ቁጥር (አማራጭ)")}</Text><TextInput value={tableNumber} onChangeText={setTableNumber} placeholder={tx("If already seated", "ቀድሞውኑ ተቀምጠው ከሆነ")} maxLength={40} style={styles.input} />
             </> : null}
-            <Text style={styles.label}>Special instructions (optional)</Text><TextInput value={specialInstructions} onChangeText={setSpecialInstructions} placeholder="e.g. no onion" multiline maxLength={500} style={[styles.input, styles.multiline]} />
-            <Text style={styles.helper}>For allergies, please speak directly with Cloud L staff.</Text>
+            <Text style={styles.label}>{tx("Special instructions (optional)", "ልዩ መመሪያ (አማራጭ)")}</Text><TextInput value={specialInstructions} onChangeText={setSpecialInstructions} placeholder={tx("e.g. no onion", "ለምሳሌ ሽንኩርት አይጨምሩ")} multiline maxLength={500} style={[styles.input, styles.multiline]} />
+            <Text style={styles.helper}>{tx("For allergies, please speak directly with Cloud L staff.", "ስለ አለርጂ ጉዳይ ከ Cloud L ሰራተኞች ጋር በቀጥታ ይነጋገሩ።")}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Payment preference</Text>
+            <Text style={styles.sectionTitle}>{tx("Payment preference", "የክፍያ ምርጫ")}</Text>
             {methods.map((method) => <Pressable key={method.id} accessibilityRole="radio" accessibilityState={{ checked: selectedMethod === method.id }} onPress={() => setSelectedMethod(method.id)} style={[styles.option, selectedMethod === method.id && styles.optionSelected]}><View style={styles.radioOuter}>{selectedMethod === method.id ? <View style={styles.radioInner} /> : null}</View><View style={styles.optionCopy}><Text style={styles.optionTitle}>{method.label}</Text><Text style={styles.helper}>{method.payment_type === "cash" ? (fulfillment === "delivery" ? "Pay on delivery" : fulfillment === "pickup" ? "Pay on pickup" : "Pay at the restaurant") : "Manual transfer details appear after Cloud L confirms the order and total."}</Text></View></Pressable>)}
-            {!methods.length ? <Text style={styles.error}>No payment methods are currently available.</Text> : null}
-            {selectedPayment?.payment_type === "manual_transfer" ? <Text style={styles.helper}>Do not transfer money now. Wait for staff to confirm the final amount and provide instructions on your private tracking page.</Text> : null}
+            {!methods.length ? <Text style={styles.error}>{tx("No payment methods are currently available.", "በአሁኑ ጊዜ የክፍያ አማራጮች የሉም።")}</Text> : null}
+            {selectedPayment?.payment_type === "manual_transfer" ? <Text style={styles.helper}>{tx("Do not transfer money now. Wait for staff to confirm the final amount and provide instructions on your private tracking page.", "አሁን ገንዘብ አያስተላልፉ። ሰራተኞች የመጨረሻውን ድምር እስኪያረጋግጡና በግል የክትትል ገጽዎ ላይ መመሪያ እስኪሰጡ ይጠብቁ።")}</Text> : null}
           </View>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Updates (optional)</Text>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsWhatsAppUpdates }} onPress={() => setWantsWhatsAppUpdates(!wantsWhatsAppUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsWhatsAppUpdates && styles.checkboxOn]}>{wantsWhatsAppUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>I’d like order updates by WhatsApp. Staff will send these manually.</Text></Pressable>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsUpdates }} onPress={() => setWantsSmsUpdates(!wantsSmsUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsUpdates && styles.checkboxOn]}>{wantsSmsUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>I agree to SMS messages about this order. Standard SMS charges may apply.</Text></Pressable>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsMarketing }} onPress={() => setWantsSmsMarketing(!wantsSmsMarketing)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsMarketing && styles.checkboxOn]}>{wantsSmsMarketing ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>Separately, I agree to occasional offers and marketing by SMS. I can opt out at any time.</Text></Pressable>
+            <Text style={styles.sectionTitle}>{tx("Updates (optional)", "ማሳወቂያዎች (አማራጭ)")}</Text>
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsWhatsAppUpdates }} onPress={() => setWantsWhatsAppUpdates(!wantsWhatsAppUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsWhatsAppUpdates && styles.checkboxOn]}>{wantsWhatsAppUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("I’d like order updates by WhatsApp. Staff will send these manually.", "ስለዚህ ትዕዛዝ በWhatsApp ማሳወቂያ እፈልጋለሁ። ሰራተኞች በእጅ ይልካሉ።")}</Text></Pressable>
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsUpdates }} onPress={() => setWantsSmsUpdates(!wantsSmsUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsUpdates && styles.checkboxOn]}>{wantsSmsUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("I agree to SMS messages about this order. Standard SMS charges may apply.", "ስለዚህ ትዕዛዝ SMS መልዕክቶችን ለመቀበል እስማማለሁ። መደበኛ የSMS ክፍያ ሊኖር ይችላል።")}</Text></Pressable>
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsMarketing }} onPress={() => setWantsSmsMarketing(!wantsSmsMarketing)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsMarketing && styles.checkboxOn]}>{wantsSmsMarketing ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("Separately, I agree to occasional offers and marketing by SMS. I can opt out at any time.", "በተለየ ሁኔታ፣ አልፎ አልፎ የሽያጭ ቅናሽና የማስታወቂያ SMS ለመቀበል እስማማለሁ። በማንኛውም ጊዜ መተው እችላለሁ።")}</Text></Pressable>
           </View>
           {error ? <View style={styles.errorBox}><Text style={styles.error}>{error}</Text></View> : null}
-          {missingItems.length || unavailableItems.length ? <Text style={styles.error}>Your basket contains unavailable items. Return to the menu to update it.</Text> : null}
+          {missingItems.length || unavailableItems.length ? <Text style={styles.error}>{tx("Your basket contains unavailable items. Return to the menu to update it.", "ቅርጫትዎ የማይገኙ ምግቦችን ይዟል። ወደ ምናሌው ተመልሰው ያስተካክሉ።")}</Text> : null}
           <Pressable accessibilityRole="button" disabled={submitting || !availabilityReady || !methods.length || !cart.length || !!missingItems.length || !!unavailableItems.length} onPress={() => void submit()} style={[styles.submit, (submitting || !availabilityReady || !methods.length || !cart.length || !!missingItems.length || !!unavailableItems.length) && styles.submitDisabled]}>
             {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Place order request · {money(subtotal)} ETB</Text>}
           </Pressable>
-          <Text style={styles.disclaimer}>Your request is saved only after Cloud L’s server confirms it. This does not authorize payment or mean the order has been accepted. Never transfer money before staff confirms the final amount.</Text>
+          <Text style={styles.disclaimer}>{tx("Your request is saved only after Cloud L’s server confirms it. This does not authorize payment or mean the order has been accepted. Never transfer money before staff confirms the final amount.", "ጥያቄዎ በ Cloud L ሰርቨር ከተረጋገጠ ብቻ ይመዘገባል። ይህ ክፍያን አያስፈቅድም ወይም ትዕዛዙ ተቀባይነት አግኝቷል ማለት አይደለም። ሰራተኞች የመጨረሻውን ድምር ከማረጋገጣቸው በፊት ገንዘብ አያስተላልፉ።")}</Text>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -235,7 +238,11 @@ const styles = StyleSheet.create({
   back: { minWidth: 76, paddingVertical: 10 },
   backText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   headerTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
-  headerTag: { color: "#C4D9CC", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
+  languageSwitch: { flexDirection: "row", backgroundColor: "#275748", borderRadius: 16, padding: 2 },
+  languageOption: { minWidth: 31, paddingVertical: 6, alignItems: "center", borderRadius: 13 },
+  languageActive: { backgroundColor: "#FFFFFF" },
+  languageText: { color: "#D9E6DE", fontSize: 9, fontWeight: "800" },
+  languageTextActive: { color: "#0B3D2E" },
   content: { padding: 18, paddingBottom: 44, gap: 14 },
   intro: { backgroundColor: "#0B3D2E", borderRadius: 20, padding: 20 },
   kicker: { color: "#B8D0C1", fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
