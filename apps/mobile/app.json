@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Cloud L",
+    "slug": "cloudl-customer",
+    "scheme": "cloudlrestaurant",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cloudlrestaurant.customer"
+    },
+    "android": {
+      "package": "com.cloudlrestaurant.customer",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B3D2E"
+      }
+    }
+  }
+}
