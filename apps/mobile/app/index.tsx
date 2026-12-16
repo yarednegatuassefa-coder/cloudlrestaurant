@@ -37,7 +37,7 @@ const COPY = {
     loading: "{copy.loading}", retry: "{copy.retry}",
     empty: "No dishes found", emptyHint: "Try another search or category.", clear: "Clear filters",
     soldOut: "Currently unavailable", add: "Add", items: "items", item: "item",
-    review: "Review basket", secure: "Secure checkout", all: "All",
+    review: "Review basket", secure: "Secure checkout", reserve: "Reserve a table", all: "All",
     categories: { "Non-fasting": "Non-fasting", Fasting: "Fasting", American: "American", Drinks: "Drinks" } as Record<Exclude<MenuCategory, "all">, string>,
   },
   am: {
@@ -50,7 +50,7 @@ const COPY = {
     loading: "የ Cloud L ምናሌ በመጫን ላይ…", retry: "እንደገና ይሞክሩ",
     empty: "ምግብ አልተገኘም", emptyHint: "ሌላ ፍለጋ ወይም ምድብ ይምረጡ።", clear: "ማጣሪያዎችን አጽዳ",
     soldOut: "በአሁኑ ጊዜ የለም", add: "ጨምር", items: "እቃዎች", item: "እቃ",
-    review: "ቅርጫትዎን ይመልከቱ", secure: "ደህንነቱ የተጠበቀ ክፍያ", all: "ሁሉም",
+    review: "ቅርጫትዎን ይመልከቱ", secure: "ደህንነቱ የተጠበቀ ክፍያ", reserve: "ጠረጴዛ ይያዙ", all: "ሁሉም",
     categories: { "Non-fasting": "የፍስክ", Fasting: "የጾም", American: "አሜሪካን", Drinks: "መጠጦች" } as Record<Exclude<MenuCategory, "all">, string>,
   },
 };
@@ -250,6 +250,15 @@ useFocusEffect(useCallback(() => {
           <View style={styles.heroFoot}><View style={styles.heroDot} /><Text style={styles.heroFootText}>{language === "am" ? "በቀጥታ ከ CLOUD L ይዘዙ" : "ORDER DIRECTLY FROM CLOUD L"}</Text></View>
         </View>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push("/reservation")} style={styles.reserveBanner}>
+          <View style={styles.reserveIcon}><Text style={styles.reserveIconText}>⌁</Text></View>
+          <View style={styles.reserveCopy}>
+            <Text style={styles.reserveTitle}>{copy.reserve}</Text>
+            <Text style={styles.reserveSubtitle}>{language === "am" ? "ለጉብኝትዎ የጠረጴዛ ጥያቄ ይላኩ" : "Plan your visit with a table request"}</Text>
+          </View>
+          <Text style={styles.reserveArrow}>›</Text>
+        </Pressable>
+
         <View style={styles.menuHeader}>
           <View>
             <Text style={styles.sectionTitle}>{copy.menu}</Text>
@@ -369,6 +378,13 @@ const styles = StyleSheet.create({
   heroFoot: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18 },
   heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#D9B66F" },
   heroFootText: { color: "#D9B66F", fontSize: 8, fontWeight: "900", letterSpacing: 1.3 },
+  reserveBanner: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 13, paddingVertical: 10, marginBottom: 22, backgroundColor: "#EAF0E9", borderRadius: 16, borderWidth: 1, borderColor: "#DCE6DC" },
+  reserveIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: "#D8E5D9", alignItems: "center", justifyContent: "center" },
+  reserveIconText: { color: "#0B3D2E", fontSize: 23, fontWeight: "700" },
+  reserveCopy: { flex: 1, gap: 3 },
+  reserveTitle: { color: "#153B2B", fontSize: 12, fontWeight: "900" },
+  reserveSubtitle: { color: "#66766B", fontSize: 9, lineHeight: 13 },
+  reserveArrow: { color: "#0B3D2E", fontSize: 25, fontWeight: "500" },
   menuHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 13 },
   sectionTitle: { color: "#172B22", fontSize: 23, fontWeight: "800" },
   sectionSubtitle: { color: "#77837B", fontSize: 11, marginTop: 3 },
