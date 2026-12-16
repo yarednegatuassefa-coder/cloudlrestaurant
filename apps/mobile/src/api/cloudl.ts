@@ -117,3 +117,11 @@ export async function trackOrder(token: string) {
 export function submitPaymentReference(token: string, paymentReference: string) {
   return requestJson<{ paymentStatus: string; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "payment-reference", token, paymentReference }) });
 }
+
+export function saveSmsPreferences(token: string, wantsSmsUpdates: boolean, wantsSmsMarketing: boolean) {
+  return requestJson<{ saved: boolean; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "sms-preferences", token, wantsSmsUpdates, wantsSmsMarketing }) });
+}
+
+export function submitOrderFeedback(token: string, rating: number, comment: string) {
+  return requestJson<{ saved: boolean; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "feedback", token, rating, comment }) });
+}
