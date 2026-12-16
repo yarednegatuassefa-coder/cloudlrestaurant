@@ -30,3 +30,19 @@ test("mobile app metadata uses official Cloud L icon artwork", async () => {
   assert.equal(config.expo.android.adaptiveIcon.foregroundImage, "../../public/icons/cloudl-maskable-512.png");
   assert.equal(config.expo.android.adaptiveIcon.backgroundColor, "#0B3D2E");
 });
+
+
+test("completed orders can safely restore currently available items into a new basket", async () => {
+  const [tracking, home, api] = await Promise.all([
+    read("../../apps/mobile/app/tracking.tsx"),
+    read("../../apps/mobile/app/index.tsx"),
+    read("../../apps/mobile/src/api/cloudl.ts"),
+  ]);
+  assert.match(tracking, /\["delivered", "completed"\]\.includes\(order\.status\)/);
+  assert.match(tracking, /pathname: "\/", params: \{ reorder:/);
+  assert.match(tracking, /order\.reorderItems\?\.map/);
+  assert.match(home, /routeParams\.reorder/);
+  assert.match(home, /soldOutIds\.includes\(line\.id\)/);
+  assert.match(home, /SecureStore\.setItemAsync\(CART_KEY, JSON\.stringify\(next\)\)/);
+  assert.match(api, /reorderItems\?: Array/);
+});
