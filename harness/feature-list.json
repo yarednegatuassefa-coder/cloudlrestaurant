@@ -198,7 +198,7 @@
     {
       "id": "MOB-RES-VALIDATION-001",
       "title": "Native reservation input validation accepts valid Ethiopian phone numbers and strict date/time formats",
-      "status": "implemented_unverified",
+      "status": "verified",
       "priority": "high",
       "acceptance_criteria": [
         "Valid Ethiopian mobile formats +2519XXXXXXXX, 2519XXXXXXXX, 09XXXXXXXX and 9XXXXXXXX pass client validation",
@@ -215,8 +215,14 @@
       ],
       "risk": "medium",
       "owner_approval_required": false,
-      "evidence": [],
-      "notes": "Corrected over-escaped client-side regex patterns and localized server/network errors. CI and physical-device verification pending."
+      "evidence": [
+        "PR #77 latest head: 9eb26930f8edb4ea39704938ec545e5138fd0a6c.",
+        "CloudL Harness CI passed: harness preflight, lint, API tests (102/102), and production build.",
+        "Cloud L Customer Mobile App CI passed: Expo dependency compatibility, Android JavaScript bundle export, and TypeScript.",
+        "Architecture Quality, Release Controls CI, Review governance, and Trusted review policy/diff hygiene passed.",
+        "Playwright E2E passed 30 tests with one flaky retry; database migration smoke test passed; PWA installability/offline privacy smoke test passed."
+      ],
+      "notes": "Verified in CI. One unrelated Playwright staff-board guest-count test was reported flaky but passed on retry. Physical Android device QA and signed release build remain separate release gates."
     }
   ]
 }
