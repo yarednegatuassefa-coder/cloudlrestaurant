@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { createReservation } from "../src/api/cloudl";
-import { useCustomerLanguage } from "../src/i18n";
+import { localizedMessage, useCustomerLanguage } from "../src/i18n";
 
 export default function ReservationScreen() {
   const { language, setLanguage } = useCustomerLanguage();
+  const languageRef = useRef(language);
+  languageRef.current = language;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -68,7 +70,7 @@ export default function ReservationScreen() {
       });
       setReference(result.reference);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Cloud L could not receive the request. Please try again.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : localizedMessage("We could not save your table request. Please try again or call Cloud L.", languageRef.current));
     } finally { setSubmitting(false); }
   };
 
