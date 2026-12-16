@@ -6,6 +6,9 @@ export type MenuItem = {
   nameAmharic: string;
   priceEtb: number;
   size?: string;
+  category?: "Non-fasting" | "Fasting" | "American" | "Drinks";
+  categoryAmharic?: string;
+  imageUrl?: string;
 };
 export type CustomerMenu = { currency: "ETB"; items: MenuItem[] };
 export type MenuAvailability = { soldOutItemIds: string[] };
@@ -70,6 +73,8 @@ export type TrackedOrder = {
   items: Array<{ name: string; nameAmharic: string; size: string | null; quantity: number; unitPriceEtb: number; lineTotalEtb: number }>;
   events: Array<{ at: string; status: string; message: string }>;
   editable: boolean;
+  reorderItems?: Array<{ id: string; name: string; nameAmharic: string; price: number; quantity: number; size?: string }>;
+  reorderWarnings?: string[];
 };
 
 export class CloudLApiError extends Error {
@@ -114,6 +119,10 @@ export async function trackOrder(token: string) {
   const result = await requestJson<{ order: TrackedOrder }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "track", token }) });
   return result.order;
 }
+export function editOrderItems(token: string, items: Array<{ id: string; quantity: number }>) {
+  return requestJson<{ changed: boolean; subtotalEtb: number; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "edit", token, items }) });
+}
+
 export function submitPaymentReference(token: string, paymentReference: string) {
   return requestJson<{ paymentStatus: string; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "payment-reference", token, paymentReference }) });
 }
