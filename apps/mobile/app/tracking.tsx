@@ -78,7 +78,7 @@ export default function TrackingScreen() {
               {order.items.map((item, index) => <View key={`${item.name}-${index}`} style={styles.line}><View style={styles.lineCopy}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.muted}>{item.quantity} × {money(item.unitPriceEtb)}</Text></View><Text style={styles.itemTotal}>{money(item.lineTotalEtb)}</Text></View>)}
               <View style={styles.totalRow}><Text style={styles.muted}>Menu subtotal</Text><Text style={styles.total}>{money(order.subtotal_etb)}</Text></View>
               {order.delivery_fee_etb !== null ? <View style={styles.totalRow}><Text style={styles.muted}>Delivery fee</Text><Text style={styles.total}>{money(order.delivery_fee_etb)}</Text></View> : null}
-              {order.total_etb !== null ? <View style={styles.totalRow}><Text style={styles.totalLabel}>Confirmed total</Text><Text style={styles.total}>{money(order.total_etb)}</Text></View> : <Text style={styles.helper}>Final total will appear after staff confirms any delivery charge.</Text>}
+              {order.fulfillment === "delivery" && order.delivery_fee_etb === null ? <Text style={styles.helper}>Delivery fee and final total are pending staff confirmation.</Text> : order.total_etb !== null ? <View style={styles.totalRow}><Text style={styles.totalLabel}>Order total</Text><Text style={styles.total}>{money(order.total_etb)}</Text></View> : <Text style={styles.helper}>Final total will appear after staff confirms the order.</Text>}
             </View>
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Fulfillment and payment</Text>
