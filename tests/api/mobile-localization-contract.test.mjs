@@ -47,6 +47,7 @@ test("tracking localizes statuses, fulfillment, payment and post-order actions",
   assert.match(tracking, /localizedStatus\(order\.status, language\)/);
   assert.match(tracking, /localizedStatus\(order\.payment_status, language\)/);
   assert.match(tracking, /AppState\.currentState === "active"/);
+  assert.match(tracking, /setNotice\(localizedMessage\(result\.message, languageRef\.current\)\)/);
   assert.match(tracking, /setInterval\(\(\) =>/);
   assert.match(tracking, /nameAmharic/);
   assert.match(tracking, /am-ET/);
