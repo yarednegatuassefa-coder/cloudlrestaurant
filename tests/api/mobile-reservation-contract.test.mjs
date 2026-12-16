@@ -36,7 +36,7 @@ test("home screen exposes the table request route in both languages", async () =
 
 test("reservation form accepts valid Ethiopian phone numbers and strict Addis Ababa date/time input", async () => {
   const screen = await read("../../apps/mobile/app/reservation.tsx");
-  const normalizerLiteral = screen.match(/phone\.replace\((\/\[.*?\]\/g)\)/)?.[1];
+  const normalizerLiteral = screen.match(/phone\.replace\((\/.*?\/g)\)/)?.[1];
   const phonePattern = screen.match(/if \(!\/(.*?)\/\.test\(normalizedPhone\)/)?.[1];
   const datePattern = screen.match(/if \(!\/(.*?)\/\.test\(date\)/)?.[1];
   const timePattern = screen.match(/\|\| !\/(.*?)\/\.test\(time\)/)?.[1];
