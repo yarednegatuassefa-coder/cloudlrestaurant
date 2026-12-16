@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("customer language choice persists across menu, checkout and tracking", async () => {
+test("customer language choice persists across all customer screens", async () => {
   const [i18n, home, checkout, tracking, orders, reservation] = await Promise.all([
     read("../../apps/mobile/src/i18n.ts"),
     read("../../apps/mobile/app/index.tsx"),
@@ -20,6 +20,8 @@ test("customer language choice persists across menu, checkout and tracking", asy
   assert.match(home, /useCustomerLanguage\(\)/);
   assert.match(checkout, /useCustomerLanguage\(\)/);
   assert.match(tracking, /useCustomerLanguage\(\)/);
+  assert.match(orders, /useCustomerLanguage/);
+  assert.match(reservation, /useCustomerLanguage/);
   for (const screen of [checkout, tracking]) {
     assert.match(screen, /setLanguage\("en"\)/);
     assert.match(screen, /setLanguage\("am"\)/);
