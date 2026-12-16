@@ -160,3 +160,12 @@
 - **Follow-up:** The reservation screen now translates known server validation and network errors using the current selected language, including date/time, party-size, booking-window and opening-hour rejections. Added regression assertions for the bilingual error contract.
 
 - **CI coverage correction:** The active mobile feature branch was not included in the root Harness CI and Playwright PR target filters, so the reservation contract test and full API/E2E suite were not triggered for this nested PR. Added \`mobile-app-foundation\` to those PR branch filters on the parent mobile feature branch (part of PR #77). A fresh run is required to verify the targeted test and full suite.
+
+
+## 2026-12-17 — MOB-RES-VALIDATION-001 VERIFIED
+- **Integrated branch / PR:** \`mobile-app-foundation\`, PR #77. The standalone follow-up PR #79 was closed after its changes were folded into the main mobile-app PR.
+- **Latest commit:** \`9eb26930f8edb4ea39704938ec545e5138fd0a6c\`.
+- **Changed:** Fixed over-escaped phone/date/time regexes, added source-derived regression tests, localized server-side reservation validation and network errors in Amharic, and expanded CI branch filters for the mobile feature branch.
+- **Verification:** All seven PR workflows passed. CloudL Harness CI passed harness preflight, lint, API tests **102/102**, and production build. Mobile CI passed Expo compatibility, Android bundle export and TypeScript. Architecture Quality, Release Controls, Review governance, Trusted review policy/diff hygiene, and database migration smoke tests passed. Playwright passed **30 tests**, with one unrelated staff-board guest-count test reported flaky but passing on retry. PWA installability/offline privacy smoke test passed.
+- **Safeguards:** No live reservation, production data, migration, payment-provider integration, merge or deployment was performed.
+- **Remaining release gates:** Physical Android tablet QA, signed Android build, publisher identity confirmation and store-readiness review.
