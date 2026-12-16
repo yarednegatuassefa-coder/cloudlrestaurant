@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -33,6 +33,7 @@ export default function CheckoutScreen() {
   const [methods, setMethods] = useState<PaymentMethod[]>([]);
   const [selectedMethod, setSelectedMethod] = useState("");
   const [loading, setLoading] = useState(true);
+  const submittingRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [customerName, setCustomerName] = useState("");
@@ -78,7 +79,7 @@ export default function CheckoutScreen() {
   const missingItems = cartLines.filter((line) => !menuItems.some((item) => item.id === line.id));
 
   const submit = async () => {
-    if (submitting) return;
+    if (submitting || submittingRef.current) return;
     setError("");
     if (!cartLines.length || cart.length !== cartLines.length || missingItems.length) {
       setError("Your basket could not be verified against the current menu. Return to the menu and rebuild it."); return;
@@ -93,6 +94,7 @@ export default function CheckoutScreen() {
     if (fulfillment === "dine_in" && guests !== null && (!Number.isInteger(guests) || guests < 1 || guests > 40)) {
       setError("Guest count must be a whole number from 1 to 40."); return;
     }
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const liveAvailability = await getMenuAvailability();
@@ -140,7 +142,7 @@ export default function CheckoutScreen() {
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "We could not submit the request. Your basket is still available; try again.");
-    } finally { setSubmitting(false); }
+    } finally { submittingRef.current = false; setSubmitting(false); }
   };
 
   const fulfillmentOptions: Array<{ value: Fulfillment; label: string; detail: string }> = [
