@@ -7,7 +7,6 @@ import { localizedMessage, localizedStatus, tr, useCustomerLanguage } from "../s
 
 const TRACKING_PREFIX = "cloudl.order.tracking.";
 const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
-function statusLabel(value: string) { return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 
 export default function TrackingScreen() {
   const { language, setLanguage } = useCustomerLanguage();
