@@ -2,9 +2,10 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { createReservation } from "../src/api/cloudl";
+import { useCustomerLanguage } from "../src/i18n";
 
 export default function ReservationScreen() {
-  const [language, setLanguage] = useState<"en" | "am">("en");
+  const { language, setLanguage } = useCustomerLanguage();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
