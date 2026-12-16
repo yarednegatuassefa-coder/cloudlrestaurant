@@ -4,21 +4,37 @@ import * as SecureStore from "expo-secure-store";
 export type CustomerLanguage = "en" | "am";
 const LANGUAGE_KEY = "cloudl.language.v1";
 
+let currentLanguage: CustomerLanguage = "en";
+let userChangedLanguage = false;
+let hydrationStarted = false;
+const languageListeners = new Set<(language: CustomerLanguage) => void>();
+
 export function useCustomerLanguage() {
-  const [language, setLanguageState] = useState<CustomerLanguage>("en");
+  const [language, setLanguageState] = useState<CustomerLanguage>(currentLanguage);
 
   useEffect(() => {
-    let active = true;
-    SecureStore.getItemAsync(LANGUAGE_KEY)
-      .then((saved) => {
-        if (active && (saved === "en" || saved === "am")) setLanguageState(saved);
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
+    const listener = (next: CustomerLanguage) => setLanguageState(next);
+    languageListeners.add(listener);
+
+    if (!hydrationStarted) {
+      hydrationStarted = true;
+      void SecureStore.getItemAsync(LANGUAGE_KEY)
+        .then((saved) => {
+          if (!userChangedLanguage && (saved === "en" || saved === "am")) {
+            currentLanguage = saved;
+            for (const notify of languageListeners) notify(saved);
+          }
+        })
+        .catch(() => undefined);
+    }
+
+    return () => { languageListeners.delete(listener); };
   }, []);
 
   const setLanguage = useCallback((next: CustomerLanguage) => {
-    setLanguageState(next);
+    userChangedLanguage = true;
+    currentLanguage = next;
+    for (const notify of languageListeners) notify(next);
     void SecureStore.setItemAsync(LANGUAGE_KEY, next).catch(() => undefined);
   }, []);
 
