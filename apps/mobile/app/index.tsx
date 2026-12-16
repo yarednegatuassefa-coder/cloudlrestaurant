@@ -35,8 +35,8 @@ const COPY = {
     hero: "Discover Ethiopian favourites and everyday classics. Made fresh, ordered simply.",
     menu: "Explore the menu", menuSub: (count: number) => `${count} choices · prices in ETB`,
     refresh: "Refresh", search: "Search dishes and drinks",
-    liveUnavailable: "{copy.liveUnavailable}",
-    loading: "{copy.loading}", retry: "{copy.retry}",
+    liveUnavailable: "Live availability is unavailable. Refresh before adding items.",
+    loading: "Loading the Cloud L menu…", retry: "Try again",
     empty: "No dishes found", emptyHint: "Try another search or category.", clear: "Clear filters",
     soldOut: "Currently unavailable", add: "Add", items: "items", item: "item",
     review: "Review basket", secure: "Secure checkout", reserve: "Reserve a table", orders: "Orders", all: "All",
@@ -343,13 +343,13 @@ useFocusEffect(useCallback(() => {
         </ScrollView>
 
         {!availabilityReady && !loading && !error ? (
-          <Text style={styles.availabilityNotice}>Live availability is unavailable. Refresh before adding items.</Text>
+          <Text style={styles.availabilityNotice}>{copy.liveUnavailable}</Text>
         ) : null}
 
         {loading ? (
           <View style={styles.centerState}>
             <ActivityIndicator color="#0B3D2E" size="large" />
-            <Text style={styles.stateText}>Loading the Cloud L menu…</Text>
+            <Text style={styles.stateText}>{copy.loading}</Text>
           </View>
         ) : error ? (
           <View style={styles.centerState}>
