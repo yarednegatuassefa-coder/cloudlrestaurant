@@ -147,3 +147,12 @@
 - **Boundaries:** No Nano Banana SDK, external image call, upload, generated image, logo modification, public campaign, production change or deployment.
 - **Verification:** Pending GitHub Actions on the PR. The checker is deterministic and uses Git's blob hash against the pinned source manifest.
 - **Next action:** Review the diff and CI. If green, merge the protection gate. Then continue to the Palma supplier-call/quotation transcription workflow; provider integration still requires explicit approval.
+
+
+## 2026-12-17 — MOB-RES-VALIDATION-001
+- **Objective:** Repair the native table-reservation form rejecting valid Ethiopian mobile numbers and correctly formatted date/time values.
+- **Branch:** \`fix/mobile-reservation-input-validation\`.
+- **Changed:** Corrected over-escaped phone, date and time regex literals in \`apps/mobile/app/reservation.tsx\`. Added contract regression coverage that extracts the actual patterns from the screen source and tests valid/invalid Ethiopian mobile formats and strict date/time examples. Updated the feature ledger with CI-pending status.
+- **Safeguards:** Backend reservation validation remains authoritative for valid calendar/time values, party size, lead time, booking horizon and Addis Ababa opening hours. No live reservation, customer data, database, provider, deployment or production system was used.
+- **Verification:** Pending PR CI; local runtime is not available through the connected repository workflow.
+- **Next action:** Inspect CI and fix any failures. Physical Android tablet acceptance remains required before release.
