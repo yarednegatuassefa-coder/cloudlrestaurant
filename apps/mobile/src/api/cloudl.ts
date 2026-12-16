@@ -73,7 +73,7 @@ export type TrackedOrder = {
 };
 
 export class CloudLApiError extends Error {
-  constructor(message: string, readonly status?: number) {
+  constructor(message: string, readonly status?: number, readonly code?: string) {
     super(message);
     this.name = "CloudLApiError";
   }
@@ -95,7 +95,8 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const message = data && typeof data === "object" && "error" in data && typeof data.error === "string"
       ? data.error : "Cloud L could not complete that request.";
-    throw new CloudLApiError(message, response.status);
+    const code = data && typeof data === "object" && "code" in data && typeof data.code === "string" ? data.code : undefined;
+    throw new CloudLApiError(message, response.status, code);
   }
   return data as T;
 }
