@@ -19,11 +19,41 @@ type Cart = Record<string, number>;
 type MenuCategory = "all" | "Non-fasting" | "Fasting" | "American" | "Drinks";
 
 function categoryForItem(item: MenuItem): Exclude<MenuCategory, "all"> {
+  if (item.category) return item.category;
   if (item.id.startsWith("food-non-fasting-")) return "Non-fasting";
   if (item.id.startsWith("food-fasting-")) return "Fasting";
   if (item.id.startsWith("food-american-")) return "American";
   return "Drinks";
 }
+
+const COPY = {
+  en: {
+    tagline: "GOOD FOOD. GOOD MOMENTS.", eyebrow: "FRESHLY MADE AT CLOUD L",
+    headline: "A good meal starts here.",
+    hero: "Discover Ethiopian favourites and everyday classics. Made fresh, ordered simply.",
+    menu: "Explore the menu", menuSub: (count: number) => `${count} choices · prices in ETB`,
+    refresh: "Refresh", search: "Search dishes and drinks",
+    liveUnavailable: "{copy.liveUnavailable}",
+    loading: "{copy.loading}", retry: "{copy.retry}",
+    empty: "No dishes found", emptyHint: "Try another search or category.", clear: "Clear filters",
+    soldOut: "Currently unavailable", add: "Add", items: "items", item: "item",
+    review: "Review basket", secure: "Secure checkout", all: "All",
+    categories: { "Non-fasting": "Non-fasting", Fasting: "Fasting", American: "American", Drinks: "Drinks" } as Record<Exclude<MenuCategory, "all">, string>,
+  },
+  am: {
+    tagline: "ጥሩ ምግብ። ጥሩ ጊዜ።", eyebrow: "በ CLOUD L ትኩስ የተዘጋጀ",
+    headline: "ጥሩ ምግብ እዚህ ይጀምራል።",
+    hero: "የሚወዷቸውን የኢትዮጵያ ምግቦችና ሌሎች ምርጫዎች ይመርጡ።",
+    menu: "ምናሌውን ይመልከቱ", menuSub: (count: number) => `${count} ምርጫዎች · ዋጋ በብር`,
+    refresh: "አድስ", search: "ምግብና መጠጥ ይፈልጉ",
+    liveUnavailable: "የአሁኑ መገኘት መረጃ አልተገኘም። ከመጨመርዎ በፊት ያድሱ።",
+    loading: "የ Cloud L ምናሌ በመጫን ላይ…", retry: "እንደገና ይሞክሩ",
+    empty: "ምግብ አልተገኘም", emptyHint: "ሌላ ፍለጋ ወይም ምድብ ይምረጡ።", clear: "ማጣሪያዎችን አጽዳ",
+    soldOut: "በአሁኑ ጊዜ የለም", add: "ጨምር", items: "እቃዎች", item: "እቃ",
+    review: "ቅርጫትዎን ይመልከቱ", secure: "ደህንነቱ የተጠበቀ ክፍያ", all: "ሁሉም",
+    categories: { "Non-fasting": "የፍስክ", Fasting: "የጾም", American: "አሜሪካን", Drinks: "መጠጦች" } as Record<Exclude<MenuCategory, "all">, string>,
+  },
+};
 
 const formatEtb = (amount: number) => `${amount.toLocaleString("en-US")} ETB`;
 const CLEAR_CART_KEY = "cloudl.cart.clear-on-focus";
@@ -57,6 +87,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const copy = COPY[language];
 
   const loadMenu = useCallback(async (refresh = false) => {
     if (refresh) setRefreshing(true);
@@ -152,14 +183,19 @@ useFocusEffect(useCallback(() => {
     const quantity = cart[item.id] ?? 0;
     const soldOut = soldOutIds.includes(item.id);
     const name = language === "am" ? item.nameAmharic : item.name;
+    const category = categoryForItem(item);
+    const categoryName = language === "am" ? (item.categoryAmharic || copy.categories[category]) : copy.categories[category];
     return (
       <View style={styles.menuCard}>
         <View style={styles.menuCopy}>
+          <View style={styles.itemMeta}>
+            <Text style={styles.categoryBadge}>{categoryName}</Text>
+            {item.size ? <Text style={styles.itemSize}>{item.size}</Text> : null}
+          </View>
           <Text style={styles.itemName}>{name}</Text>
           {language === "am" && <Text style={styles.itemSubName}>{item.name}</Text>}
-          {item.size ? <Text style={styles.itemSize}>{item.size}</Text> : null}
           <Text style={styles.itemPrice}>{formatEtb(item.priceEtb)}</Text>
-          {soldOut ? <Text style={styles.soldOut}>Currently unavailable</Text> : null}
+          {soldOut ? <Text style={styles.soldOut}>{copy.soldOut}</Text> : null}
         </View>
         <View style={styles.quantityControls}>
           {quantity > 0 ? (
@@ -177,7 +213,7 @@ useFocusEffect(useCallback(() => {
             style={[styles.addButton, (!cartReady || !availabilityReady || soldOut || quantity >= 10) && styles.disabledButton]}
             onPress={() => addItem(item)}
           >
-            <Text style={styles.addButtonText}>{quantity > 0 ? "+" : "Add"}</Text>
+            <Text style={styles.addButtonText}>{quantity > 0 ? "+" : copy.add}</Text>
           </Pressable>
         </View>
       </View>
@@ -188,9 +224,12 @@ useFocusEffect(useCallback(() => {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.page}>
         <View style={styles.topBar}>
-          <View>
-            <Text style={styles.wordmark}>CLOUD L</Text>
-            <Text style={styles.tagline}>GOOD FOOD. GOOD MOMENTS.</Text>
+          <View style={styles.brandLockup}>
+            <View style={styles.brandMark}><Text style={styles.brandMarkText}>C</Text></View>
+            <View>
+              <Text style={styles.wordmark}>CLOUD L</Text>
+              <Text style={styles.tagline}>{copy.tagline}</Text>
+            </View>
           </View>
           <View style={styles.languageSwitch}>
             <Pressable accessibilityRole="button" onPress={() => setLanguage("en")} style={[styles.languageOption, language === "en" && styles.languageActive]}>
@@ -203,24 +242,27 @@ useFocusEffect(useCallback(() => {
         </View>
 
         <View style={styles.hero}>
-          <Text style={styles.eyebrow}>MADE FRESH AT CLOUD L</Text>
-          <Text style={styles.headline}>{language === "am" ? "የሚወዱትን ጣዕም ይምረጡ" : "A good meal starts here."}</Text>
-          <Text style={styles.heroText}>{language === "am" ? "ምግብዎን ይምረጡ፤ ቀሪውን እኛ እናስተናግዳለን።" : "Explore the menu and order directly from Cloud L."}</Text>
+          <View style={styles.heroOrbOne} />
+          <View style={styles.heroOrbTwo} />
+          <Text style={styles.eyebrow}>{copy.eyebrow}</Text>
+          <Text style={styles.headline}>{copy.headline}</Text>
+          <Text style={styles.heroText}>{copy.hero}</Text>
+          <View style={styles.heroFoot}><View style={styles.heroDot} /><Text style={styles.heroFootText}>{language === "am" ? "በቀጥታ ከ CLOUD L ይዘዙ" : "ORDER DIRECTLY FROM CLOUD L"}</Text></View>
         </View>
 
         <View style={styles.menuHeader}>
           <View>
-            <Text style={styles.sectionTitle}>{language === "am" ? "ምናሌ" : "The menu"}</Text>
-            <Text style={styles.sectionSubtitle}>{items.length} {language === "am" ? "ምርጫዎች" : "items · priced in ETB"}</Text>
+            <Text style={styles.sectionTitle}>{copy.menu}</Text>
+            <Text style={styles.sectionSubtitle}>{copy.menuSub(items.length)}</Text>
           </View>
           <Pressable accessibilityRole="button" onPress={() => void loadMenu(true)} style={styles.refreshButton}>
-            <Text style={styles.refreshText}>{refreshing ? "…" : "Refresh"}</Text>
+            <Text style={styles.refreshText}>{refreshing ? "…" : copy.refresh}</Text>
           </Pressable>
         </View>
 
         <TextInput
           accessibilityLabel="Search the menu"
-          placeholder={language === "am" ? "በምናሌው ውስጥ ይፈልጉ" : "Search dishes and drinks"}
+          placeholder={copy.search}
           placeholderTextColor="#8B938C"
           value={query}
           onChangeText={setQuery}
@@ -232,9 +274,7 @@ useFocusEffect(useCallback(() => {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
           {(["all", "Non-fasting", "Fasting", "American", "Drinks"] as MenuCategory[]).map((category) => {
             const active = selectedCategory === category;
-            const labels = language === "am"
-              ? { all: "ሁሉም", "Non-fasting": "የፍስክ", Fasting: "የጾም", American: "አሜሪካን", Drinks: "መጠጦች" }
-              : { all: "All", "Non-fasting": "Non-fasting", Fasting: "Fasting", American: "American", Drinks: "Drinks" };
+            const labels = { all: copy.all, ...copy.categories };
             return (
               <Pressable key={category} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => setSelectedCategory(category)} style={[styles.categoryChip, active && styles.categoryChipActive]}>
                 <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{labels[category]}</Text>
@@ -268,7 +308,16 @@ useFocusEffect(useCallback(() => {
             keyboardShouldPersistTaps="handled"
             refreshing={refreshing}
             onRefresh={() => void loadMenu(true)}
-            ListEmptyComponent={<Text style={styles.stateText}>No menu items match that search.</Text>}
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyIcon}>⌕</Text>
+                <Text style={styles.emptyTitle}>{copy.empty}</Text>
+                <Text style={styles.stateText}>{copy.emptyHint}</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setQuery(""); setSelectedCategory("all"); }} style={styles.clearFilters}>
+                  <Text style={styles.clearFiltersText}>{copy.clear}</Text>
+                </Pressable>
+              </View>
+            }
           />
         )}
 
@@ -283,12 +332,12 @@ useFocusEffect(useCallback(() => {
             style={styles.cartBar}
           >
             <View>
-              <Text style={styles.cartCount}>{cartCount} {cartCount === 1 ? "item" : "items"}</Text>
+              <Text style={styles.cartCount}>{cartCount} {language === "am" ? copy.items : cartCount === 1 ? copy.item : copy.items}</Text>
               <Text style={styles.cartTotal}>{formatEtb(cartSubtotal)}</Text>
             </View>
             <View style={styles.cartContinue}>
-              <Text style={styles.cartContinueText}>Review order  →</Text>
-              <Text style={styles.cartContinueSub}>Checkout securely</Text>
+              <Text style={styles.cartContinueText}>{copy.review}  →</Text>
+              <Text style={styles.cartContinueSub}>{copy.secure}</Text>
             </View>
           </Pressable>
         ) : null}
@@ -300,18 +349,26 @@ useFocusEffect(useCallback(() => {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#0B3D2E" },
   page: { flex: 1, backgroundColor: "#F6F4EE", paddingHorizontal: 20 },
-  topBar: { minHeight: 76, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  wordmark: { color: "#0B3D2E", fontSize: 23, fontWeight: "900", letterSpacing: 2.4 },
+  topBar: { minHeight: 78, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandMark: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#0B3D2E", alignItems: "center", justifyContent: "center" },
+  brandMarkText: { color: "#FFFFFF", fontSize: 25, fontWeight: "900", fontStyle: "italic" },
+  wordmark: { color: "#0B3D2E", fontSize: 22, fontWeight: "900", letterSpacing: 2.1 },
   tagline: { color: "#718078", fontSize: 8, fontWeight: "700", letterSpacing: 1.5, marginTop: 3 },
   languageSwitch: { flexDirection: "row", backgroundColor: "#E9EAE3", borderRadius: 20, padding: 3 },
   languageOption: { minWidth: 40, paddingVertical: 8, alignItems: "center", borderRadius: 16 },
   languageActive: { backgroundColor: "#0B3D2E" },
   languageText: { color: "#52635A", fontSize: 11, fontWeight: "700" },
   languageTextActive: { color: "#FFFFFF" },
-  hero: { backgroundColor: "#0B3D2E", borderRadius: 22, padding: 22, marginTop: 8, marginBottom: 25 },
+  hero: { backgroundColor: "#0B3D2E", borderRadius: 24, padding: 23, marginTop: 7, marginBottom: 24, overflow: "hidden", minHeight: 194, justifyContent: "center" },
+  heroOrbOne: { position: "absolute", width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", right: -65, top: -70 },
+  heroOrbTwo: { position: "absolute", width: 125, height: 125, borderRadius: 63, backgroundColor: "rgba(255,255,255,0.045)", right: -18, bottom: -65 },
   eyebrow: { color: "#B8D0C1", fontSize: 9, fontWeight: "800", letterSpacing: 1.7 },
   headline: { color: "#FFFFFF", fontSize: 27, lineHeight: 33, fontWeight: "800", marginTop: 12, maxWidth: 280 },
-  heroText: { color: "#D9E6DE", fontSize: 13, lineHeight: 19, marginTop: 8 },
+  heroText: { color: "#D9E6DE", fontSize: 13, lineHeight: 19, marginTop: 8, maxWidth: 300 },
+  heroFoot: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18 },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#D9B66F" },
+  heroFootText: { color: "#D9B66F", fontSize: 8, fontWeight: "900", letterSpacing: 1.3 },
   menuHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 13 },
   sectionTitle: { color: "#172B22", fontSize: 23, fontWeight: "800" },
   sectionSubtitle: { color: "#77837B", fontSize: 11, marginTop: 3 },
@@ -324,13 +381,15 @@ const styles = StyleSheet.create({
   categoryText: { color: "#52635A", fontSize: 10, fontWeight: "700" },
   categoryTextActive: { color: "#FFFFFF" },
   availabilityNotice: { color: "#855D21", fontSize: 11, marginBottom: 8 },
-  listContent: { paddingBottom: 112 },
-  menuCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 15, marginBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#EAEBE5" },
-  menuCopy: { flex: 1, paddingRight: 12 },
+  listContent: { paddingBottom: 116 },
+  menuCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 15, marginBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#E9ECE6", shadowColor: "#163B2A", shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  menuCopy: { flex: 1, paddingRight: 12, gap: 4 },
+  itemMeta: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 2 },
+  categoryBadge: { color: "#557062", backgroundColor: "#EEF3EE", borderRadius: 10, overflow: "hidden", paddingHorizontal: 8, paddingVertical: 4, fontSize: 8, fontWeight: "800" },
   itemName: { color: "#1C2D24", fontSize: 14, fontWeight: "700" },
   itemSubName: { color: "#7B877F", fontSize: 11, marginTop: 3 },
   itemSize: { color: "#8A948D", fontSize: 10, marginTop: 3 },
-  itemPrice: { color: "#0B3D2E", fontSize: 13, fontWeight: "800", marginTop: 7 },
+  itemPrice: { color: "#0B3D2E", fontSize: 14, fontWeight: "900", marginTop: 3, letterSpacing: 0.1 },
   soldOut: { color: "#A04B3D", fontSize: 10, fontWeight: "700", marginTop: 5 },
   quantityControls: { flexDirection: "row", alignItems: "center", gap: 8 },
   quantityButton: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#BFCBC2", alignItems: "center", justifyContent: "center" },
@@ -339,6 +398,11 @@ const styles = StyleSheet.create({
   addButton: { minWidth: 48, height: 34, borderRadius: 17, backgroundColor: "#0B3D2E", alignItems: "center", justifyContent: "center", paddingHorizontal: 11 },
   disabledButton: { backgroundColor: "#A9B3AC" },
   addButtonText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  emptyState: { minHeight: 210, alignItems: "center", justifyContent: "center", gap: 8, padding: 22 },
+  emptyIcon: { color: "#9AA89D", fontSize: 40, fontWeight: "300" },
+  emptyTitle: { color: "#263A2E", fontSize: 16, fontWeight: "800" },
+  clearFilters: { backgroundColor: "#E8EFE9", borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9, marginTop: 7 },
+  clearFiltersText: { color: "#0B3D2E", fontSize: 11, fontWeight: "800" },
   centerState: { flex: 1, minHeight: 180, justifyContent: "center", alignItems: "center", gap: 12, padding: 20 },
   stateText: { color: "#7A867E", textAlign: "center", fontSize: 12 },
   errorText: { color: "#9D4035", textAlign: "center", fontSize: 13, lineHeight: 20 },
