@@ -54,3 +54,18 @@ test("tracking localizes statuses, fulfillment, payment and post-order actions",
   assert.match(i18n, /needs_clarification/);
   assert.match(i18n, /awaiting_transfer/);
 });
+
+
+test("customer-facing translations cover every staff-managed order status", async () => {
+  const [i18n, staffTransitions] = await Promise.all([
+    read("../../apps/mobile/src/i18n.ts"),
+    read("../../api/admin/orders/[id].ts"),
+  ]);
+  for (const status of [
+    "received", "confirmed", "needs_clarification", "declined", "cancelled",
+    "preparing", "ready_for_pickup", "out_for_delivery", "delivered", "completed",
+  ]) {
+    assert.match(staffTransitions, new RegExp(status));
+    assert.match(i18n, new RegExp(status));
+  }
+});
