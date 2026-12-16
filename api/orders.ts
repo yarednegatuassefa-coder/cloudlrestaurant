@@ -373,8 +373,22 @@ export default async function handler(req: Req, res: Res) {
         && order.delivery_fee_etb === null;
       return reply(res, 200, {
         order: {
-          ...order,
+          public_reference: order.public_reference,
+          created_at: order.created_at,
+          status: order.status,
+          fulfillment: order.fulfillment,
+          payment_method: order.payment_method,
+          payment_status: order.payment_status,
+          payment_destination_snapshot: order.payment_destination_snapshot,
+          subtotal_etb: order.subtotal_etb,
+          delivery_fee_etb: order.delivery_fee_etb,
+          total_etb: order.total_etb,
+          estimated_ready_at: order.estimated_ready_at,
+          feedback: order.feedback,
+          wants_sms_updates: order.wants_sms_updates,
+          wants_sms_marketing: order.wants_sms_marketing,
           items: displayItems,
+          events: order.events,
           reorderItems: [...reorderItems.values()],
           reorderWarnings: [...new Set(reorderWarnings)],
           editable,
