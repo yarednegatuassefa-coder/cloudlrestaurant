@@ -2,9 +2,10 @@ import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { getSavedOrders, type SavedOrderReference } from "../src/security/order-history";
+import { useCustomerLanguage } from "../src/i18n";
 
 export default function OrdersScreen() {
-  const [language, setLanguage] = useState<"en" | "am">("en");
+  const { language, setLanguage } = useCustomerLanguage();
   const [orders, setOrders] = useState<SavedOrderReference[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
