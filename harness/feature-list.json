@@ -204,17 +204,19 @@
         "Valid Ethiopian mobile formats +2519XXXXXXXX, 2519XXXXXXXX, 09XXXXXXXX and 9XXXXXXXX pass client validation",
         "Invalid mobile numbers are rejected before API submission",
         "Reservation date must use YYYY-MM-DD and time must use valid 24-hour HH:MM",
-        "Server-side reservation validation remains authoritative for lead time, booking horizon and opening hours"
+        "Server-side reservation validation remains authoritative for lead time, booking horizon and opening hours",
+        "Server validation errors and network failures are displayed in Amharic when Amharic is selected"
       ],
       "verification": [
         "node --test tests/api/mobile-reservation-contract.test.mjs",
         "npm run harness:check",
-        "apps/mobile npm run typecheck"
+        "apps/mobile npm run typecheck",
+        "Regression assertions cover localized server-side reservation validation messages"
       ],
       "risk": "medium",
       "owner_approval_required": false,
       "evidence": [],
-      "notes": "Corrected over-escaped client-side regex patterns. CI and physical-device verification pending."
+      "notes": "Corrected over-escaped client-side regex patterns and localized server/network errors. CI and physical-device verification pending."
     }
   ]
 }
