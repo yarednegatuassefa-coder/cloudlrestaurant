@@ -130,7 +130,7 @@ export default function CheckoutScreen() {
         } catch { pending = null; }
       }
       if (!pending) {
-        pending = { fingerprint, token: createTrackingToken() };
+        pending = { fingerprint, token: await createTrackingToken() };
         await SecureStore.setItemAsync(PENDING_KEY, JSON.stringify(pending));
       }
       const result = await createOrder({ ...payloadWithoutToken, trackingToken: pending.token } satisfies CreateOrderPayload);
