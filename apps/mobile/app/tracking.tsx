@@ -188,9 +188,9 @@ export default function TrackingScreen() {
                   return <View key={item.id} style={styles.editLine}>
                     <View style={styles.editCopy}><Text style={styles.itemName}>{language === "am" ? item.nameAmharic || item.name : item.name}</Text><Text style={styles.helper}>{money(item.priceEtb)}{soldOut ? " · Currently sold out" : ""}</Text></View>
                     <View style={styles.editControls}>
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Remove one ${item.name}`} disabled={quantity === 0 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: Math.max(0, quantity - 1) }))} style={styles.editQuantityButton}><Text style={styles.editQuantityText}>−</Text></Pressable>
+                      <Pressable accessibilityRole="button" accessibilityLabel={tx(`Remove one ${item.name}`, `አንድ ${item.nameAmharic || item.name} ያስወግዱ`)} disabled={quantity === 0 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: Math.max(0, quantity - 1) }))} style={styles.editQuantityButton}><Text style={styles.editQuantityText}>−</Text></Pressable>
                       <Text style={styles.editQuantity}>{quantity}</Text>
-                      <Pressable accessibilityRole="button" accessibilityLabel={`Add one ${item.name}`} disabled={soldOut || quantity >= 10 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: quantity + 1 }))} style={[styles.editQuantityButton, (soldOut || quantity >= 10) && styles.disabled]}><Text style={styles.editQuantityText}>+</Text></Pressable>
+                      <Pressable accessibilityRole="button" accessibilityLabel={tx(`Add one ${item.name}`, `አንድ ${item.nameAmharic || item.name} ይጨምሩ`)} disabled={soldOut || quantity >= 10 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: quantity + 1 }))} style={[styles.editQuantityButton, (soldOut || quantity >= 10) && styles.disabled]}><Text style={styles.editQuantityText}>+</Text></Pressable>
                     </View>
                   </View>;
                 })}
@@ -205,11 +205,11 @@ export default function TrackingScreen() {
               <Text style={styles.detailLabel}>{tx("Payment status", "የክፍያ ሁኔታ")}</Text><Text style={styles.detailValue}>{localizedStatus(order.payment_status, language)}</Text>
               {payment?.payment_type === "manual_transfer" && order.payment_status !== "unpaid" ? <>
                 <Text style={styles.paymentTitle}>{tx("Payment instructions", "የክፍያ መመሪያ")}</Text>
-                {payment.bank_name ? <Text style={styles.detailValue}>Bank: {payment.bank_name}</Text> : null}
-                {payment.recipient_name ? <Text style={styles.detailValue}>Account name: {payment.recipient_name}</Text> : null}
-                {payment.account_number ? <Text style={styles.detailValue}>Account number: {payment.account_number}</Text> : null}
-                {payment.phone_number ? <Text style={styles.detailValue}>Phone: {payment.phone_number}</Text> : null}
-                {payment.merchant_id ? <Text style={styles.detailValue}>Merchant ID: {payment.merchant_id}</Text> : null}
+                {payment.bank_name ? <Text style={styles.detailValue}>{tx("Bank:", "ባንክ:")} {payment.bank_name}</Text> : null}
+                {payment.recipient_name ? <Text style={styles.detailValue}>{tx("Account name:", "የሂሳብ ባለቤት:")} {payment.recipient_name}</Text> : null}
+                {payment.account_number ? <Text style={styles.detailValue}>{tx("Account number:", "የሂሳብ ቁጥር:")} {payment.account_number}</Text> : null}
+                {payment.phone_number ? <Text style={styles.detailValue}>{tx("Phone:", "ስልክ:")} {payment.phone_number}</Text> : null}
+                {payment.merchant_id ? <Text style={styles.detailValue}>{tx("Merchant ID:", "የነጋዴ መለያ:")} {payment.merchant_id}</Text> : null}
                 {payment.instructions ? <Text style={styles.helper}>{payment.instructions}</Text> : null}
                 {payment.qr_code_data_url ? <Image accessibilityLabel="Cloud L payment QR code" source={{ uri: payment.qr_code_data_url }} resizeMode="contain" style={styles.qrImage} /> : null}
               </> : null}
@@ -240,8 +240,8 @@ export default function TrackingScreen() {
             </View>
             {canLeaveFeedback ? <View style={styles.section}>
               <Text style={styles.sectionTitle}>{tx("Your feedback", "አስተያየትዎ")}</Text>
-              {order.feedback ? <Text style={styles.helper}>Your saved rating: {order.feedback.rating}/5. You can update it below.</Text> : <Text style={styles.helper}>{tx("How was your Cloud L experience?", "የ Cloud L ተሞክሮዎ እንዴት ነበር?")}</Text>}
-              <View style={styles.ratingRow}>{[1, 2, 3, 4, 5].map((rating) => <Pressable key={rating} accessibilityRole="radio" accessibilityState={{ checked: feedbackRating === rating }} accessibilityLabel={`${rating} out of 5 stars`} onPress={() => setFeedbackRating(rating)} style={[styles.ratingButton, feedbackRating === rating && styles.ratingSelected]}><Text style={[styles.ratingText, feedbackRating === rating && styles.ratingTextSelected]}>{rating}</Text></Pressable>)}</View>
+              {order.feedback ? <Text style={styles.helper}>{tx("Your saved rating:", "ያስቀመጡት ደረጃ:")} {order.feedback.rating}/5. {tx("You can update it below.", "ከታች ማዘመን ይችላሉ።")}</Text> : <Text style={styles.helper}>{tx("How was your Cloud L experience?", "የ Cloud L ተሞክሮዎ እንዴት ነበር?")}</Text>}
+              <View style={styles.ratingRow}>{[1, 2, 3, 4, 5].map((rating) => <Pressable key={rating} accessibilityRole="radio" accessibilityState={{ checked: feedbackRating === rating }} accessibilityLabel={tx(`${rating} out of 5 stars`, `ከ5 ኮከቦች ${rating}`)} onPress={() => setFeedbackRating(rating)} style={[styles.ratingButton, feedbackRating === rating && styles.ratingSelected]}><Text style={[styles.ratingText, feedbackRating === rating && styles.ratingTextSelected]}>{rating}</Text></Pressable>)}</View>
               <TextInput value={feedbackComment} onChangeText={setFeedbackComment} placeholder={tx("Tell us what went well or what we can improve (optional)", "ጥሩ የነበረውን ወይም ማሻሻል ያለብንን ይንገሩን (አማራጭ)")} multiline maxLength={1000} style={[styles.input, styles.feedbackInput]} />
               <Pressable accessibilityRole="button" disabled={savingFeedback} onPress={() => void sendFeedback()} style={[styles.submit, savingFeedback && styles.disabled]}>
                 {savingFeedback ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{tx("Submit feedback", "አስተያየት ይላኩ")}</Text>}
