@@ -1,10 +1,10 @@
-import { getRandomBytes } from "expo-crypto";
+import { getRandomBytesAsync } from "expo-crypto";
 
 const BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 /** 32 cryptographically random bytes encoded as the server's required 43-char base64url token. */
-export function createTrackingToken(): string {
-  const bytes = getRandomBytes(32);
+export async function createTrackingToken(): Promise<string> {
+  const bytes = await getRandomBytesAsync(32);
   let output = "";
   for (let index = 0; index < bytes.length; index += 3) {
     const a = bytes[index];
