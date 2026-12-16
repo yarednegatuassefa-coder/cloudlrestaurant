@@ -169,3 +169,13 @@
 - **Verification:** All seven PR workflows passed. CloudL Harness CI passed harness preflight, lint, API tests **102/102**, and production build. Mobile CI passed Expo compatibility, Android bundle export and TypeScript. Architecture Quality, Release Controls, Review governance, Trusted review policy/diff hygiene, and database migration smoke tests passed. Playwright passed **30 tests**, with one unrelated staff-board guest-count test reported flaky but passing on retry. PWA installability/offline privacy smoke test passed.
 - **Safeguards:** No live reservation, production data, migration, payment-provider integration, merge or deployment was performed.
 - **Remaining release gates:** Physical Android tablet QA, signed Android build, publisher identity confirmation and store-readiness review.
+
+
+## 2026-12-17 — CLOUDL-AGENT-TOOLS-001
+- **Objective:** Establish a narrow read-only tool surface for future Cloud L staff operations agents, using progressive discovery and deterministic server-side aggregation.
+- **Branch:** \`mobile-app-foundation\` (PR #77).
+- **Changed:** Expanded \`api/admin/agent-tools.ts\` to an explicit staff-authenticated allowlist; retained \`menu.unavailable_items\`; added \`orders.queue_summary\`, \`reservations.upcoming_summary\` and \`delivery.coverage_summary\` as fixed-SQL, bounded aggregate tools. Added source-contract tests and \`docs/agent-ops-tools-brief.md\`.
+- **Data minimization:** Order/reservation counts only; delivery reports whether a pin exists, never coordinates or addresses. No names, phone numbers, order items, notes, tracking tokens or payment references. No arbitrary tool arguments or SQL.
+- **Authority boundary:** All tools are read-only. No LLM/provider, orchestration runtime, scheduled job, UI, write action, customer communication, production data export, migration, deployment or external data transfer was added.
+- **Verification:** Pending CI on PR #77.
+- **Next action:** Verify static, API, architecture and build checks; then design a synthetic-only multi-step operations evaluation before considering any model connection.
