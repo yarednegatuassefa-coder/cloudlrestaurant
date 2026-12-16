@@ -18,7 +18,8 @@ test("private tracking response is an explicit customer-safe projection", async 
     "feedback", "wants_sms_updates", "wants_sms_marketing",
     "items", "events", "reorderItems", "reorderWarnings", "editable",
   ]) {
-    assert.match(projection, new RegExp(`\\b${field}:\\s`));
+    if (field === "editable") assert.match(projection, /\\beditable,/);
+    else assert.match(projection, new RegExp(`\\b${field}:\\s`));
   }
   for (const privateField of [
     "customer_name", "customer_phone", "delivery_address",
