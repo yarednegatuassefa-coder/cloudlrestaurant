@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - feat/sms-notification-outbox
+      - mobile-app-foundation
   workflow_dispatch:
 
 permissions:
