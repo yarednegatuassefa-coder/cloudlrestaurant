@@ -13,6 +13,7 @@ test("native checkout uses the existing server-authoritative order API", async (
   assert.match(client, /"\/api\/orders"/);
   assert.match(client, /action: "create"/);
   assert.match(checkout, /createOrder\(/);
+  assert.match(checkout, /submittingRef\.current/);
   assert.match(checkout, /getMenuAvailability\(\)/);
   assert.match(backend, /isValidTrackingToken\(trackingToken\)/);
   assert.match(backend, /catalog\.get\(String\(selection\.id/);
