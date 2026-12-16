@@ -221,7 +221,7 @@ export default function TrackingScreen() {
             </View>
             {order.events.length ? <View style={styles.section}>
               <Text style={styles.sectionTitle}>{tx("Order updates", "የትዕዛዝ ማሳወቂያዎች")}</Text>
-              {order.events.map((event, index) => <View key={`${event.at}-${index}`} style={styles.event}><View style={styles.eventDot} /><View style={styles.eventCopy}><Text style={styles.eventStatus}>{localizedStatus(event.status, language)}</Text><Text style={styles.helper}>{event.message}</Text><Text style={styles.eventDate}>{new Date(event.at).toLocaleString(language === "am" ? "am-ET" : "en-ET")}</Text></View></View>)}
+              {order.events.map((event, index) => <View key={`${event.at}-${index}`} style={styles.event}><View style={styles.eventDot} /><View style={styles.eventCopy}><Text style={styles.eventStatus}>{localizedStatus(event.status, language)}</Text><Text style={styles.helper}>{localizedMessage(event.message, language)}</Text><Text style={styles.eventDate}>{new Date(event.at).toLocaleString(language === "am" ? "am-ET" : "en-ET")}</Text></View></View>)}
             </View> : null}
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{tx("Message preferences", "የመልዕክት ምርጫዎች")}</Text>
