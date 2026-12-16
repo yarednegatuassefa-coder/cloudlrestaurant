@@ -7,14 +7,69 @@ export type MenuItem = {
   priceEtb: number;
   size?: string;
 };
+export type CustomerMenu = { currency: "ETB"; items: MenuItem[] };
+export type MenuAvailability = { soldOutItemIds: string[] };
+export type PaymentMethod = { id: string; label: string; payment_type: "cash" | "manual_transfer" };
+export type Fulfillment = "pickup" | "delivery" | "dine_in";
 
-export type CustomerMenu = {
-  currency: "ETB";
-  items: MenuItem[];
+export type CreateOrderPayload = {
+  action: "create";
+  customerName: string;
+  customerPhone: string;
+  fulfillment: Fulfillment;
+  paymentMethod: string;
+  deliveryAddress: string;
+  deliveryLandmark: string;
+  deliveryNotes: string;
+  deliveryLatitude: number | null;
+  deliveryLongitude: number | null;
+  specialInstructions: string;
+  guestCount: number | null;
+  tableNumber: string;
+  wantsWhatsAppUpdates: boolean;
+  wantsSmsUpdates: boolean;
+  wantsSmsMarketing: boolean;
+  items: Array<{ id: string; quantity: number }>;
+  trackingToken: string;
 };
-
-export type MenuAvailability = {
-  soldOutItemIds: string[];
+export type CreateOrderResponse = {
+  reference: string;
+  trackingUrl: string;
+  status: string;
+  subtotalEtb: number;
+  currency: "ETB";
+};
+export type PaymentDestination = {
+  id?: string;
+  label?: string;
+  payment_type?: "cash" | "manual_transfer";
+  bank_name?: string | null;
+  recipient_name?: string | null;
+  phone_number?: string | null;
+  account_number?: string | null;
+  merchant_id?: string | null;
+  instructions?: string | null;
+  qr_asset_id?: string | null;
+  qr_code_data_url?: string | null;
+};
+export type TrackedOrder = {
+  public_reference: string;
+  created_at: string;
+  status: string;
+  fulfillment: Fulfillment;
+  payment_method: string;
+  payment_status: string;
+  payment_destination_snapshot: PaymentDestination | null;
+  subtotal_etb: number;
+  delivery_fee_etb: number | null;
+  total_etb: number | null;
+  estimated_ready_at: string | null;
+  feedback: { rating: number; comment: string | null } | null;
+  wants_sms_updates: boolean;
+  wants_sms_marketing: boolean;
+  items: Array<{ name: string; nameAmharic: string; size: string | null; quantity: number; unitPriceEtb: number; lineTotalEtb: number }>;
+  events: Array<{ at: string; status: string; message: string }>;
+  editable: boolean;
 };
 
 export class CloudLApiError extends Error {
@@ -24,38 +79,40 @@ export class CloudLApiError extends Error {
   }
 }
 
-async function getJson<T>(path: string): Promise<T> {
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${CLOUDL_API_ORIGIN}${path}`, {
-      method: "GET",
-      headers: { Accept: "application/json" },
+      ...init,
+      headers: { Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
     });
   } catch {
     throw new CloudLApiError("Could not connect to Cloud L. Check your connection and try again.");
   }
-
   let data: unknown;
-  try {
-    data = await response.json();
-  } catch {
-    throw new CloudLApiError("Cloud L returned an unreadable response.", response.status);
-  }
-
+  try { data = await response.json(); }
+  catch { throw new CloudLApiError("Cloud L returned an unreadable response.", response.status); }
   if (!response.ok) {
     const message = data && typeof data === "object" && "error" in data && typeof data.error === "string"
-      ? data.error
-      : "Cloud L could not complete that request.";
+      ? data.error : "Cloud L could not complete that request.";
     throw new CloudLApiError(message, response.status);
   }
-
   return data as T;
 }
 
-export function getMenu() {
-  return getJson<CustomerMenu>("/api/menu");
+export function getMenu() { return requestJson<CustomerMenu>("/api/menu"); }
+export function getMenuAvailability() { return requestJson<MenuAvailability>("/api/menu-availability"); }
+export async function getPaymentMethods() {
+  const result = await requestJson<{ methods: PaymentMethod[] }>("/api/payment-methods");
+  return result.methods.filter((method) => method && typeof method.id === "string" && typeof method.label === "string" && (method.payment_type === "cash" || method.payment_type === "manual_transfer"));
 }
-
-export function getMenuAvailability() {
-  return getJson<MenuAvailability>("/api/menu-availability");
+export function createOrder(payload: CreateOrderPayload) {
+  return requestJson<CreateOrderResponse>("/api/orders", { method: "POST", body: JSON.stringify(payload) });
+}
+export async function trackOrder(token: string) {
+  const result = await requestJson<{ order: TrackedOrder }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "track", token }) });
+  return result.order;
+}
+export function submitPaymentReference(token: string, paymentReference: string) {
+  return requestJson<{ paymentStatus: string; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "payment-reference", token, paymentReference }) });
 }
