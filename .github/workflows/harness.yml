@@ -2,7 +2,7 @@ name: CloudL Harness CI
 
 on:
   pull_request:
-    branches: [main, feat/sms-notification-outbox]
+    branches: [main, feat/sms-notification-outbox, mobile-app-foundation]
   push:
     branches: [main]
   workflow_dispatch:
