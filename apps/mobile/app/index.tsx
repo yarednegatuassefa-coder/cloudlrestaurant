@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { getMenu, getMenuAvailability, type MenuItem } from "../src/api/cloudl";
+import { useCustomerLanguage } from "../src/i18n";
 
 type Language = "en" | "am";
 type Cart = Record<string, number>;
@@ -81,7 +82,7 @@ export default function HomeScreen() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [soldOutIds, setSoldOutIds] = useState<string[]>([]);
   const [availabilityReady, setAvailabilityReady] = useState(false);
-  const [language, setLanguage] = useState<Language>("en");
+  const { language, setLanguage } = useCustomerLanguage();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>("all");
   const routeParams = useLocalSearchParams<{ reorder?: string }>();
