@@ -35,19 +35,23 @@ export default function TrackingScreen() {
   const [editSoldOutIds, setEditSoldOutIds] = useState<string[]>([]);
   const [savingEdit, setSavingEdit] = useState(false);
   const refreshInFlight = useRef(false);
+  const requestVersion = useRef(0);
 
   const load = useCallback(async (refresh = false) => {
     if (!reference) { setError(tx("The order reference is missing.", "የትዕዛዝ ማጣቀሻ ቁጥሩ የለም።")); setLoading(false); return; }
     if (refresh && refreshInFlight.current) return;
+    const requestId = ++requestVersion.current;
     if (refresh) { refreshInFlight.current = true; setRefreshing(true); } else setLoading(true);
     setError("");
     try {
       const savedToken = await SecureStore.getItemAsync(`${TRACKING_PREFIX}${reference}`);
+      if (requestId !== requestVersion.current) return;
       if (!savedToken || !/^[A-Za-z0-9_-]{43}$/.test(savedToken)) {
         throw new Error("This device does not have the private tracking key. Use the original device or contact Cloud L with your order reference.");
       }
       setToken(savedToken);
       const result = await trackOrder(savedToken);
+      if (requestId !== requestVersion.current) return;
       if (result.public_reference !== reference) throw new Error("The private tracking key does not match this order.");
       setOrder(result);
       setWantsSmsUpdates(result.wants_sms_updates === true);
@@ -57,18 +61,26 @@ export default function TrackingScreen() {
         setFeedbackComment(result.feedback.comment ?? "");
       }
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("Order tracking is temporarily unavailable.", "የትዕዛዝ ክትትል ለጊዜው አይገኝም።"));
-    } finally { setLoading(false); setRefreshing(false); if (refresh) refreshInFlight.current = false; }
+      if (requestId === requestVersion.current) setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("Order tracking is temporarily unavailable.", "የትዕዛዝ ክትትል ለጊዜው አይገኝም።"));
+    } finally {
+      if (requestId === requestVersion.current) { setLoading(false); setRefreshing(false); if (refresh) refreshInFlight.current = false; }
+    }
   }, [reference]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestVersion.current += 1; refreshInFlight.current = false; };
+  }, [load]);
 
   useEffect(() => {
     if (!order || ["completed", "cancelled", "declined"].includes(order.status)) return;
     const timer = setInterval(() => {
       if (AppState.currentState === "active") void load(true);
     }, 20000);
-    return () => clearInterval(timer);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void load(true);
+    });
+    return () => { clearInterval(timer); subscription.remove(); };
   }, [load, order]);
 
   const canSubmitReference = !!order && order.payment_method !== "cash"
