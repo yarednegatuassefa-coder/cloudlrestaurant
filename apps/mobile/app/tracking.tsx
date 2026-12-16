@@ -79,11 +79,11 @@ export default function TrackingScreen() {
     setSendingReference(true); setError(""); setNotice("");
     try {
       const result = await submitPaymentReference(token, paymentReference.trim());
-      setNotice(localizedMessage(result.message, language));
+      setNotice(localizedMessage(result.message, languageRef.current));
       setPaymentReference("");
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not submit that payment reference.", "የክፍያ ማረጋገጫ ቁጥሩን መላክ አልተቻለም።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("We could not submit that payment reference.", "የክፍያ ማረጋገጫ ቁጥሩን መላክ አልተቻለም።"));
     } finally { setSendingReference(false); }
   };
 
@@ -92,10 +92,10 @@ export default function TrackingScreen() {
     setSavingPreferences(true); setError(""); setNotice("");
     try {
       const result = await saveSmsPreferences(token, wantsSmsUpdates, wantsSmsMarketing);
-      setNotice(localizedMessage(result.message, language));
+      setNotice(localizedMessage(result.message, languageRef.current));
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not update your preferences.", "ምርጫዎችዎን ማዘመን አልተቻለም።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("We could not update your preferences.", "ምርጫዎችዎን ማዘመን አልተቻለም።"));
     } finally { setSavingPreferences(false); }
   };
 
@@ -104,10 +104,10 @@ export default function TrackingScreen() {
     setSavingFeedback(true); setError(""); setNotice("");
     try {
       const result = await submitOrderFeedback(token, feedbackRating, feedbackComment.trim());
-      setNotice(result.message);
+      setNotice(localizedMessage(result.message, languageRef.current));
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not save your feedback.", "አስተያየትዎን ማስቀመጥ አልተቻለም።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("We could not save your feedback.", "አስተያየትዎን ማስቀመጥ አልተቻለም።"));
     } finally { setSavingFeedback(false); }
   };
 
@@ -123,7 +123,7 @@ export default function TrackingScreen() {
       setEditQuantities(quantities);
       setEditingOrder(true);
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("The current menu could not be loaded.", "የአሁኑን ምናሌ መጫን አልተቻለም።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("The current menu could not be loaded.", "የአሁኑን ምናሌ መጫን አልተቻለም።"));
     } finally { setSavingEdit(false); }
   };
 
@@ -136,11 +136,11 @@ export default function TrackingScreen() {
     setSavingEdit(true); setError(""); setNotice("");
     try {
       const result = await editOrderItems(token, items);
-      setNotice(result.message);
+      setNotice(localizedMessage(result.message, languageRef.current));
       setEditingOrder(false);
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("Your order could not be updated.", "ትዕዛዝዎን ማዘመን አልተቻለም።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("Your order could not be updated.", "ትዕዛዝዎን ማዘመን አልተቻለም።"));
       if (cause && typeof cause === "object" && "code" in cause && cause.code === "order_not_editable") {
         setEditingOrder(false);
         await load(true);
