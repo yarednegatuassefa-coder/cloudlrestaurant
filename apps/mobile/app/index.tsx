@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
   Pressable,
@@ -83,6 +84,8 @@ export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>("en");
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>("all");
+  const routeParams = useLocalSearchParams<{ reorder?: string }>();
+  const consumedReorder = useRef("");
   const [cart, setCart] = useState<Cart>({});
   const [cartReady, setCartReady] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -146,6 +149,42 @@ useFocusEffect(useCallback(() => {
     if (!cartReady) return;
     void SecureStore.setItemAsync(CART_KEY, JSON.stringify(cart)).catch(() => undefined);
   }, [cart, cartReady]);
+
+  useEffect(() => {
+    const raw = routeParams.reorder;
+    if (typeof raw !== "string" || !raw) {
+      consumedReorder.current = "";
+      return;
+    }
+    if (!cartReady || !availabilityReady || !items.length || consumedReorder.current === raw) return;
+    consumedReorder.current = raw;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error("Invalid saved order.");
+      const known = new Map(items.map((item) => [item.id, item]));
+      const next: Cart = {};
+      let unavailable = 0;
+      for (const line of parsed.slice(0, 30)) {
+        if (!line || typeof line !== "object" || typeof line.id !== "string" || !Number.isInteger(line.quantity)) continue;
+        const item = known.get(line.id);
+        if (!item || line.quantity < 1 || line.quantity > 10 || soldOutIds.includes(line.id)) {
+          unavailable += 1;
+          continue;
+        }
+        next[line.id] = Math.min(10, (next[line.id] ?? 0) + line.quantity);
+      }
+      if (!Object.keys(next).length) {
+        Alert.alert("Items unavailable", "None of the previous order's items are currently available. Refresh the menu and try again.");
+        return;
+      }
+      setCart(next);
+      void SecureStore.setItemAsync(CART_KEY, JSON.stringify(next)).catch(() => undefined);
+      if (unavailable) Alert.alert("Basket restored", `${unavailable} item(s) were skipped because they are no longer available.`);
+      else Alert.alert("Basket restored", "Your previous items are ready. Review current prices and availability before checkout.");
+    } catch {
+      Alert.alert("Could not restore basket", "The previous order could not be read. Please add items from the menu.");
+    }
+  }, [routeParams.reorder, cartReady, availabilityReady, items, soldOutIds]);
 
   const visibleItems = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
