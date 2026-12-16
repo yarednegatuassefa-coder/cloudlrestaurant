@@ -54,6 +54,8 @@ const STATUS_LABELS: Record<string, [string, string]> = {
   confirmed: ["Confirmed", "ተረጋግጧል"],
   preparing: ["Preparing", "በዝግጅት ላይ"],
   ready: ["Ready", "ዝግጁ ነው"],
+  ready_for_pickup: ["Ready for pickup", "በራስ ለመውሰድ ዝግጁ ነው"],
+  declined: ["Declined", "ውድቅ ተደርጓል"],
   out_for_delivery: ["Out for delivery", "ለማድረስ ተልኳል"],
   delivered: ["Delivered", "ደርሷል"],
   completed: ["Completed", "ተጠናቋል"],
