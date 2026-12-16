@@ -24,7 +24,7 @@ Test unauthorized tool denial, delivery-zone boundary cases, idempotent order cr
 
 ## First implementation slice — staff read-only tool registry
 
-**Status:** Code and contract tests implemented; CI verification pending. This is not a deployed LLM, agent runtime, or autonomous team.
+**Status:** Code, contract tests and CI verification passed. This is not a deployed LLM, agent runtime, or autonomous team.
 
 The authenticated \`/api/admin/agent-tools\` endpoint now supports progressive discovery and explicit invocation of a small allowlist:
 
@@ -35,4 +35,4 @@ The authenticated \`/api/admin/agent-tools\` endpoint now supports progressive d
 
 The three new operational tools execute fixed aggregate SQL and return bounded counts. They do not accept arbitrary SQL, filters, row identifiers or tool arguments. The endpoint requires the existing staff session for both discovery and invocation. Every tool is read-only; no customer messaging, order transition, payment verification, reservation update, stock change or financial action is available.
 
-This provides a narrow, auditable tool surface for future specialist agents. A model provider, orchestration runtime, staff UI, scheduled run, external data transfer and autonomous action are deliberately not connected. Confidential aggregate metrics remain staff-only.
+This provides a narrow, auditable tool surface for future specialist agents. A model provider, orchestration runtime, staff UI, scheduled run, external data transfer and autonomous action are deliberately not connected. CI evidence: 106/106 API tests, production build, Android bundle/typecheck, 31 Playwright E2E tests, migration smoke test, PWA smoke test, architecture and governance checks all passed on PR #77 commit `fb888194133d291e79e79b6ecc564bcd29334c19`. Confidential aggregate metrics remain staff-only.
