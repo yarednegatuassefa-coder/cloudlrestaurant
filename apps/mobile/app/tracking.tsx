@@ -34,7 +34,7 @@ export default function TrackingScreen() {
   const [savingEdit, setSavingEdit] = useState(false);
 
   const load = useCallback(async (refresh = false) => {
-    if (!reference) { setError("The order reference is missing."); setLoading(false); return; }
+    if (!reference) { setError(tx("The order reference is missing.", "የትዕዛዝ ማጣቀሻ ቁጥሩ የለም።")); setLoading(false); return; }
     if (refresh) setRefreshing(true); else setLoading(true);
     setError("");
     try {
@@ -210,7 +210,7 @@ export default function TrackingScreen() {
                 {payment.phone_number ? <Text style={styles.detailValue}>{tx("Phone:", "ስልክ:")} {payment.phone_number}</Text> : null}
                 {payment.merchant_id ? <Text style={styles.detailValue}>{tx("Merchant ID:", "የነጋዴ መለያ:")} {payment.merchant_id}</Text> : null}
                 {payment.instructions ? <Text style={styles.helper}>{payment.instructions}</Text> : null}
-                {payment.qr_code_data_url ? <Image accessibilityLabel="Cloud L payment QR code" source={{ uri: payment.qr_code_data_url }} resizeMode="contain" style={styles.qrImage} /> : null}
+                {payment.qr_code_data_url ? <Image accessibilityLabel={tx("Cloud L payment QR code", "የ Cloud L የክፍያ QR ኮድ")} source={{ uri: payment.qr_code_data_url }} resizeMode="contain" style={styles.qrImage} /> : null}
               </> : null}
               {canSubmitReference ? <>
                 <Text style={styles.paymentTitle}>{tx("Submit transfer reference", "የዝውውር ማረጋገጫ ቁጥር ያስገቡ")}</Text>
