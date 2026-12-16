@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { editOrderItems, getMenu, getMenuAvailability, saveSmsPreferences, submitOrderFeedback, submitPaymentReference, trackOrder, type MenuItem, type TrackedOrder } from "../src/api/cloudl";
-import { localizedStatus, tr, useCustomerLanguage } from "../src/i18n";
+import { localizedMessage, localizedStatus, tr, useCustomerLanguage } from "../src/i18n";
 
 const TRACKING_PREFIX = "cloudl.order.tracking.";
 const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
@@ -54,7 +54,7 @@ export default function TrackingScreen() {
         setFeedbackComment(result.feedback.comment ?? "");
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Order tracking is temporarily unavailable.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("Order tracking is temporarily unavailable.", "የትዕዛዝ ክትትል ለጊዜው አይገኝም።"));
     } finally { setLoading(false); setRefreshing(false); }
   }, [reference]);
 
@@ -68,11 +68,11 @@ export default function TrackingScreen() {
     setSendingReference(true); setError(""); setNotice("");
     try {
       const result = await submitPaymentReference(token, paymentReference.trim());
-      setNotice(result.message);
+      setNotice(localizedMessage(result.message, language));
       setPaymentReference("");
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We could not submit that payment reference.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not submit that payment reference.", "የክፍያ ማረጋገጫ ቁጥሩን መላክ አልተቻለም።"));
     } finally { setSendingReference(false); }
   };
 
@@ -81,10 +81,10 @@ export default function TrackingScreen() {
     setSavingPreferences(true); setError(""); setNotice("");
     try {
       const result = await saveSmsPreferences(token, wantsSmsUpdates, wantsSmsMarketing);
-      setNotice(result.message);
+      setNotice(localizedMessage(result.message, language));
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We could not update your preferences.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not update your preferences.", "ምርጫዎችዎን ማዘመን አልተቻለም።"));
     } finally { setSavingPreferences(false); }
   };
 
@@ -96,7 +96,7 @@ export default function TrackingScreen() {
       setNotice(result.message);
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We could not save your feedback.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not save your feedback.", "አስተያየትዎን ማስቀመጥ አልተቻለም።"));
     } finally { setSavingFeedback(false); }
   };
 
@@ -112,7 +112,7 @@ export default function TrackingScreen() {
       setEditQuantities(quantities);
       setEditingOrder(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The current menu could not be loaded.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("The current menu could not be loaded.", "የአሁኑን ምናሌ መጫን አልተቻለም።"));
     } finally { setSavingEdit(false); }
   };
 
@@ -120,7 +120,7 @@ export default function TrackingScreen() {
     if (!token || savingEdit) return;
     const items = Object.entries(editQuantities).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => ({ id, quantity }));
     if (!items.length || items.length > 30 || items.some((item) => !Number.isInteger(item.quantity) || item.quantity > 10)) {
-      setError("Choose between 1 and 30 menu items, with no more than 10 portions of each."); return;
+      setError(tx("Choose between 1 and 30 menu items, with no more than 10 portions of each.", "ከ1 እስከ 30 የምናሌ እቃዎችን ይምረጡ፤ ከእያንዳንዱ ከ10 ክፍል በላይ አይምረጡ።")); return;
     }
     setSavingEdit(true); setError(""); setNotice("");
     try {
@@ -129,7 +129,7 @@ export default function TrackingScreen() {
       setEditingOrder(false);
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Your order could not be updated.");
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("Your order could not be updated.", "ትዕዛዝዎን ማዘመን አልተቻለም።"));
       if (cause && typeof cause === "object" && "code" in cause && cause.code === "order_not_editable") {
         setEditingOrder(false);
         await load(true);
