@@ -42,10 +42,10 @@ test("GET /api/menu is read-only and safely cacheable", async () => {
 
 test("customer menu attaches only explicit, item-matched restaurant photography", () => {
   const items = new Map(getCustomerMenu().items.map((item) => [item.id, item]));
-  assert.match(items.get("food-non-fasting-dulet").imageUrl, /restaurant\\/dishes\\/dulet-240\\.webp$/);
-  assert.match(items.get("food-fasting-beyaynetu").imageUrl, /dish-beyaynetu-240\\.webp$/);
-  assert.match(items.get("food-american-special-pizza").imageUrl, /dish-special-pizza-240\\.webp$/);
-  assert.match(items.get("coffee").imageUrl, /drinks\\/coffee-240\\.webp$/);
+  assert.ok(items.get("food-non-fasting-dulet").imageUrl.endsWith("/assets/restaurant/dishes/dulet-240.webp"));
+  assert.ok(items.get("food-fasting-beyaynetu").imageUrl.endsWith("/assets/restaurant/dish-beyaynetu-240.webp"));
+  assert.ok(items.get("food-american-special-pizza").imageUrl.endsWith("/assets/restaurant/dish-special-pizza-240.webp"));
+  assert.ok(items.get("coffee").imageUrl.endsWith("/assets/drinks/coffee-240.webp"));
   assert.equal(items.get("food-non-fasting-pasta-with-meat").imageUrl, undefined);
   assert.equal(items.get("food-american-special-burger").imageUrl, undefined);
 });
@@ -57,7 +57,7 @@ test("every published customer image URL points to an existing optimized WebP as
   for (const item of items) {
     const url = new URL(item.imageUrl);
     assert.equal(url.origin, "https://www.cloudlrestaurant.com");
-    assert.match(url.pathname, /-240\\.webp$/);
+    assert.ok(url.pathname.endsWith("-240.webp"));
     const localPath = `../../public${url.pathname}`;
     const bytes = await readFile(new URL(localPath, import.meta.url));
     assert.ok(bytes.byteLength > 1000, `image asset missing or unexpectedly small: ${item.id}`);
