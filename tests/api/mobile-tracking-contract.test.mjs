@@ -13,6 +13,7 @@ test("private tracking response is an explicit customer-safe projection", async 
   assert.doesNotMatch(projection, /\.\.\.order/);
   assert.match(source, /action === "sms-preferences"/);
   assert.match(source, /action === "feedback"/);
+  assert.match(source, /action === "edit"/);
   for (const field of [
     "public_reference", "created_at", "status", "fulfillment",
     "payment_method", "payment_status", "payment_destination_snapshot",
@@ -29,13 +30,16 @@ test("private tracking response is an explicit customer-safe projection", async 
     "special_instructions", "table_number",
   ]) {
     assert.doesNotMatch(projection, new RegExp(`\\b${privateField}\\b`));
+  }
   const [client, screen] = await Promise.all([
     readFile(new URL("../../apps/mobile/src/api/cloudl.ts", import.meta.url), "utf8"),
     readFile(new URL("../../apps/mobile/app/tracking.tsx", import.meta.url), "utf8"),
   ]);
   assert.match(client, /action: "sms-preferences"/);
   assert.match(client, /action: "feedback"/);
+  assert.match(client, /action: "edit"/);
   assert.match(screen, /Save message preferences/);
   assert.match(screen, /Submit feedback/);
-  }
+  assert.match(screen, /Edit requested items/);
+  assert.match(screen, /Save changes to request/);
 });
