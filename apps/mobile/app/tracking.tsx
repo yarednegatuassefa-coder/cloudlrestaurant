@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { submitPaymentReference, trackOrder, type TrackedOrder } from "../src/api/cloudl";
 
 const TRACKING_PREFIX = "cloudl.order.tracking.";
@@ -93,6 +93,7 @@ export default function TrackingScreen() {
                 {payment.phone_number ? <Text style={styles.detailValue}>Phone: {payment.phone_number}</Text> : null}
                 {payment.merchant_id ? <Text style={styles.detailValue}>Merchant ID: {payment.merchant_id}</Text> : null}
                 {payment.instructions ? <Text style={styles.helper}>{payment.instructions}</Text> : null}
+                {payment.qr_code_data_url ? <Image accessibilityLabel="Cloud L payment QR code" source={{ uri: payment.qr_code_data_url }} resizeMode="contain" style={styles.qrImage} /> : null}
               </> : null}
               {canSubmitReference ? <>
                 <Text style={styles.paymentTitle}>Submit transfer reference</Text>
@@ -140,6 +141,7 @@ const styles = StyleSheet.create({
   detailLabel: { color: "#7A867E", fontSize: 10, fontWeight: "700", marginTop: 4 },
   detailValue: { color: "#263A2E", fontSize: 12, fontWeight: "700" },
   paymentTitle: { color: "#0B3D2E", fontSize: 12, fontWeight: "900", marginTop: 8 },
+  qrImage: { width: 190, height: 190, alignSelf: "center", marginVertical: 8 },
   input: { minHeight: 46, borderWidth: 1, borderColor: "#DCE2DB", borderRadius: 11, paddingHorizontal: 12, color: "#1B2F24", fontSize: 13 },
   submit: { minHeight: 46, borderRadius: 12, backgroundColor: "#0B3D2E", alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.45 },
