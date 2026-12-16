@@ -14,6 +14,8 @@ test("native checkout uses the existing server-authoritative order API", async (
   assert.match(client, /action: "create"/);
   assert.match(checkout, /createOrder\(/);
   assert.match(checkout, /submittingRef\.current/);
+  assert.match(checkout, /previous checkout attempt may have reached Cloud L/);
+  assert.match(checkout, /orderRequestStarted/);
   assert.match(checkout, /getMenuAvailability\(\)/);
   assert.match(backend, /isValidTrackingToken\(trackingToken\)/);
   assert.match(backend, /catalog\.get\(String\(selection\.id/);
