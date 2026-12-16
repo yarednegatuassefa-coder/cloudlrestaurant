@@ -5,6 +5,7 @@ export type CustomerMenuItem = Omit<CatalogueItem, "price"> & {
   priceEtb: number;
   category: MenuCategory;
   categoryAmharic: string;
+  imageUrl?: string;
 };
 export type CustomerMenu = { currency: "ETB"; items: CustomerMenuItem[] };
 
