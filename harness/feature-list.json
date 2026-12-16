@@ -223,6 +223,31 @@
         "Playwright E2E passed 30 tests with one flaky retry; database migration smoke test passed; PWA installability/offline privacy smoke test passed."
       ],
       "notes": "Verified in CI. One unrelated Playwright staff-board guest-count test was reported flaky but passed on retry. Physical Android device QA and signed release build remain separate release gates."
+    },
+    {
+      "id": "CLOUDL-AGENT-TOOLS-001",
+      "title": "Authenticated, bounded, aggregate-only staff operations tool registry",
+      "status": "implemented_unverified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Tool discovery and invocation both require a valid staff session",
+        "Only explicitly allowlisted read-only tools can be invoked",
+        "Order, reservation and delivery tools return bounded aggregate counts only",
+        "No customer names, phones, addresses, notes, tracking tokens, payment references or exact coordinates are returned",
+        "Tool queries use fixed SQL, explicit time windows and row limits",
+        "No external model provider, general-purpose agent runtime, writes or production data export is connected"
+      ],
+      "verification": [
+        "node --test tests/api/agent-tools-contract.test.mjs",
+        "npm run test:api",
+        "npm run harness:check",
+        "npm run architecture:check",
+        "npm run build"
+      ],
+      "risk": "medium",
+      "owner_approval_required": false,
+      "evidence": [],
+      "notes": "Initial code-mode tool foundation only. No actual AI agent runtime or provider integration is deployed; confidential aggregates remain staff-authenticated. CI pending."
     }
   ]
 }
