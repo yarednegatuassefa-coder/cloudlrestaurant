@@ -110,7 +110,7 @@ export default function ReservationScreen() {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{t.visit}</Text>
               <Text style={styles.label}>{t.date}</Text>
-              <TextInput value={date} onChangeText={setDate} placeholder="2026-12-24" keyboardType="numbers-and-punctuation" maxLength={10} style={styles.input} />
+              <TextInput value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" maxLength={10} style={styles.input} />
               <Text style={styles.label}>{t.time}</Text>
               <TextInput value={time} onChangeText={setTime} placeholder="19:00" keyboardType="numbers-and-punctuation" maxLength={5} style={styles.input} />
               <Text style={styles.helper}>{t.timezone}</Text>
