@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "cloudlrestaurant",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-17",
   "features": [
     {
       "id": "C2O-CLOUDL-001",
@@ -194,6 +194,27 @@
       "owner_approval_required": true,
       "evidence": [],
       "notes": "Provider-neutral safety gate only. No Nano Banana SDK, external image call, image upload, generated output, logo edit, production change or deployment."
+    },
+    {
+      "id": "MOB-RES-VALIDATION-001",
+      "title": "Native reservation input validation accepts valid Ethiopian phone numbers and strict date/time formats",
+      "status": "implemented_unverified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Valid Ethiopian mobile formats +2519XXXXXXXX, 2519XXXXXXXX, 09XXXXXXXX and 9XXXXXXXX pass client validation",
+        "Invalid mobile numbers are rejected before API submission",
+        "Reservation date must use YYYY-MM-DD and time must use valid 24-hour HH:MM",
+        "Server-side reservation validation remains authoritative for lead time, booking horizon and opening hours"
+      ],
+      "verification": [
+        "node --test tests/api/mobile-reservation-contract.test.mjs",
+        "npm run harness:check",
+        "apps/mobile npm run typecheck"
+      ],
+      "risk": "medium",
+      "owner_approval_required": false,
+      "evidence": [],
+      "notes": "Corrected over-escaped client-side regex patterns. CI and physical-device verification pending."
     }
   ]
 }
