@@ -134,3 +134,22 @@ export function saveSmsPreferences(token: string, wantsSmsUpdates: boolean, want
 export function submitOrderFeedback(token: string, rating: number, comment: string) {
   return requestJson<{ saved: boolean; message: string }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "feedback", token, rating, comment }) });
 }
+
+export type CreateReservationPayload = {
+  action: "reservation-create";
+  customerName: string;
+  customerPhone: string;
+  partySize: number;
+  requestedFor: string;
+  notes: string;
+  wantsSmsUpdates: boolean;
+};
+export type CreateReservationResponse = {
+  reference: string;
+  status: "requested";
+  message: string;
+};
+
+export function createReservation(payload: CreateReservationPayload) {
+  return requestJson<CreateReservationResponse>("/api/orders", { method: "POST", body: JSON.stringify(payload) });
+}
