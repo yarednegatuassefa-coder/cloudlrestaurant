@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { getCustomerMenu } from "../../lib/customer-menu.mjs";
+import { MENU_CATALOGUE } from "../../lib/catalogue.mjs";
+
+test("customer menu exposes the authoritative catalogue in ETB without internal fields", () => {
+  const menu = getCustomerMenu();
+  assert.equal(menu.currency, "ETB");
+  assert.equal(menu.items.length, MENU_CATALOGUE.length);
+
+  for (const [index, item] of menu.items.entries()) {
+    const source = MENU_CATALOGUE[index];
+    assert.deepEqual(item, {
+      id: source.id,
+      name: source.name,
+      nameAmharic: source.nameAmharic,
+      priceEtb: source.price,
+      ...(source.size ? { size: source.size } : {}),
+    });
+    assert.equal(Number.isSafeInteger(item.priceEtb), true);
+    assert.ok(item.priceEtb > 0);
+  }
+});
+
+test("customer menu does not expose database or payment configuration", () => {
+  const serialized = JSON.stringify(getCustomerMenu());
+  assert.doesNotMatch(serialized, /account_number|merchant_id|qr_code|DATABASE_URL|payment_destination/i);
+});
+
+test("GET /api/menu is read-only and safely cacheable", async () => {
+  const source = await readFile(new URL("../../api/menu.ts", import.meta.url), "utf8");
+  assert.match(source, /req\.method !== "GET"/);
+  assert.match(source, /res\.setHeader\("Allow", "GET"\)/);
+  assert.match(source, /public, max-age=60, s-maxage=60, stale-while-revalidate=300/);
+  assert.match(source, /getCustomerMenu\(\)/);
+  assert.doesNotMatch(source, /pool\.query|DATABASE_URL|payment/i);
+});
