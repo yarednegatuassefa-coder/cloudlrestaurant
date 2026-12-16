@@ -158,3 +158,5 @@
 - **Next action:** Inspect CI and fix any failures. Physical Android tablet acceptance remains required before release.
 
 - **Follow-up:** The reservation screen now translates known server validation and network errors using the current selected language, including date/time, party-size, booking-window and opening-hour rejections. Added regression assertions for the bilingual error contract.
+
+- **CI coverage correction:** The active mobile feature branch was not included in the root Harness CI and Playwright PR target filters, so the reservation contract test and full API/E2E suite were not triggered for this nested PR. Added \`mobile-app-foundation\` to those PR branch filters on the parent mobile feature branch (part of PR #77). A fresh run is required to verify the targeted test and full suite.
