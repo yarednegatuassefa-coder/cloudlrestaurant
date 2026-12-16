@@ -152,6 +152,16 @@ export default function TrackingScreen() {
               <Text style={styles.status}>{statusLabel(order.status)}</Text>
               <Text style={styles.subtitle}>Your request is recorded. Cloud L staff will review availability and confirm the order.</Text>
             </View>
+            {["delivered", "completed"].includes(order.status) && order.reorderItems?.length ? (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Enjoyed your order?</Text>
+                <Text style={styles.helper}>Add the same items to a fresh basket. Current prices and availability will be checked before checkout.</Text>
+                {order.reorderWarnings?.length ? <Text style={styles.helper}>{order.reorderWarnings.join("\n")}</Text> : null}
+                <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/", params: { reorder: JSON.stringify(order.reorderItems?.map((item) => ({ id: item.id, quantity: item.quantity })) ?? []) } })} style={styles.submit}>
+                  <Text style={styles.submitText}>Order these items again</Text>
+                </Pressable>
+              </View>
+            ) : null}
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Order summary</Text>
               {order.items.map((item, index) => <View key={`${item.name}-${index}`} style={styles.line}><View style={styles.lineCopy}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.muted}>{item.quantity} × {money(item.unitPriceEtb)}</Text></View><Text style={styles.itemTotal}>{money(item.lineTotalEtb)}</Text></View>)}
