@@ -72,6 +72,9 @@ const STATUS_LABELS: Record<string, [string, string]> = {
 
 
 const MESSAGE_TRANSLATIONS: Record<string, string> = {
+  "Order request received — awaiting staff confirmation.": "የትዕዛዝ ጥያቄው ደርሷል — የሰራተኞችን ማረጋገጫ በመጠባበቅ ላይ።",
+  "Your requested items were updated. Cloud L will confirm availability and the final amount before preparing.": "የጠየቋቸው ምግቦች ተዘምነዋል። Cloud L ከዝግጅት በፊት መገኘታቸውንና የመጨረሻውን ድምር ያረጋግጣል።",
+  "Manual payment reference submitted — awaiting staff verification.": "የእጅ ክፍያ ማረጋገጫ ቁጥር ቀርቧል — የሰራተኞችን ማረጋገጫ በመጠባበቅ ላይ።",
   "A previous checkout attempt may have reached Cloud L. Retry using the original details first; do not change the order until its result is resolved.": "የቀድሞ የትዕዛዝ ሙከራ ወደ Cloud L ደርሶ ሊሆን ይችላል። ውጤቱ እስኪጣራ ድረስ የመጀመሪያውን ዝርዝር ብቻ በመጠቀም እንደገና ይሞክሩ፤ የትዕዛዙን ዝርዝር አይቀይሩ።",
   "The order reference is missing.": "የትዕዛዝ ማጣቀሻ ቁጥሩ የለም።",
   "This device does not have the private tracking key. Use the original device or contact Cloud L with your order reference.": "ይህ መሣሪያ የግል የክትትል ቁልፉን አልያዘም። የመጀመሪያውን መሣሪያ ይጠቀሙ ወይም የትዕዛዝ ማጣቀሻ ቁጥርዎን ይዘው Cloud L ያነጋግሩ።",
