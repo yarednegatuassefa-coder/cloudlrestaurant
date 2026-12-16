@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -10,7 +10,9 @@ const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
 
 export default function TrackingScreen() {
   const { language, setLanguage } = useCustomerLanguage();
-  const tx = (english: string, amharic: string) => tr(language, english, amharic);
+  const languageRef = useRef(language);
+  languageRef.current = language;
+  const tx = (english: string, amharic: string) => tr(languageRef.current, english, amharic);
   const params = useLocalSearchParams<{ reference?: string }>();
   const reference = typeof params.reference === "string" ? params.reference : "";
   const [order, setOrder] = useState<TrackedOrder | null>(null);
@@ -53,7 +55,7 @@ export default function TrackingScreen() {
         setFeedbackComment(result.feedback.comment ?? "");
       }
     } catch (cause) {
-      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("Order tracking is temporarily unavailable.", "የትዕዛዝ ክትትል ለጊዜው አይገኝም።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("Order tracking is temporarily unavailable.", "የትዕዛዝ ክትትል ለጊዜው አይገኝም።"));
     } finally { setLoading(false); setRefreshing(false); }
   }, [reference]);
 
