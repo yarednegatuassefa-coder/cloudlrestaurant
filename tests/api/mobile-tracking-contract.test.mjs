@@ -61,3 +61,16 @@ test("feedback is restricted to completed or delivered orders and validated serv
   assert.match(backend, /ON CONFLICT \(order_id\) DO UPDATE/);
   assert.match(tracking, /\["delivered", "completed"\]\.includes\(order\.status\)/);
 });
+
+
+test("native menu categories are derived from stable catalogue IDs and bilingual", async () => {
+  const home = await read("../../apps/mobile/app/index.tsx");
+  assert.match(home, /item\.id\.startsWith\("food-non-fasting-"\)/);
+  assert.match(home, /item\.id\.startsWith\("food-fasting-"\)/);
+  assert.match(home, /item\.id\.startsWith\("food-american-"\)/);
+  assert.match(home, /return "Drinks"/);
+  assert.match(home, /setSelectedCategory\(category\)/);
+  assert.match(home, /ሁሉም/);
+  assert.match(home, /የፍስክ/);
+  assert.match(home, /የጾም/);
+});
