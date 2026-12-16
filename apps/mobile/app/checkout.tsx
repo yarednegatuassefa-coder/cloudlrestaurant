@@ -96,6 +96,7 @@ export default function CheckoutScreen() {
     }
     submittingRef.current = true;
     setSubmitting(true);
+    let orderRequestStarted = false;
     try {
       const liveAvailability = await getMenuAvailability();
       setSoldOutIds(liveAvailability.soldOutItemIds);
@@ -143,13 +144,14 @@ export default function CheckoutScreen() {
         pending = { fingerprint, token: await createTrackingToken() };
         await SecureStore.setItemAsync(PENDING_KEY, JSON.stringify(pending));
       }
+      orderRequestStarted = true;
       const result = await createOrder({ ...payloadWithoutToken, trackingToken: pending.token } satisfies CreateOrderPayload);
       await SecureStore.setItemAsync(`${TRACKING_PREFIX}${result.reference}`, pending.token);
       await SecureStore.setItemAsync("cloudl.cart.clear-on-focus", "1");
       await SecureStore.deleteItemAsync(PENDING_KEY);
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
     } catch (cause) {
-      if (cause instanceof CloudLApiError && typeof cause.status === "number") {
+      if (orderRequestStarted && cause instanceof CloudLApiError && typeof cause.status === "number") {
         await SecureStore.deleteItemAsync(PENDING_KEY).catch(() => undefined);
       }
       setError(cause instanceof Error ? cause.message : "We could not submit the request. Your basket is still available; try again.");
