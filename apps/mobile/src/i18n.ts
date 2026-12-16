@@ -93,6 +93,15 @@ const MESSAGE_TRANSLATIONS: Record<string, string> = {
   "Reference received. Cloud L staff will verify the transfer manually.": "ማረጋገጫ ቁጥሩ ደርሷል። የ Cloud L ሰራተኞች ዝውውሩን በእጅ ያረጋግጣሉ።",
   "Your SMS preferences have been updated.": "የSMS ምርጫዎችዎ ተዘምነዋል።",
   "Thank you. Your feedback helps Cloud L improve.": "እናመሰግናለን። አስተያየትዎ Cloud L እንዲሻሻል ይረዳል።",
+  "Please wait a moment before trying again.": "እባክዎ እንደገና ከመሞከርዎ በፊት ትንሽ ይጠብቁ።",
+  "Enter your name and an Ethiopian mobile number, such as +251 9… .": "ስምዎንና እንደ +251 9… ያለ ትክክለኛ የኢትዮጵያ ሞባይል ቁጥር ያስገቡ።",
+  "Choose a valid reservation date and time.": "ትክክለኛ የቀጠሮ ቀንና ሰዓት ይምረጡ።",
+  "Choose a party size between 1 and 20 guests.": "ከ1 እስከ 20 ያሉ የእንግዶች ብዛት ይምረጡ።",
+  "Reservations must be requested at least 30 minutes ahead and no more than 60 days in advance.": "የጠረጴዛ ጥያቄ ቢያንስ ከ30 ደቂቃ በፊትና ከ60 ቀን በላይ ሳይሆን መቅረብ አለበት።",
+  "Cloud L accepts table requests between 7:00 a.m. and 9:00 p.m. Addis Ababa time.": "Cloud L በአዲስ አበባ ሰዓት ከጠዋቱ 1:00 እስከ ምሽቱ 3:00 ድረስ የጠረጴዛ ጥያቄዎችን ይቀበላል።",
+  "We could not save your table request. Please try again or call Cloud L.": "የጠረጴዛ ጥያቄዎን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ ወይም Cloud L ይደውሉ።",
+  "Could not connect to Cloud L. Check your connection and try again.": "ከ Cloud L ጋር መገናኘት አልተቻለም። የኢንተርኔት ግንኙነትዎን ይፈትሹና እንደገና ይሞክሩ።",
+  "Cloud L returned an unreadable response.": "ከ Cloud L የተቀበልነውን ምላሽ ማንበብ አልተቻለም።",
 };
 
 export function localizedMessage(value: string, language: CustomerLanguage) {
