@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("native reservation flow uses the existing server-owned reservation action", async () => {
-  const [client, screen, backend, validation] = await Promise.all([
+  const [client, screen, backend, validation, i18n] = await Promise.all([
     read("../../apps/mobile/src/api/cloudl.ts"),
     read("../../apps/mobile/app/reservation.tsx"),
     read("../../api/orders.ts"),
