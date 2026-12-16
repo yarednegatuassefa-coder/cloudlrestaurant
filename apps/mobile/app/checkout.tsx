@@ -135,6 +135,7 @@ export default function CheckoutScreen() {
       }
       const result = await createOrder({ ...payloadWithoutToken, trackingToken: pending.token } satisfies CreateOrderPayload);
       await SecureStore.setItemAsync(`${TRACKING_PREFIX}${result.reference}`, pending.token);
+      await SecureStore.setItemAsync("cloudl.cart.clear-on-focus", "1");
       await SecureStore.deleteItemAsync(PENDING_KEY);
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
     } catch (cause) {
