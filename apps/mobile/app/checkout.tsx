@@ -4,11 +4,11 @@ import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { CloudLApiError, createOrder, getMenu, getMenuAvailability, getPaymentMethods, type CreateOrderPayload, type Fulfillment, type MenuItem, type PaymentMethod } from "../src/api/cloudl";
 import { createTrackingToken } from "../src/security/tracking-token";
+import { rememberOrder } from "../src/security/order-history";
 
 type CartLine = { id: string; quantity: number };
 type PendingCheckout = { fingerprint: string; token: string };
 const PENDING_KEY = "cloudl.checkout.pending.v1";
-const TRACKING_PREFIX = "cloudl.order.tracking.";
 const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
 
 function parseCart(raw: string | undefined): CartLine[] {
@@ -146,7 +146,7 @@ export default function CheckoutScreen() {
       }
       orderRequestStarted = true;
       const result = await createOrder({ ...payloadWithoutToken, trackingToken: pending.token } satisfies CreateOrderPayload);
-      await SecureStore.setItemAsync(`${TRACKING_PREFIX}${result.reference}`, pending.token);
+      await rememberOrder(result.reference, pending.token);
       await SecureStore.setItemAsync("cloudl.cart.clear-on-focus", "1");
       await SecureStore.deleteItemAsync(PENDING_KEY);
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
