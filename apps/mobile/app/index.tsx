@@ -6,6 +6,7 @@ import {
   FlatList,
   Pressable,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +16,14 @@ import { getMenu, getMenuAvailability, type MenuItem } from "../src/api/cloudl";
 
 type Language = "en" | "am";
 type Cart = Record<string, number>;
+type MenuCategory = "all" | "Non-fasting" | "Fasting" | "American" | "Drinks";
+
+function categoryForItem(item: MenuItem): Exclude<MenuCategory, "all"> {
+  if (item.id.startsWith("food-non-fasting-")) return "Non-fasting";
+  if (item.id.startsWith("food-fasting-")) return "Fasting";
+  if (item.id.startsWith("food-american-")) return "American";
+  return "Drinks";
+}
 
 const formatEtb = (amount: number) => `${amount.toLocaleString("en-US")} ETB`;
 const CLEAR_CART_KEY = "cloudl.cart.clear-on-focus";
@@ -42,6 +51,7 @@ export default function HomeScreen() {
   const [availabilityReady, setAvailabilityReady] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<MenuCategory>("all");
   const [cart, setCart] = useState<Cart>({});
   const [cartReady, setCartReady] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -107,12 +117,12 @@ useFocusEffect(useCallback(() => {
 
   const visibleItems = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
-    if (!needle) return items;
-    return items.filter((item) =>
-      item.name.toLocaleLowerCase().includes(needle)
-      || item.nameAmharic.includes(needle),
-    );
-  }, [items, query]);
+    return items.filter((item) => {
+      const matchesCategory = selectedCategory === "all" || categoryForItem(item) === selectedCategory;
+      const matchesQuery = !needle || item.name.toLocaleLowerCase().includes(needle) || item.nameAmharic.includes(needle);
+      return matchesCategory && matchesQuery;
+    });
+  }, [items, query, selectedCategory]);
 
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
   const cartSubtotal = items.reduce((sum, item) => sum + item.priceEtb * (cart[item.id] ?? 0), 0);
@@ -219,6 +229,20 @@ useFocusEffect(useCallback(() => {
           returnKeyType="search"
         />
 
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
+          {(["all", "Non-fasting", "Fasting", "American", "Drinks"] as MenuCategory[]).map((category) => {
+            const active = selectedCategory === category;
+            const labels = language === "am"
+              ? { all: "ሁሉም", "Non-fasting": "የፍስክ", Fasting: "የጾም", American: "አሜሪካን", Drinks: "መጠጦች" }
+              : { all: "All", "Non-fasting": "Non-fasting", Fasting: "Fasting", American: "American", Drinks: "Drinks" };
+            return (
+              <Pressable key={category} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => setSelectedCategory(category)} style={[styles.categoryChip, active && styles.categoryChipActive]}>
+                <Text style={[styles.categoryText, active && styles.categoryTextActive]}>{labels[category]}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
         {!availabilityReady && !loading && !error ? (
           <Text style={styles.availabilityNotice}>Live availability is unavailable. Refresh before adding items.</Text>
         ) : null}
@@ -293,7 +317,12 @@ const styles = StyleSheet.create({
   sectionSubtitle: { color: "#77837B", fontSize: 11, marginTop: 3 },
   refreshButton: { paddingVertical: 8, paddingHorizontal: 13, borderWidth: 1, borderColor: "#CBD3CC", borderRadius: 16 },
   refreshText: { color: "#0B3D2E", fontSize: 11, fontWeight: "700" },
-  searchInput: { height: 46, borderRadius: 13, borderWidth: 1, borderColor: "#DDE1DA", backgroundColor: "#FFFFFF", paddingHorizontal: 14, color: "#172B22", marginBottom: 12, fontSize: 13 },
+  searchInput: { height: 46, borderRadius: 13, borderWidth: 1, borderColor: "#DDE1DA", backgroundColor: "#FFFFFF", paddingHorizontal: 14, color: "#172B22", marginBottom: 10, fontSize: 13 },
+  categoryRow: { gap: 8, paddingBottom: 12 },
+  categoryChip: { minHeight: 34, borderRadius: 18, borderWidth: 1, borderColor: "#D6DDD6", backgroundColor: "#FFFFFF", paddingHorizontal: 14, justifyContent: "center" },
+  categoryChipActive: { backgroundColor: "#0B3D2E", borderColor: "#0B3D2E" },
+  categoryText: { color: "#52635A", fontSize: 10, fontWeight: "700" },
+  categoryTextActive: { color: "#FFFFFF" },
   availabilityNotice: { color: "#855D21", fontSize: 11, marginBottom: 8 },
   listContent: { paddingBottom: 112 },
   menuCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 15, marginBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#EAEBE5" },
