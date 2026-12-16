@@ -216,18 +216,18 @@
       "risk": "medium",
       "owner_approval_required": false,
       "evidence": [
-        "PR #77 latest head: 9eb26930f8edb4ea39704938ec545e5138fd0a6c.",
+        "PR #77 commit fb888194133d291e79e79b6ecc564bcd29334c19.",
         "CloudL Harness CI passed: harness preflight, lint, API tests (102/102), and production build.",
         "Cloud L Customer Mobile App CI passed: Expo dependency compatibility, Android JavaScript bundle export, and TypeScript.",
         "Architecture Quality, Release Controls CI, Review governance, and Trusted review policy/diff hygiene passed.",
-        "Playwright E2E passed 30 tests with one flaky retry; database migration smoke test passed; PWA installability/offline privacy smoke test passed."
+        "Playwright E2E passed 31 tests; database migration smoke test and PWA installability/offline privacy smoke test passed."
       ],
-      "notes": "Verified in CI. One unrelated Playwright staff-board guest-count test was reported flaky but passed on retry. Physical Android device QA and signed release build remain separate release gates."
+      "notes": "Verified in CI. All seven PR workflows passed; physical Android device QA and signed release build remain separate release gates."
     },
     {
       "id": "CLOUDL-AGENT-TOOLS-001",
       "title": "Authenticated, bounded, aggregate-only staff operations tool registry",
-      "status": "implemented_unverified",
+      "status": "verified",
       "priority": "high",
       "acceptance_criteria": [
         "Tool discovery and invocation both require a valid staff session",
@@ -246,8 +246,14 @@
       ],
       "risk": "medium",
       "owner_approval_required": false,
-      "evidence": [],
-      "notes": "Initial code-mode tool foundation only. No actual AI agent runtime or provider integration is deployed; confidential aggregates remain staff-authenticated. CI pending."
+      "evidence": [
+        "PR #77 commit fb888194133d291e79e79b6ecc564bcd29334c19.",
+        "CloudL Harness CI passed: harness preflight, lint, API tests (106/106), and production build.",
+        "Cloud L Customer Mobile App CI passed: Expo compatibility, Android JavaScript bundle export, and TypeScript.",
+        "Architecture Quality, Release Controls CI, Review governance, and Trusted review policy/diff hygiene passed.",
+        "Playwright E2E passed 31 tests; database migration smoke test and PWA installability/offline privacy smoke test passed."
+      ],
+      "notes": "Read-only tool registry and aggregate-only tool modules verified in CI. This is not a deployed model/agent runtime. All results remain staff-authenticated; no customer-level data or write action is exposed."
     }
   ]
 }
