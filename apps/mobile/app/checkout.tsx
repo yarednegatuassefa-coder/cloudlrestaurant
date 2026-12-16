@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { createOrder, getMenu, getMenuAvailability, getPaymentMethods, type CreateOrderPayload, type Fulfillment, type MenuItem, type PaymentMethod } from "../src/api/cloudl";
+import { CloudLApiError, createOrder, getMenu, getMenuAvailability, getPaymentMethods, type CreateOrderPayload, type Fulfillment, type MenuItem, type PaymentMethod } from "../src/api/cloudl";
 import { createTrackingToken } from "../src/security/tracking-token";
 
 type CartLine = { id: string; quantity: number };
@@ -128,8 +128,16 @@ export default function CheckoutScreen() {
       if (saved) {
         try {
           const parsed = JSON.parse(saved) as PendingCheckout;
-          if (parsed.fingerprint === fingerprint && /^[A-Za-z0-9_-]{43}$/.test(parsed.token)) pending = parsed;
-        } catch { pending = null; }
+          if (/^[A-Za-z0-9_-]{43}$/.test(parsed.token)) {
+            if (parsed.fingerprint !== fingerprint) {
+              throw new Error("A previous checkout attempt may have reached Cloud L. Retry using the original details first; do not change the order until its result is resolved.");
+            }
+            pending = parsed;
+          }
+        } catch (cause) {
+          if (cause instanceof Error && cause.message.includes("previous checkout attempt")) throw cause;
+          pending = null;
+        }
       }
       if (!pending) {
         pending = { fingerprint, token: await createTrackingToken() };
@@ -141,6 +149,9 @@ export default function CheckoutScreen() {
       await SecureStore.deleteItemAsync(PENDING_KEY);
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
     } catch (cause) {
+      if (cause instanceof CloudLApiError && typeof cause.status === "number") {
+        await SecureStore.deleteItemAsync(PENDING_KEY).catch(() => undefined);
+      }
       setError(cause instanceof Error ? cause.message : "We could not submit the request. Your basket is still available; try again.");
     } finally { submittingRef.current = false; setSubmitting(false); }
   };
