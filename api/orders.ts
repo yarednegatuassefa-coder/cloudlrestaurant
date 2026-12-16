@@ -109,7 +109,7 @@ export default async function handler(req: Req, res: Res) {
         const previous = previousOrder.rows[0];
         if (previous.idempotency_fingerprint !== fingerprint) {
           await client.query("ROLLBACK");
-          return reply(res, 409, { error: "This checkout key was already used for a different order. Refresh your order and submit again." });
+          return reply(res, 409, { code: "idempotency_key_reused", error: "This checkout key was already used for a different order. Refresh your order and submit again." });
         }
         await client.query("COMMIT");
         return reply(res, 200, { reference: previous.public_reference, trackingUrl: "https://www.cloudlrestaurant.com/#track/" + trackingToken, status: previous.status, subtotalEtb: Number(previous.subtotal_etb), currency: "ETB" });
