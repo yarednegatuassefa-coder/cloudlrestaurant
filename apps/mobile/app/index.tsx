@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { getMenu, getMenuAvailability, type MenuItem } from "@/api/cloudl";
+import { getMenu, getMenuAvailability, type MenuItem } from "../src/api/cloudl";
 
 type Language = "en" | "am";
 type Cart = Record<string, number>;
