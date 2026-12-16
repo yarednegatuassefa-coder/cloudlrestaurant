@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Tex
 import { CloudLApiError, createOrder, getMenu, getMenuAvailability, getPaymentMethods, type CreateOrderPayload, type Fulfillment, type MenuItem, type PaymentMethod } from "../src/api/cloudl";
 import { createTrackingToken } from "../src/security/tracking-token";
 import { rememberOrder } from "../src/security/order-history";
-import { tr, useCustomerLanguage } from "../src/i18n";
+import { localizedMessage, tr, useCustomerLanguage } from "../src/i18n";
 
 type CartLine = { id: string; quantity: number };
 type PendingCheckout = { fingerprint: string; token: string };
@@ -161,7 +161,7 @@ export default function CheckoutScreen() {
         // 5xx/network ambiguity so a retry can safely recover a committed order.
         await SecureStore.deleteItemAsync(PENDING_KEY).catch(() => undefined);
       }
-      setError(cause instanceof Error ? cause.message : tx("We could not submit the request. Your basket is still available; try again.", "ጥያቄዎን መላክ አልተቻለም። ቅርጫትዎ እንዳለ ይቆያል፤ እንደገና ይሞክሩ።"));
+      setError(cause instanceof Error ? localizedMessage(cause.message, language) : tx("We could not submit the request. Your basket is still available; try again.", "ጥያቄዎን መላክ አልተቻለም። ቅርጫትዎ እንዳለ ይቆያል፤ እንደገና ይሞክሩ።"));
     } finally { submittingRef.current = false; setSubmitting(false); }
   };
 
