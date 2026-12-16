@@ -38,3 +38,60 @@ Do not represent the basket as a placed order. The app displays a request receip
 ## Release identity
 
 The Android package and iOS bundle identifier in `app.json` are provisional. Confirm the legal publisher, store-account ownership, and final identifiers before creating production store builds.
+
+
+## Android physical-device preview build
+
+This repository now includes an EAS preview profile that produces an installable Android APK. The first build must be initialized under the Cloud L publisher's own Expo account.
+
+1. Install Node.js 24 LTS or newer and Git on the Windows development computer.
+2. Clone the repository and check out this branch:
+
+   ```powershell
+   git clone https://github.com/yarednegatuassefa-coder/cloudlrestaurant.git
+   cd cloudlrestaurant
+   git switch mobile-app-foundation
+   cd apps/mobile
+   npm install
+   ```
+
+3. Sign in to the Expo account that Cloud L controls and link this app to that account:
+
+   ```powershell
+   npx eas-cli login
+   npx eas-cli init
+   ```
+
+   Complete the prompts using the Cloud L publisher's Expo account. This writes the EAS project ID into the Expo app configuration. Do not use a personal account belonging to an unrelated developer as the long-term publisher.
+
+4. Start an internal Android APK build:
+
+   ```powershell
+   npx eas-cli build --platform android --profile preview
+   ```
+
+5. When EAS finishes, open its build link on the Android device, download the APK, and install it. Android may ask you to allow installation from that browser; only enable it for the trusted EAS download source, then turn it off again if desired.
+
+The APK will use the production Cloud L API. It is an internal preview, not a Play Store release. It is not a sandbox backend.
+
+## Physical-device acceptance test
+
+Before submitting any order, verify:
+- App launches and remains usable after closing/reopening.
+- Menu, ETB prices, English/Amharic labels, search, and item availability load correctly.
+- Basket quantities and subtotal update correctly.
+- Checkout blocks missing name, invalid Ethiopian phone, missing delivery address, and unavailable items.
+- Payment methods shown match the live backend.
+- Back navigation and interrupted network behavior do not silently create duplicate orders.
+
+**Real-order warning:** successful checkout creates a real order in Cloud L's production system. Only place a test order after coordinating with restaurant staff and agreeing on a clearly identifiable test order. Do not submit a transfer reference or treat a test payment as paid. Confirm that staff can see the order and that private tracking works with the tracking token retained by the app.
+
+Record the Android model/version, app build number, test result, and screenshots for any failure. Redact customer phone numbers, addresses, and private tracking tokens before sharing screenshots.
+
+## Store-build profiles
+
+- Android internal APK: `npx eas-cli build --platform android --profile preview`
+- Android Play Store AAB: `npx eas-cli build --platform android --profile production`
+- iOS App Store build: `npx eas-cli build --platform ios --profile production`
+
+The Android package and iOS bundle identifier remain provisional. Confirm the legal publisher, Play Console/App Store Connect account ownership, final app identity, privacy disclosures, and support contact before production builds or store submission.
