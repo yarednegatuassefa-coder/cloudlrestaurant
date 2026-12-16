@@ -5,11 +5,13 @@ import test from "node:test";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("customer language choice persists across menu, checkout and tracking", async () => {
-  const [i18n, home, checkout, tracking] = await Promise.all([
+  const [i18n, home, checkout, tracking, orders, reservation] = await Promise.all([
     read("../../apps/mobile/src/i18n.ts"),
     read("../../apps/mobile/app/index.tsx"),
     read("../../apps/mobile/app/checkout.tsx"),
     read("../../apps/mobile/app/tracking.tsx"),
+    read("../../apps/mobile/app/orders.tsx"),
+    read("../../apps/mobile/app/reservation.tsx"),
   ]);
 
   assert.match(i18n, /cloudl\.language\.v1/);
