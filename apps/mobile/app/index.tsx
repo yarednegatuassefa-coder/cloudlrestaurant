@@ -17,7 +17,6 @@ import {
 import { getMenu, getMenuAvailability, type MenuItem } from "../src/api/cloudl";
 import { useCustomerLanguage } from "../src/i18n";
 
-type Language = "en" | "am";
 type Cart = Record<string, number>;
 type MenuCategory = "all" | "Non-fasting" | "Fasting" | "American" | "Drinks";
 
@@ -356,7 +355,7 @@ useFocusEffect(useCallback(() => {
           <View style={styles.centerState}>
             <Text style={styles.errorText}>{error}</Text>
             <Pressable accessibilityRole="button" style={styles.retryButton} onPress={() => void loadMenu()}>
-              <Text style={styles.retryText}>Try again</Text>
+              <Text style={styles.retryText}>{copy.retry}</Text>
             </Pressable>
           </View>
         ) : (
