@@ -31,6 +31,7 @@ export default function HomeScreen() {
     if (refresh) setRefreshing(true);
     else setLoading(true);
     setError("");
+    setAvailabilityReady(false);
 
     const [menuResult, availabilityResult] = await Promise.allSettled([
       getMenu(),
