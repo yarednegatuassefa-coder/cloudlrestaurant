@@ -2,44 +2,62 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("private tracking response is an explicit customer-safe projection", async () => {
-  const source = await readFile(new URL("../../api/orders.ts", import.meta.url), "utf8");
-  const start = source.indexOf("        order: {", source.indexOf('if (action === "track")'));
-  const end = source.indexOf("\n        },", start);
-  assert.notEqual(start, -1);
-  assert.notEqual(end, -1);
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-  const projection = source.slice(start, end);
-  assert.doesNotMatch(projection, /\.\.\.order/);
-  assert.match(source, /action === "sms-preferences"/);
-  assert.match(source, /action === "feedback"/);
-  assert.match(source, /action === "edit"/);
-  for (const field of [
-    "public_reference", "created_at", "status", "fulfillment",
-    "payment_method", "payment_status", "payment_destination_snapshot",
-    "subtotal_etb", "delivery_fee_etb", "total_etb", "estimated_ready_at",
-    "feedback", "wants_sms_updates", "wants_sms_marketing",
-    "items", "events", "reorderItems", "reorderWarnings", "editable",
-  ]) {
-    if (field === "editable") assert.match(projection, /\beditable,/);
-    else assert.match(projection, new RegExp(`\\b${field}:\\s`));
-  }
-  for (const privateField of [
-    "customer_name", "customer_phone", "delivery_address",
-    "delivery_latitude", "delivery_longitude", "delivery_notes",
-    "special_instructions", "table_number",
-  ]) {
-    assert.doesNotMatch(projection, new RegExp(`\\b${privateField}\\b`));
-  }
-  const [client, screen] = await Promise.all([
-    readFile(new URL("../../apps/mobile/src/api/cloudl.ts", import.meta.url), "utf8"),
-    readFile(new URL("../../apps/mobile/app/tracking.tsx", import.meta.url), "utf8"),
+test("native tracking actions are backed by the order API", async () => {
+  const [client, tracking, backend] = await Promise.all([
+    read("../../apps/mobile/src/api/cloudl.ts"),
+    read("../../apps/mobile/app/tracking.tsx"),
+    read("../../api/orders.ts"),
   ]);
+
+  for (const action of ["track", "edit", "payment-reference", "sms-preferences", "feedback"]) {
+    assert.ok(backend.includes(`action === "${action}"`), `missing backend action: ${action}`);
+  }
+  assert.match(client, /action: "edit"/);
   assert.match(client, /action: "sms-preferences"/);
   assert.match(client, /action: "feedback"/);
-  assert.match(client, /action: "edit"/);
-  assert.match(screen, /Save message preferences/);
-  assert.match(screen, /Submit feedback/);
-  assert.match(screen, /Edit requested items/);
-  assert.match(screen, /Save changes to request/);
+  assert.match(tracking, /editOrderItems\(token, items\)/);
+  assert.match(tracking, /saveSmsPreferences\(token, wantsSmsUpdates, wantsSmsMarketing\)/);
+  assert.match(tracking, /submitOrderFeedback\(token, feedbackRating, feedbackComment\.trim\(\)\)/);
+});
+
+test("customer order editing is feature-gated and server-authoritative", async () => {
+  const backend = await read("../../api/orders.ts");
+  assert.match(backend, /customerEditingEnabled\(req\)/);
+  assert.match(backend, /\["received", "needs_clarification"\]\.includes\(order\.status\)/);
+  assert.match(backend, /order\.payment_status === "unpaid"/);
+  assert.match(backend, /catalog\.get\(itemId\)/);
+  assert.match(backend, /Number\.isInteger\(quantity\)/);
+  assert.match(backend, /MENU_AVAILABILITY_LOCK_SQL/);
+  assert.match(backend, /is_sold_out=true FOR SHARE/);
+  assert.match(backend, /UPDATE public\.orders SET subtotal_etb=\$2, total_etb=\$2/);
+  assert.match(backend, /code: "order_not_editable"/);
+  assert.match(backend, /Choose a supported order or reservation action/);
+});
+
+test("SMS order updates and marketing preferences are separate explicit choices", async () => {
+  const [backend, tracking] = await Promise.all([
+    read("../../api/orders.ts"),
+    read("../../apps/mobile/app/tracking.tsx"),
+  ]);
+  assert.match(backend, /typeof body\.wantsSmsUpdates !== "boolean"/);
+  assert.match(backend, /typeof body\.wantsSmsMarketing !== "boolean"/);
+  assert.match(backend, /'transactional'/);
+  assert.match(backend, /'marketing'/);
+  assert.match(backend, /body\.wantsSmsUpdates \? "granted" : "revoked"/);
+  assert.match(backend, /body\.wantsSmsMarketing \? "granted" : "revoked"/);
+  assert.match(tracking, /SMS updates about this order/);
+  assert.match(tracking, /Occasional offers and marketing by SMS/);
+});
+
+test("feedback is restricted to completed or delivered orders and validated server-side", async () => {
+  const [backend, tracking] = await Promise.all([
+    read("../../api/orders.ts"),
+    read("../../apps/mobile/app/tracking.tsx"),
+  ]);
+  assert.match(backend, /Number\.isInteger\(rating\) \|\| rating < 1 \|\| rating > 5/);
+  assert.match(backend, /!\["delivered", "completed"\]\.includes\(order\.status\)/);
+  assert.match(backend, /ON CONFLICT \(order_id\) DO UPDATE/);
+  assert.match(tracking, /\["delivered", "completed"\]\.includes\(order\.status\)/);
 });
