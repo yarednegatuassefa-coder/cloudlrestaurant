@@ -18,6 +18,23 @@ type Cart = Record<string, number>;
 
 const formatEtb = (amount: number) => `${amount.toLocaleString("en-US")} ETB`;
 const CLEAR_CART_KEY = "cloudl.cart.clear-on-focus";
+const CART_KEY = "cloudl.cart.v1";
+
+function parseStoredCart(raw: string | null): Cart {
+  if (!raw) return {};
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    const result: Cart = {};
+    for (const [id, quantity] of Object.entries(value)) {
+      if (typeof id === "string" && Number.isInteger(quantity) && Number(quantity) >= 1 && Number(quantity) <= 10) {
+        result[id] = Number(quantity);
+        if (Object.keys(result).length >= 30) break;
+      }
+    }
+    return result;
+  } catch { return {}; }
+}
 
 export default function HomeScreen() {
   const [items, setItems] = useState<MenuItem[]>([]);
@@ -26,6 +43,7 @@ export default function HomeScreen() {
   const [language, setLanguage] = useState<Language>("en");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<Cart>({});
+  const [cartReady, setCartReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -62,16 +80,30 @@ export default function HomeScreen() {
     void loadMenu();
   }, [loadMenu]);
 
-  useFocusEffect(useCallback(() => {
+useFocusEffect(useCallback(() => {
     let active = true;
-    SecureStore.getItemAsync(CLEAR_CART_KEY).then((flag) => {
-      if (active && flag === "1") {
-        setCart({});
-        void SecureStore.deleteItemAsync(CLEAR_CART_KEY);
-      }
-    }).catch(() => undefined);
+    const restoreCart = async () => {
+      try {
+        const clearFlag = await SecureStore.getItemAsync(CLEAR_CART_KEY);
+        if (clearFlag === "1") {
+          await SecureStore.deleteItemAsync(CART_KEY);
+          await SecureStore.deleteItemAsync(CLEAR_CART_KEY);
+          if (active) setCart({});
+        } else {
+          const savedCart = await SecureStore.getItemAsync(CART_KEY);
+          if (active) setCart(parseStoredCart(savedCart));
+        }
+      } catch { /* Keep the in-memory cart usable if local storage is unavailable. */ }
+      finally { if (active) setCartReady(true); }
+    };
+    void restoreCart();
     return () => { active = false; };
   }, []));
+
+  useEffect(() => {
+    if (!cartReady) return;
+    void SecureStore.setItemAsync(CART_KEY, JSON.stringify(cart)).catch(() => undefined);
+  }, [cart, cartReady]);
 
   const visibleItems = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -131,8 +163,8 @@ export default function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Add ${item.name} to basket`}
-            disabled={!availabilityReady || soldOut || quantity >= 10}
-            style={[styles.addButton, (!availabilityReady || soldOut || quantity >= 10) && styles.disabledButton]}
+            disabled={!cartReady || !availabilityReady || soldOut || quantity >= 10}
+            style={[styles.addButton, (!cartReady || !availabilityReady || soldOut || quantity >= 10) && styles.disabledButton]}
             onPress={() => addItem(item)}
           >
             <Text style={styles.addButtonText}>{quantity > 0 ? "+" : "Add"}</Text>
