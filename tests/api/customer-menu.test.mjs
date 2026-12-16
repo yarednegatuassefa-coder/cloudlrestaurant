@@ -49,3 +49,17 @@ test("customer menu attaches only explicit, item-matched restaurant photography"
   assert.equal(items.get("food-non-fasting-pasta-with-meat").imageUrl, undefined);
   assert.equal(items.get("food-american-special-burger").imageUrl, undefined);
 });
+
+
+test("every published customer image URL points to an existing optimized WebP asset", async () => {
+  const items = getCustomerMenu().items.filter((item) => item.imageUrl);
+  assert.ok(items.length >= 30);
+  for (const item of items) {
+    const url = new URL(item.imageUrl);
+    assert.equal(url.origin, "https://www.cloudlrestaurant.com");
+    assert.match(url.pathname, /-240\\.webp$/);
+    const localPath = `../../public${url.pathname}`;
+    const bytes = await readFile(new URL(localPath, import.meta.url));
+    assert.ok(bytes.byteLength > 1000, `image asset missing or unexpectedly small: ${item.id}`);
+  }
+});
