@@ -3,12 +3,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { editOrderItems, getMenu, getMenuAvailability, saveSmsPreferences, submitOrderFeedback, submitPaymentReference, trackOrder, type MenuItem, type TrackedOrder } from "../src/api/cloudl";
+import { localizedStatus, tr, useCustomerLanguage } from "../src/i18n";
 
 const TRACKING_PREFIX = "cloudl.order.tracking.";
 const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
 function statusLabel(value: string) { return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 
 export default function TrackingScreen() {
+  const { language, setLanguage } = useCustomerLanguage();
+  const tx = (english: string, amharic: string) => tr(language, english, amharic);
   const params = useLocalSearchParams<{ reference?: string }>();
   const reference = typeof params.reference === "string" ? params.reference : "";
   const [order, setOrder] = useState<TrackedOrder | null>(null);
@@ -139,45 +142,51 @@ export default function TrackingScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" onPress={() => router.replace("/")}><Text style={styles.back}>‹  Menu</Text></Pressable>
-        <Text style={styles.headerTitle}>Order tracking</Text>
-        <Pressable accessibilityRole="button" onPress={() => void load(true)}><Text style={styles.refresh}>{refreshing ? "…" : "Refresh"}</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.replace("/")}><Text style={styles.back}>{tx("‹  Menu", "‹  ምናሌ")}</Text></Pressable>
+        <Text style={styles.headerTitle}>{tx("Order tracking", "የትዕዛዝ ክትትል")}</Text>
+        <View style={styles.headerActions}>
+          <Pressable accessibilityRole="button" onPress={() => void load(true)}><Text style={styles.refresh}>{refreshing ? "…" : tx("Refresh", "አድስ")}</Text></Pressable>
+          <View style={styles.languageSwitch}>
+            <Pressable accessibilityRole="button" accessibilityLabel="English" onPress={() => setLanguage("en")} style={[styles.languageOption, language === "en" && styles.languageActive]}><Text style={[styles.languageText, language === "en" && styles.languageTextActive]}>EN</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="አማርኛ" onPress={() => setLanguage("am")} style={[styles.languageOption, language === "am" && styles.languageActive]}><Text style={[styles.languageText, language === "am" && styles.languageTextActive]}>አማ</Text></Pressable>
+          </View>
+        </View>
       </View>
-      {loading ? <View style={styles.loading}><ActivityIndicator color="#0B3D2E" size="large" /><Text style={styles.muted}>Loading your private order…</Text></View> : (
+      {loading ? <View style={styles.loading}><ActivityIndicator color="#0B3D2E" size="large" /><Text style={styles.muted}>{tx("Loading your private order…", "የግል ትዕዛዝዎ በመጫን ላይ…")}</Text></View> : (
         <ScrollView contentContainerStyle={styles.content}>
-          {error ? <View style={styles.errorBox}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load(true)} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View> : null}
+          {error ? <View style={styles.errorBox}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load(true)} style={styles.retry}><Text style={styles.retryText}>{tx("Try again", "እንደገና ይሞክሩ")}</Text></Pressable></View> : null}
           {order ? <>
             <View style={styles.hero}>
-              <Text style={styles.kicker}>CLOUD L · PRIVATE ORDER</Text><Text style={styles.title}>{order.public_reference}</Text>
-              <Text style={styles.status}>{statusLabel(order.status)}</Text>
-              <Text style={styles.subtitle}>Your request is recorded. Cloud L staff will review availability and confirm the order.</Text>
+              <Text style={styles.kicker}>{tx("CLOUD L · PRIVATE ORDER", "CLOUD L · የግል ትዕዛዝ")}</Text><Text style={styles.title}>{order.public_reference}</Text>
+              <Text style={styles.status}>{localizedStatus(order.status, language)}</Text>
+              <Text style={styles.subtitle}>{tx("Your request is recorded. Cloud L staff will review availability and confirm the order.", "ጥያቄዎ ተመዝግቧል። የ Cloud L ሰራተኞች የምግብ መገኘትን በመመርመር ትዕዛዙን ያረጋግጣሉ።")}</Text>
             </View>
             {["delivered", "completed"].includes(order.status) && order.reorderItems?.length ? (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Enjoyed your order?</Text>
-                <Text style={styles.helper}>Add the same items to a fresh basket. Current prices and availability will be checked before checkout.</Text>
+                <Text style={styles.sectionTitle}>{tx("Enjoyed your order?", "ትዕዛዝዎን ወደዱት?")}</Text>
+                <Text style={styles.helper}>{tx("Add the same items to a fresh basket. Current prices and availability will be checked before checkout.", "ተመሳሳይ ምግቦችን ወደ አዲስ ቅርጫት ይጨምሩ። ከትዕዛዝ ማጠናቀቂያ በፊት የአሁኑ ዋጋና መገኘት ይመረመራሉ።")}</Text>
                 {order.reorderWarnings?.length ? <Text style={styles.helper}>{order.reorderWarnings.join("\n")}</Text> : null}
                 <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/", params: { reorder: JSON.stringify(order.reorderItems?.map((item) => ({ id: item.id, quantity: item.quantity })) ?? []) } })} style={styles.submit}>
-                  <Text style={styles.submitText}>Order these items again</Text>
+                  <Text style={styles.submitText}>{tx("Order these items again", "እነዚህን ምግቦች እንደገና ይዘዙ")}</Text>
                 </Pressable>
               </View>
             ) : null}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Order summary</Text>
-              {order.items.map((item, index) => <View key={`${item.name}-${index}`} style={styles.line}><View style={styles.lineCopy}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.muted}>{item.quantity} × {money(item.unitPriceEtb)}</Text></View><Text style={styles.itemTotal}>{money(item.lineTotalEtb)}</Text></View>)}
-              <View style={styles.totalRow}><Text style={styles.muted}>Menu subtotal</Text><Text style={styles.total}>{money(order.subtotal_etb)}</Text></View>
-              {order.delivery_fee_etb !== null ? <View style={styles.totalRow}><Text style={styles.muted}>Delivery fee</Text><Text style={styles.total}>{money(order.delivery_fee_etb)}</Text></View> : null}
-              {order.fulfillment === "delivery" && order.delivery_fee_etb === null ? <Text style={styles.helper}>Delivery fee and final total are pending staff confirmation.</Text> : order.total_etb !== null ? <View style={styles.totalRow}><Text style={styles.totalLabel}>Order total</Text><Text style={styles.total}>{money(order.total_etb)}</Text></View> : <Text style={styles.helper}>Final total will appear after staff confirms the order.</Text>}
+              <Text style={styles.sectionTitle}>{tx("Order summary", "የትዕዛዝ ማጠቃለያ")}</Text>
+              {order.items.map((item, index) => <View key={`${item.name}-${index}`} style={styles.line}><View style={styles.lineCopy}><Text style={styles.itemName}>{language === "am" ? item.nameAmharic || item.name : item.name}</Text><Text style={styles.muted}>{item.quantity} × {money(item.unitPriceEtb)}</Text></View><Text style={styles.itemTotal}>{money(item.lineTotalEtb)}</Text></View>)}
+              <View style={styles.totalRow}><Text style={styles.muted}>{tx("Menu subtotal", "የምናሌ ንዑስ ድምር")}</Text><Text style={styles.total}>{money(order.subtotal_etb)}</Text></View>
+              {order.delivery_fee_etb !== null ? <View style={styles.totalRow}><Text style={styles.muted}>{tx("Delivery fee", "የማድረሻ ክፍያ")}</Text><Text style={styles.total}>{money(order.delivery_fee_etb)}</Text></View> : null}
+              {order.fulfillment === "delivery" && order.delivery_fee_etb === null ? <Text style={styles.helper}>{tx("Delivery fee and final total are pending staff confirmation.", "የማድረሻ ክፍያና የመጨረሻ ድምር የሰራተኞችን ማረጋገጫ በመጠባበቅ ላይ ናቸው።")}</Text> : order.total_etb !== null ? <View style={styles.totalRow}><Text style={styles.totalLabel}>{tx("Order total", "ጠቅላላ የትዕዛዝ ዋጋ")}</Text><Text style={styles.total}>{money(order.total_etb)}</Text></View> : <Text style={styles.helper}>{tx("Final total will appear after staff confirms the order.", "ሰራተኞች ትዕዛዙን ካረጋገጡ በኋላ የመጨረሻው ድምር ይታያል።")}</Text>}
             </View>
             {order.editable ? <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Change your order</Text>
-              <Text style={styles.helper}>You can edit requested items while the order is still awaiting staff confirmation.</Text>
-              {!editingOrder ? <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => void beginEditing()} style={[styles.submit, savingEdit && styles.disabled]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Edit requested items</Text>}</Pressable> : <>
+              <Text style={styles.sectionTitle}>{tx("Change your order", "ትዕዛዝዎን ያስተካክሉ")}</Text>
+              <Text style={styles.helper}>{tx("You can edit requested items while the order is still awaiting staff confirmation.", "ትዕዛዙ የሰራተኞችን ማረጋገጫ እየጠበቀ እስካለ ድረስ የጠየቋቸውን ምግቦች ማስተካከል ይችላሉ።")}</Text>
+              {!editingOrder ? <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => void beginEditing()} style={[styles.submit, savingEdit && styles.disabled]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{tx("Edit requested items", "የተጠየቁትን ምግቦች ያስተካክሉ")}</Text>}</Pressable> : <>
                 {editMenu.map((item) => {
                   const quantity = editQuantities[item.id] ?? 0;
                   const soldOut = editSoldOutIds.includes(item.id);
                   return <View key={item.id} style={styles.editLine}>
-                    <View style={styles.editCopy}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.helper}>{money(item.priceEtb)}{soldOut ? " · Currently sold out" : ""}</Text></View>
+                    <View style={styles.editCopy}><Text style={styles.itemName}>{language === "am" ? item.nameAmharic || item.name : item.name}</Text><Text style={styles.helper}>{money(item.priceEtb)}{soldOut ? " · Currently sold out" : ""}</Text></View>
                     <View style={styles.editControls}>
                       <Pressable accessibilityRole="button" accessibilityLabel={`Remove one ${item.name}`} disabled={quantity === 0 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: Math.max(0, quantity - 1) }))} style={styles.editQuantityButton}><Text style={styles.editQuantityText}>−</Text></Pressable>
                       <Text style={styles.editQuantity}>{quantity}</Text>
@@ -185,17 +194,17 @@ export default function TrackingScreen() {
                     </View>
                   </View>;
                 })}
-                <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => void saveEditedOrder()} style={[styles.submit, savingEdit && styles.disabled]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Save changes to request</Text>}</Pressable>
-                <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => setEditingOrder(false)} style={styles.cancelEdit}><Text style={styles.cancelEditText}>Cancel editing</Text></Pressable>
+                <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => void saveEditedOrder()} style={[styles.submit, savingEdit && styles.disabled]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{tx("Save changes to request", "ለጥያቄው ለውጦችን ያስቀምጡ")}</Text>}</Pressable>
+                <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => setEditingOrder(false)} style={styles.cancelEdit}><Text style={styles.cancelEditText}>{tx("Cancel editing", "ማስተካከያውን ይተዉ")}</Text></Pressable>
               </>}
             </View> : null}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Fulfillment and payment</Text>
-              <Text style={styles.detailLabel}>Fulfillment</Text><Text style={styles.detailValue}>{statusLabel(order.fulfillment)}</Text>
-              <Text style={styles.detailLabel}>Payment preference</Text><Text style={styles.detailValue}>{payment?.label ?? order.payment_method}</Text>
-              <Text style={styles.detailLabel}>Payment status</Text><Text style={styles.detailValue}>{statusLabel(order.payment_status)}</Text>
+              <Text style={styles.sectionTitle}>{tx("Fulfillment and payment", "የትዕዛዝ አቀባበልና ክፍያ")}</Text>
+              <Text style={styles.detailLabel}>{tx("Fulfillment", "የትዕዛዝ አቀባበል")}</Text><Text style={styles.detailValue}>{localizedStatus(order.fulfillment, language)}</Text>
+              <Text style={styles.detailLabel}>{tx("Payment preference", "የክፍያ ምርጫ")}</Text><Text style={styles.detailValue}>{payment?.payment_type === "cash" ? tx("Cash", "ጥሬ ገንዘብ") : payment?.label ?? localizedStatus(order.payment_method, language)}</Text>
+              <Text style={styles.detailLabel}>{tx("Payment status", "የክፍያ ሁኔታ")}</Text><Text style={styles.detailValue}>{localizedStatus(order.payment_status, language)}</Text>
               {payment?.payment_type === "manual_transfer" && order.payment_status !== "unpaid" ? <>
-                <Text style={styles.paymentTitle}>Payment instructions</Text>
+                <Text style={styles.paymentTitle}>{tx("Payment instructions", "የክፍያ መመሪያ")}</Text>
                 {payment.bank_name ? <Text style={styles.detailValue}>Bank: {payment.bank_name}</Text> : null}
                 {payment.recipient_name ? <Text style={styles.detailValue}>Account name: {payment.recipient_name}</Text> : null}
                 {payment.account_number ? <Text style={styles.detailValue}>Account number: {payment.account_number}</Text> : null}
@@ -205,42 +214,42 @@ export default function TrackingScreen() {
                 {payment.qr_code_data_url ? <Image accessibilityLabel="Cloud L payment QR code" source={{ uri: payment.qr_code_data_url }} resizeMode="contain" style={styles.qrImage} /> : null}
               </> : null}
               {canSubmitReference ? <>
-                <Text style={styles.paymentTitle}>Submit transfer reference</Text>
-                <TextInput value={paymentReference} onChangeText={setPaymentReference} placeholder="Transaction reference or receipt ID" maxLength={100} autoCapitalize="characters" style={styles.input} />
-                <Pressable accessibilityRole="button" disabled={sendingReference || paymentReference.trim().length < 4} onPress={() => void sendPaymentReference()} style={[styles.submit, (sendingReference || paymentReference.trim().length < 4) && styles.disabled]}>{sendingReference ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Submit reference</Text>}</Pressable>
-                <Text style={styles.helper}>Submitting a reference does not confirm payment. Cloud L staff must verify the transfer.</Text>
+                <Text style={styles.paymentTitle}>{tx("Submit transfer reference", "የዝውውር ማረጋገጫ ቁጥር ያስገቡ")}</Text>
+                <TextInput value={paymentReference} onChangeText={setPaymentReference} placeholder={tx("Transaction reference or receipt ID", "የግብይት ማረጋገጫ ቁጥር ወይም ደረሰኝ መለያ")} maxLength={100} autoCapitalize="characters" style={styles.input} />
+                <Pressable accessibilityRole="button" disabled={sendingReference || paymentReference.trim().length < 4} onPress={() => void sendPaymentReference()} style={[styles.submit, (sendingReference || paymentReference.trim().length < 4) && styles.disabled]}>{sendingReference ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{tx("Submit reference", "ማረጋገጫ ቁጥሩን ይላኩ")}</Text>}</Pressable>
+                <Text style={styles.helper}>{tx("Submitting a reference does not confirm payment. Cloud L staff must verify the transfer.", "የማረጋገጫ ቁጥር መላክ ክፍያ ተፈጽሟል ማለት አይደለም። የ Cloud L ሰራተኞች ዝውውሩን ማረጋገጥ አለባቸው።")}</Text>
               </> : null}
             </View>
             {order.events.length ? <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Order updates</Text>
-              {order.events.map((event, index) => <View key={`${event.at}-${index}`} style={styles.event}><View style={styles.eventDot} /><View style={styles.eventCopy}><Text style={styles.eventStatus}>{statusLabel(event.status)}</Text><Text style={styles.helper}>{event.message}</Text><Text style={styles.eventDate}>{new Date(event.at).toLocaleString()}</Text></View></View>)}
+              <Text style={styles.sectionTitle}>{tx("Order updates", "የትዕዛዝ ማሳወቂያዎች")}</Text>
+              {order.events.map((event, index) => <View key={`${event.at}-${index}`} style={styles.event}><View style={styles.eventDot} /><View style={styles.eventCopy}><Text style={styles.eventStatus}>{localizedStatus(event.status, language)}</Text><Text style={styles.helper}>{event.message}</Text><Text style={styles.eventDate}>{new Date(event.at).toLocaleString(language === "am" ? "am-ET" : "en-ET")}</Text></View></View>)}
             </View> : null}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Message preferences</Text>
+              <Text style={styles.sectionTitle}>{tx("Message preferences", "የመልዕክት ምርጫዎች")}</Text>
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsUpdates }} onPress={() => setWantsSmsUpdates((value) => !value)} style={styles.preferenceRow}>
                 <View style={[styles.checkbox, wantsSmsUpdates && styles.checkboxOn]}>{wantsSmsUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View>
-                <Text style={styles.preferenceText}>SMS updates about this order</Text>
+                <Text style={styles.preferenceText}>{tx("SMS updates about this order", "ስለዚህ ትዕዛዝ የSMS ማሳወቂያዎች")}</Text>
               </Pressable>
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsMarketing }} onPress={() => setWantsSmsMarketing((value) => !value)} style={styles.preferenceRow}>
                 <View style={[styles.checkbox, wantsSmsMarketing && styles.checkboxOn]}>{wantsSmsMarketing ? <Text style={styles.checkmark}>✓</Text> : null}</View>
-                <View style={styles.preferenceCopy}><Text style={styles.preferenceText}>Occasional offers and marketing by SMS</Text><Text style={styles.helper}>This is separate from order updates. You can opt out at any time.</Text></View>
+                <View style={styles.preferenceCopy}><Text style={styles.preferenceText}>{tx("Occasional offers and marketing by SMS", "አልፎ አልፎ ቅናሾችና የማስታወቂያ SMS")}</Text><Text style={styles.helper}>{tx("This is separate from order updates. You can opt out at any time.", "ይህ ከትዕዛዝ ማሳወቂያዎች የተለየ ነው። በማንኛውም ጊዜ መተው ይችላሉ።")}</Text></View>
               </Pressable>
               <Pressable accessibilityRole="button" disabled={savingPreferences} onPress={() => void savePreferences()} style={[styles.submit, savingPreferences && styles.disabled]}>
-                {savingPreferences ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Save message preferences</Text>}
+                {savingPreferences ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{tx("Save message preferences", "የመልዕክት ምርጫዎችን ያስቀምጡ")}</Text>}
               </Pressable>
             </View>
             {canLeaveFeedback ? <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Your feedback</Text>
-              {order.feedback ? <Text style={styles.helper}>Your saved rating: {order.feedback.rating}/5. You can update it below.</Text> : <Text style={styles.helper}>How was your Cloud L experience?</Text>}
+              <Text style={styles.sectionTitle}>{tx("Your feedback", "አስተያየትዎ")}</Text>
+              {order.feedback ? <Text style={styles.helper}>Your saved rating: {order.feedback.rating}/5. You can update it below.</Text> : <Text style={styles.helper}>{tx("How was your Cloud L experience?", "የ Cloud L ተሞክሮዎ እንዴት ነበር?")}</Text>}
               <View style={styles.ratingRow}>{[1, 2, 3, 4, 5].map((rating) => <Pressable key={rating} accessibilityRole="radio" accessibilityState={{ checked: feedbackRating === rating }} accessibilityLabel={`${rating} out of 5 stars`} onPress={() => setFeedbackRating(rating)} style={[styles.ratingButton, feedbackRating === rating && styles.ratingSelected]}><Text style={[styles.ratingText, feedbackRating === rating && styles.ratingTextSelected]}>{rating}</Text></Pressable>)}</View>
-              <TextInput value={feedbackComment} onChangeText={setFeedbackComment} placeholder="Tell us what went well or what we can improve (optional)" multiline maxLength={1000} style={[styles.input, styles.feedbackInput]} />
+              <TextInput value={feedbackComment} onChangeText={setFeedbackComment} placeholder={tx("Tell us what went well or what we can improve (optional)", "ጥሩ የነበረውን ወይም ማሻሻል ያለብንን ይንገሩን (አማራጭ)")} multiline maxLength={1000} style={[styles.input, styles.feedbackInput]} />
               <Pressable accessibilityRole="button" disabled={savingFeedback} onPress={() => void sendFeedback()} style={[styles.submit, savingFeedback && styles.disabled]}>
-                {savingFeedback ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Submit feedback</Text>}
+                {savingFeedback ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>{tx("Submit feedback", "አስተያየት ይላኩ")}</Text>}
               </Pressable>
             </View> : null}
             {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           </> : null}
-          <Text style={styles.privacy}>This page uses a private tracking key stored securely on this device. Your public order reference alone cannot open these details.</Text>
+          <Text style={styles.privacy}>{tx("This page uses a private tracking key stored securely on this device. Your public order reference alone cannot open these details.", "ይህ ገጽ በዚህ መሣሪያ ላይ በደህና የተቀመጠ የግል የክትትል ቁልፍ ይጠቀማል። የህዝብ የትዕዛዝ ማጣቀሻ ቁጥር ብቻውን እነዚህን ዝርዝሮች ሊከፍት አይችልም።")}</Text>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -253,6 +262,12 @@ const styles = StyleSheet.create({
   back: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   headerTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
   refresh: { color: "#D9E6DE", fontSize: 12, fontWeight: "700" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  languageSwitch: { flexDirection: "row", backgroundColor: "#275748", borderRadius: 16, padding: 2 },
+  languageOption: { minWidth: 30, paddingVertical: 5, alignItems: "center", borderRadius: 13 },
+  languageActive: { backgroundColor: "#FFFFFF" },
+  languageText: { color: "#D9E6DE", fontSize: 9, fontWeight: "800" },
+  languageTextActive: { color: "#0B3D2E" },
   content: { padding: 18, paddingBottom: 42, gap: 14 },
   hero: { backgroundColor: "#0B3D2E", borderRadius: 20, padding: 20 },
   kicker: { color: "#B8D0C1", fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
