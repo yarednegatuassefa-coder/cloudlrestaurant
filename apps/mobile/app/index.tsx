@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import {
   ActivityIndicator,
   FlatList,
@@ -15,6 +17,7 @@ type Language = "en" | "am";
 type Cart = Record<string, number>;
 
 const formatEtb = (amount: number) => `${amount.toLocaleString("en-US")} ETB`;
+const CLEAR_CART_KEY = "cloudl.cart.clear-on-focus";
 
 export default function HomeScreen() {
   const [items, setItems] = useState<MenuItem[]>([]);
@@ -58,6 +61,17 @@ export default function HomeScreen() {
   useEffect(() => {
     void loadMenu();
   }, [loadMenu]);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    SecureStore.getItemAsync(CLEAR_CART_KEY).then((flag) => {
+      if (active && flag === "1") {
+        setCart({});
+        void SecureStore.deleteItemAsync(CLEAR_CART_KEY);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []));
 
   const visibleItems = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -203,16 +217,24 @@ export default function HomeScreen() {
         )}
 
         {cartCount > 0 ? (
-          <View style={styles.cartBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Review basket with ${cartCount} items`}
+            onPress={() => router.push({
+              pathname: "/checkout",
+              params: { cart: JSON.stringify(Object.entries(cart).map(([id, quantity]) => ({ id, quantity }))) },
+            })}
+            style={styles.cartBar}
+          >
             <View>
               <Text style={styles.cartCount}>{cartCount} {cartCount === 1 ? "item" : "items"}</Text>
               <Text style={styles.cartTotal}>{formatEtb(cartSubtotal)}</Text>
             </View>
             <View style={styles.cartContinue}>
-              <Text style={styles.cartContinueText}>Basket ready</Text>
-              <Text style={styles.cartContinueSub}>Checkout is the next build phase</Text>
+              <Text style={styles.cartContinueText}>Review order  →</Text>
+              <Text style={styles.cartContinueSub}>Checkout securely</Text>
             </View>
-          </View>
+          </Pressable>
         ) : null}
       </View>
     </SafeAreaView>
