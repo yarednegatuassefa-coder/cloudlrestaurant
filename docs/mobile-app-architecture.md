@@ -1,10 +1,10 @@
 # Cloud L Customer Mobile App — Architecture
 
-**Status:** foundation decision  
-**Platforms:** Android and iOS  
-**Product:** customer ordering app only  
-**Repository:** `yarednegatuassefa-coder/cloudlrestaurant`  
-**Backend authority:** existing Cloud L production APIs and PostgreSQL database  
+**Status:** foundation decision
+**Platforms:** Android and iOS
+**Product:** customer ordering app only
+**Repository:** `yarednegatuassefa-coder/cloudlrestaurant`
+**Backend authority:** existing Cloud L production APIs and PostgreSQL database
 **Mobile framework:** Expo + React Native + TypeScript
 
 ## 1. Architecture decision
@@ -29,7 +29,7 @@ The mobile client must never connect directly to PostgreSQL or contain database 
 
 ## 3. Required backend work before native checkout
 
-1. Add a public, read-only `GET /api/menu` endpoint that returns the authoritative menu catalogue and any customer-safe metadata required by the app. Do not duplicate ETB prices in mobile source code.
+1. Implemented on this branch: public, read-only `GET /api/menu` returns the authoritative catalogue with customer-safe fields and ETB prices. Do not duplicate prices in mobile source code.
 2. Confirm and document the full request/response contract for `POST /api/orders` actions used by the customer app, especially `create` and `track`.
 3. Confirm payment-method snapshots and the customer-visible payment instructions returned by tracking after staff confirmation.
 4. Ensure origin validation does not block legitimate native app requests that have no browser Origin header; retain rate limits, request validation, and server-side price/availability checks.
