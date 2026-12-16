@@ -54,6 +54,29 @@ const STATUS_LABELS: Record<string, [string, string]> = {
   cash: ["Cash", "ጥሬ ገንዘብ"],
 };
 
+
+const MESSAGE_TRANSLATIONS: Record<string, string> = {
+  "The order reference is missing.": "የትዕዛዝ ማጣቀሻ ቁጥሩ የለም።",
+  "This device does not have the private tracking key. Use the original device or contact Cloud L with your order reference.": "ይህ መሣሪያ የግል የክትትል ቁልፉን አልያዘም። የመጀመሪያውን መሣሪያ ይጠቀሙ ወይም የትዕዛዝ ማጣቀሻ ቁጥርዎን ይዘው Cloud L ያነጋግሩ።",
+  "The private tracking key does not match this order.": "የግል የክትትል ቁልፉ ከዚህ ትዕዛዝ ጋር አይዛመድም።",
+  "Order tracking is temporarily unavailable.": "የትዕዛዝ ክትትል ለጊዜው አይገኝም።",
+  "The current menu could not be loaded.": "የአሁኑን ምናሌ መጫን አልተቻለም።",
+  "We could not submit that payment reference.": "የክፍያ ማረጋገጫ ቁጥሩን መላክ አልተቻለም።",
+  "We could not update your preferences.": "ምርጫዎችዎን ማዘመን አልተቻለም።",
+  "We could not save your feedback.": "አስተያየትዎን ማስቀመጥ አልተቻለም።",
+  "Your order could not be updated.": "ትዕዛዝዎን ማዘመን አልተቻለም።",
+  "Choose between 1 and 30 menu items, with no more than 10 portions of each.": "ከ1 እስከ 30 የምናሌ እቃዎችን ይምረጡ፤ ከእያንዳንዱ ከ10 ክፍል በላይ አይምረጡ።",
+  "No changes were needed. Your request is still awaiting Cloud L staff confirmation.": "ለውጥ አያስፈልግም። ጥያቄዎ አሁንም የ Cloud L ሰራተኞችን ማረጋገጫ እየጠበቀ ነው።",
+  "Your changes were saved. Cloud L will confirm availability and the final amount.": "ለውጦችዎ ተቀምጠዋል። Cloud L የምግብ መገኘትንና የመጨረሻውን ድምር ያረጋግጣል።",
+  "Reference received. Cloud L staff will verify the transfer manually.": "ማረጋገጫ ቁጥሩ ደርሷል። የ Cloud L ሰራተኞች ዝውውሩን በእጅ ያረጋግጣሉ።",
+  "Your SMS preferences have been updated.": "የSMS ምርጫዎችዎ ተዘምነዋል።",
+  "Thank you. Your feedback helps Cloud L improve.": "እናመሰግናለን። አስተያየትዎ Cloud L እንዲሻሻል ይረዳል።",
+};
+
+export function localizedMessage(value: string, language: CustomerLanguage) {
+  return language === "am" ? MESSAGE_TRANSLATIONS[value] ?? value : value;
+}
+
 export function localizedStatus(value: string, language: CustomerLanguage) {
   const known = STATUS_LABELS[value];
   if (known) return known[language === "am" ? 1 : 0];
