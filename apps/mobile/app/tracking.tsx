@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, AppState, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { editOrderItems, getMenu, getMenuAvailability, saveSmsPreferences, submitOrderFeedback, submitPaymentReference, trackOrder, type MenuItem, type TrackedOrder } from "../src/api/cloudl";
 import { localizedMessage, localizedStatus, tr, useCustomerLanguage } from "../src/i18n";
 
@@ -34,10 +34,12 @@ export default function TrackingScreen() {
   const [editQuantities, setEditQuantities] = useState<Record<string, number>>({});
   const [editSoldOutIds, setEditSoldOutIds] = useState<string[]>([]);
   const [savingEdit, setSavingEdit] = useState(false);
+  const refreshInFlight = useRef(false);
 
   const load = useCallback(async (refresh = false) => {
     if (!reference) { setError(tx("The order reference is missing.", "የትዕዛዝ ማጣቀሻ ቁጥሩ የለም።")); setLoading(false); return; }
-    if (refresh) setRefreshing(true); else setLoading(true);
+    if (refresh && refreshInFlight.current) return;
+    if (refresh) { refreshInFlight.current = true; setRefreshing(true); } else setLoading(true);
     setError("");
     try {
       const savedToken = await SecureStore.getItemAsync(`${TRACKING_PREFIX}${reference}`);
@@ -56,10 +58,18 @@ export default function TrackingScreen() {
       }
     } catch (cause) {
       setError(cause instanceof Error ? localizedMessage(cause.message, languageRef.current) : tx("Order tracking is temporarily unavailable.", "የትዕዛዝ ክትትል ለጊዜው አይገኝም።"));
-    } finally { setLoading(false); setRefreshing(false); }
+    } finally { setLoading(false); setRefreshing(false); if (refresh) refreshInFlight.current = false; }
   }, [reference]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (!order || ["completed", "cancelled", "declined"].includes(order.status)) return;
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") void load(true);
+    }, 20000);
+    return () => clearInterval(timer);
+  }, [load, order]);
 
   const canSubmitReference = !!order && order.payment_method !== "cash"
     && ["awaiting_transfer", "submitted"].includes(order.payment_status);
