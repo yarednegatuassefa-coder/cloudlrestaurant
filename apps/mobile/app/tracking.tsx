@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { submitPaymentReference, trackOrder, type TrackedOrder } from "../src/api/cloudl";
+import { saveSmsPreferences, submitOrderFeedback, submitPaymentReference, trackOrder, type TrackedOrder } from "../src/api/cloudl";
 
 const TRACKING_PREFIX = "cloudl.order.tracking.";
 const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
@@ -19,6 +19,12 @@ export default function TrackingScreen() {
   const [paymentReference, setPaymentReference] = useState("");
   const [sendingReference, setSendingReference] = useState(false);
   const [notice, setNotice] = useState("");
+  const [wantsSmsUpdates, setWantsSmsUpdates] = useState(false);
+  const [wantsSmsMarketing, setWantsSmsMarketing] = useState(false);
+  const [savingPreferences, setSavingPreferences] = useState(false);
+  const [feedbackRating, setFeedbackRating] = useState(5);
+  const [feedbackComment, setFeedbackComment] = useState("");
+  const [savingFeedback, setSavingFeedback] = useState(false);
 
   const load = useCallback(async (refresh = false) => {
     if (!reference) { setError("The order reference is missing."); setLoading(false); return; }
@@ -33,6 +39,12 @@ export default function TrackingScreen() {
       const result = await trackOrder(savedToken);
       if (result.public_reference !== reference) throw new Error("The private tracking key does not match this order.");
       setOrder(result);
+      setWantsSmsUpdates(result.wants_sms_updates === true);
+      setWantsSmsMarketing(result.wants_sms_marketing === true);
+      if (result.feedback) {
+        setFeedbackRating(result.feedback.rating);
+        setFeedbackComment(result.feedback.comment ?? "");
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Order tracking is temporarily unavailable.");
     } finally { setLoading(false); setRefreshing(false); }
@@ -56,6 +68,31 @@ export default function TrackingScreen() {
     } finally { setSendingReference(false); }
   };
 
+  const savePreferences = async () => {
+    if (!token || savingPreferences) return;
+    setSavingPreferences(true); setError(""); setNotice("");
+    try {
+      const result = await saveSmsPreferences(token, wantsSmsUpdates, wantsSmsMarketing);
+      setNotice(result.message);
+      await load(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We could not update your preferences.");
+    } finally { setSavingPreferences(false); }
+  };
+
+  const sendFeedback = async () => {
+    if (!token || savingFeedback) return;
+    setSavingFeedback(true); setError(""); setNotice("");
+    try {
+      const result = await submitOrderFeedback(token, feedbackRating, feedbackComment.trim());
+      setNotice(result.message);
+      await load(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We could not save your feedback.");
+    } finally { setSavingFeedback(false); }
+  };
+
+  const canLeaveFeedback = !!order && ["delivered", "completed"].includes(order.status);
   const payment = order?.payment_destination_snapshot;
   return (
     <SafeAreaView style={styles.safe}>
@@ -105,6 +142,29 @@ export default function TrackingScreen() {
             {order.events.length ? <View style={styles.section}>
               <Text style={styles.sectionTitle}>Order updates</Text>
               {order.events.map((event, index) => <View key={`${event.at}-${index}`} style={styles.event}><View style={styles.eventDot} /><View style={styles.eventCopy}><Text style={styles.eventStatus}>{statusLabel(event.status)}</Text><Text style={styles.helper}>{event.message}</Text><Text style={styles.eventDate}>{new Date(event.at).toLocaleString()}</Text></View></View>)}
+            </View> : null}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Message preferences</Text>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsUpdates }} onPress={() => setWantsSmsUpdates((value) => !value)} style={styles.preferenceRow}>
+                <View style={[styles.checkbox, wantsSmsUpdates && styles.checkboxOn]}>{wantsSmsUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View>
+                <Text style={styles.preferenceText}>SMS updates about this order</Text>
+              </Pressable>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsMarketing }} onPress={() => setWantsSmsMarketing((value) => !value)} style={styles.preferenceRow}>
+                <View style={[styles.checkbox, wantsSmsMarketing && styles.checkboxOn]}>{wantsSmsMarketing ? <Text style={styles.checkmark}>✓</Text> : null}</View>
+                <View style={styles.preferenceCopy}><Text style={styles.preferenceText}>Occasional offers and marketing by SMS</Text><Text style={styles.helper}>This is separate from order updates. You can opt out at any time.</Text></View>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={savingPreferences} onPress={() => void savePreferences()} style={[styles.submit, savingPreferences && styles.disabled]}>
+                {savingPreferences ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Save message preferences</Text>}
+              </Pressable>
+            </View>
+            {canLeaveFeedback ? <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Your feedback</Text>
+              {order.feedback ? <Text style={styles.helper}>Your saved rating: {order.feedback.rating}/5. You can update it below.</Text> : <Text style={styles.helper}>How was your Cloud L experience?</Text>}
+              <View style={styles.ratingRow}>{[1, 2, 3, 4, 5].map((rating) => <Pressable key={rating} accessibilityRole="radio" accessibilityState={{ checked: feedbackRating === rating }} accessibilityLabel={`${rating} out of 5 stars`} onPress={() => setFeedbackRating(rating)} style={[styles.ratingButton, feedbackRating === rating && styles.ratingSelected]}><Text style={[styles.ratingText, feedbackRating === rating && styles.ratingTextSelected]}>{rating}</Text></Pressable>)}</View>
+              <TextInput value={feedbackComment} onChangeText={setFeedbackComment} placeholder="Tell us what went well or what we can improve (optional)" multiline maxLength={1000} style={[styles.input, styles.feedbackInput]} />
+              <Pressable accessibilityRole="button" disabled={savingFeedback} onPress={() => void sendFeedback()} style={[styles.submit, savingFeedback && styles.disabled]}>
+                {savingFeedback ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Submit feedback</Text>}
+              </Pressable>
             </View> : null}
             {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           </> : null}
@@ -156,6 +216,18 @@ const styles = StyleSheet.create({
   retry: { alignSelf: "flex-start", backgroundColor: "#0B3D2E", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
   retryText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   notice: { color: "#0B3D2E", backgroundColor: "#E5F0E7", borderRadius: 10, padding: 12, fontSize: 11 },
+  preferenceRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
+  preferenceCopy: { flex: 1, gap: 3 },
+  preferenceText: { color: "#263A2E", fontSize: 11, fontWeight: "700", flex: 1 },
+  checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1, borderColor: "#AAB6AC", alignItems: "center", justifyContent: "center" },
+  checkboxOn: { backgroundColor: "#0B3D2E", borderColor: "#0B3D2E" },
+  checkmark: { color: "#FFFFFF", fontSize: 13, fontWeight: "900" },
+  ratingRow: { flexDirection: "row", gap: 8 },
+  ratingButton: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "#CBD3CC", alignItems: "center", justifyContent: "center" },
+  ratingSelected: { backgroundColor: "#0B3D2E", borderColor: "#0B3D2E" },
+  ratingText: { color: "#52635A", fontSize: 13, fontWeight: "800" },
+  ratingTextSelected: { color: "#FFFFFF" },
+  feedbackInput: { minHeight: 88, paddingVertical: 12, textAlignVertical: "top" },
   privacy: { color: "#7A867E", fontSize: 9, lineHeight: 15, textAlign: "center", paddingHorizontal: 8 },
   loading: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
 });
