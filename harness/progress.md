@@ -156,3 +156,5 @@
 - **Safeguards:** Backend reservation validation remains authoritative for valid calendar/time values, party size, lead time, booking horizon and Addis Ababa opening hours. No live reservation, customer data, database, provider, deployment or production system was used.
 - **Verification:** Pending PR CI; local runtime is not available through the connected repository workflow.
 - **Next action:** Inspect CI and fix any failures. Physical Android tablet acceptance remains required before release.
+
+- **Follow-up:** The reservation screen now translates known server validation and network errors using the current selected language, including date/time, party-size, booking-window and opening-hour rejections. Added regression assertions for the bilingual error contract.
