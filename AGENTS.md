@@ -54,6 +54,8 @@ Follow the portfolio [Architecture Quality Standard](https://github.com/yaredneg
 
 
 ## Portfolio agent operating system
+
+- Apply the portfolio [Agent-Team Operating Model](https://github.com/yarednegatuassefa-coder/home/blob/agent-team-portfolio-operating-model/architecture/portfolio-agent-team-operating-model.md) for bounded parallel work and independent verification. Cloud L's specialist lanes are customer journey, restaurant operations, commerce/payment architecture, reliability/security and English/Amharic QA. Keep order/payment authority, customer privacy, tenant isolation and staff approvals local to this project.
 - Apply the portfolio [Agent Operating System](https://github.com/yarednegatuassefa-coder/home/blob/main/standards/agent-operating-system.md) to substantial and repeated agent workflows, alongside this repository's domain rules and [Workflow Governance](docs/workflow-governance.md).
 - Use the Home task-brief, skill, evaluation-grader and session-handoff templates. Read this repository's authoritative requirements and current harness/progress state before acting; do not create duplicate memory or override project source-of-truth documents.
 - Convert repeated, corrected workflows into narrow skills. Keep synthetic evaluation fixtures labelled and separate from real outcomes. Do not claim evaluation success until the cases are actually run and independently reviewed.
