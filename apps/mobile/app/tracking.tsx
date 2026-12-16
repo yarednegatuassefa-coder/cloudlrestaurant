@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { saveSmsPreferences, submitOrderFeedback, submitPaymentReference, trackOrder, type TrackedOrder } from "../src/api/cloudl";
+import { editOrderItems, getMenu, getMenuAvailability, saveSmsPreferences, submitOrderFeedback, submitPaymentReference, trackOrder, type MenuItem, type TrackedOrder } from "../src/api/cloudl";
 
 const TRACKING_PREFIX = "cloudl.order.tracking.";
 const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
@@ -25,6 +25,11 @@ export default function TrackingScreen() {
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackComment, setFeedbackComment] = useState("");
   const [savingFeedback, setSavingFeedback] = useState(false);
+  const [editingOrder, setEditingOrder] = useState(false);
+  const [editMenu, setEditMenu] = useState<MenuItem[]>([]);
+  const [editQuantities, setEditQuantities] = useState<Record<string, number>>({});
+  const [editSoldOutIds, setEditSoldOutIds] = useState<string[]>([]);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const load = useCallback(async (refresh = false) => {
     if (!reference) { setError("The order reference is missing."); setLoading(false); return; }
@@ -92,6 +97,43 @@ export default function TrackingScreen() {
     } finally { setSavingFeedback(false); }
   };
 
+  const beginEditing = async () => {
+    if (!token || !order?.editable || editingOrder || savingEdit) return;
+    setSavingEdit(true); setError(""); setNotice("");
+    try {
+      const [menu, availability] = await Promise.all([getMenu(), getMenuAvailability()]);
+      const quantities: Record<string, number> = {};
+      for (const item of order.reorderItems ?? []) quantities[item.id] = item.quantity;
+      setEditMenu(menu.items);
+      setEditSoldOutIds(availability.soldOutItemIds);
+      setEditQuantities(quantities);
+      setEditingOrder(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The current menu could not be loaded.");
+    } finally { setSavingEdit(false); }
+  };
+
+  const saveEditedOrder = async () => {
+    if (!token || savingEdit) return;
+    const items = Object.entries(editQuantities).filter(([, quantity]) => quantity > 0).map(([id, quantity]) => ({ id, quantity }));
+    if (!items.length || items.length > 30 || items.some((item) => !Number.isInteger(item.quantity) || item.quantity > 10)) {
+      setError("Choose between 1 and 30 menu items, with no more than 10 portions of each."); return;
+    }
+    setSavingEdit(true); setError(""); setNotice("");
+    try {
+      const result = await editOrderItems(token, items);
+      setNotice(result.message);
+      setEditingOrder(false);
+      await load(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Your order could not be updated.");
+      if (cause && typeof cause === "object" && "code" in cause && cause.code === "order_not_editable") {
+        setEditingOrder(false);
+        await load(true);
+      }
+    } finally { setSavingEdit(false); }
+  };
+
   const canLeaveFeedback = !!order && ["delivered", "completed"].includes(order.status);
   const payment = order?.payment_destination_snapshot;
   return (
@@ -117,6 +159,26 @@ export default function TrackingScreen() {
               {order.delivery_fee_etb !== null ? <View style={styles.totalRow}><Text style={styles.muted}>Delivery fee</Text><Text style={styles.total}>{money(order.delivery_fee_etb)}</Text></View> : null}
               {order.fulfillment === "delivery" && order.delivery_fee_etb === null ? <Text style={styles.helper}>Delivery fee and final total are pending staff confirmation.</Text> : order.total_etb !== null ? <View style={styles.totalRow}><Text style={styles.totalLabel}>Order total</Text><Text style={styles.total}>{money(order.total_etb)}</Text></View> : <Text style={styles.helper}>Final total will appear after staff confirms the order.</Text>}
             </View>
+            {order.editable ? <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Change your order</Text>
+              <Text style={styles.helper}>You can edit requested items while the order is still awaiting staff confirmation.</Text>
+              {!editingOrder ? <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => void beginEditing()} style={[styles.submit, savingEdit && styles.disabled]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Edit requested items</Text>}</Pressable> : <>
+                {editMenu.map((item) => {
+                  const quantity = editQuantities[item.id] ?? 0;
+                  const soldOut = editSoldOutIds.includes(item.id);
+                  return <View key={item.id} style={styles.editLine}>
+                    <View style={styles.editCopy}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.helper}>{money(item.priceEtb)}{soldOut ? " · Currently sold out" : ""}</Text></View>
+                    <View style={styles.editControls}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Remove one ${item.name}`} disabled={quantity === 0 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: Math.max(0, quantity - 1) }))} style={styles.editQuantityButton}><Text style={styles.editQuantityText}>−</Text></Pressable>
+                      <Text style={styles.editQuantity}>{quantity}</Text>
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Add one ${item.name}`} disabled={soldOut || quantity >= 10 || savingEdit} onPress={() => setEditQuantities((current) => ({ ...current, [item.id]: quantity + 1 }))} style={[styles.editQuantityButton, (soldOut || quantity >= 10) && styles.disabled]}><Text style={styles.editQuantityText}>+</Text></Pressable>
+                    </View>
+                  </View>;
+                })}
+                <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => void saveEditedOrder()} style={[styles.submit, savingEdit && styles.disabled]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Save changes to request</Text>}</Pressable>
+                <Pressable accessibilityRole="button" disabled={savingEdit} onPress={() => setEditingOrder(false)} style={styles.cancelEdit}><Text style={styles.cancelEditText}>Cancel editing</Text></Pressable>
+              </>}
+            </View> : null}
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Fulfillment and payment</Text>
               <Text style={styles.detailLabel}>Fulfillment</Text><Text style={styles.detailValue}>{statusLabel(order.fulfillment)}</Text>
@@ -228,6 +290,14 @@ const styles = StyleSheet.create({
   ratingText: { color: "#52635A", fontSize: 13, fontWeight: "800" },
   ratingTextSelected: { color: "#FFFFFF" },
   feedbackInput: { minHeight: 88, paddingVertical: 12, textAlignVertical: "top" },
+  editLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EEF0EA" },
+  editCopy: { flex: 1, gap: 3 },
+  editControls: { flexDirection: "row", alignItems: "center", gap: 10 },
+  editQuantityButton: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#E9EEE9", alignItems: "center", justifyContent: "center" },
+  editQuantityText: { color: "#0B3D2E", fontSize: 18, fontWeight: "800" },
+  editQuantity: { minWidth: 16, textAlign: "center", color: "#263A2E", fontSize: 12, fontWeight: "800" },
+  cancelEdit: { minHeight: 40, alignItems: "center", justifyContent: "center" },
+  cancelEditText: { color: "#65736A", fontSize: 11, fontWeight: "800" },
   privacy: { color: "#7A867E", fontSize: 9, lineHeight: 15, textAlign: "center", paddingHorizontal: 8 },
   loading: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
 });
