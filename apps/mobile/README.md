@@ -20,7 +20,9 @@ Use Expo Go only if the installed client supports this SDK; otherwise create a d
 - English and Amharic menu labels.
 - Live menu data from `GET https://www.cloudlrestaurant.com/api/menu`.
 - Live availability from `GET /api/menu-availability`.
-- Search, item quantities, and an in-memory basket subtotal.
+- Search, optimized Cloud L food and drink photography, item quantities, and a basket persisted securely on the device.
+- Bilingual English/Amharic table-request flow with party size, requested local time, and optional transactional SMS updates. A request is explicitly not treated as a confirmed reservation.
+- Private on-device order history and a completed-order reorder flow that rechecks current menu availability and prices.
 - Guest checkout using the existing order-creation API, with pickup, written-address delivery, and dine-in options.
 - Enabled payment-method retrieval; manual transfer instructions are shown only when returned by the private tracking API after the order reaches an eligible staff-controlled state.
 - Cryptographically generated 43-character tracking tokens stored with Expo SecureStore, retry idempotency, private order tracking, and manual payment-reference submission.
@@ -31,6 +33,7 @@ Use Expo Go only if the installed client supports this SDK; otherwise create a d
 - Map-pin delivery location selection (written address is supported in this slice).
 - Push notifications.
 - Offline order submission (not planned).
+- Push notifications (transactional SMS is optional and remains dependent on the configured provider).
 - ArifPay (merchant approval and official integration details are still pending).
 
 Do not represent the basket as a placed order. The app displays a request receipt only after the existing API confirms durable order creation; Cloud L staff still control order acceptance, final delivery fee, and payment verification.
@@ -44,12 +47,10 @@ The Android package and iOS bundle identifier in `app.json` are provisional. Con
 
 This repository now includes an EAS preview profile that produces an installable Android APK. The first build must be initialized under the Cloud L publisher's own Expo account.
 
-1. Install Node.js 24 LTS or newer and Git on the Windows development computer.
-2. Clone the repository and check out this branch:
+1. Open the Cloud L repository in GitHub Codespaces from a browser. This workflow can be completed from a tablet; a local Windows or macOS computer is not required.
+2. In the Codespaces terminal, run:
 
-   ```powershell
-   git clone https://github.com/yarednegatuassefa-coder/cloudlrestaurant.git
-   cd cloudlrestaurant
+   ```bash
    git switch mobile-app-foundation
    cd apps/mobile
    npm install
@@ -57,7 +58,7 @@ This repository now includes an EAS preview profile that produces an installable
 
 3. Sign in to the Expo account that Cloud L controls and link this app to that account:
 
-   ```powershell
+   ```bash
    npx eas-cli login
    npx eas-cli init
    ```
@@ -66,7 +67,7 @@ This repository now includes an EAS preview profile that produces an installable
 
 4. Start an internal Android APK build:
 
-   ```powershell
+   ```bash
    npx eas-cli build --platform android --profile preview
    ```
 
