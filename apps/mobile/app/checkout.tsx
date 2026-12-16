@@ -175,7 +175,7 @@ export default function CheckoutScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>{tx("‹  Menu", "‹  ምናሌ")}</Text></Pressable>
-        <Text style={styles.headerTitle}>{tx("Checkout", "ትዕዛዝ ማጠናቀቅ")}</Text><Text style={styles.headerTag}>{tx("GUEST ORDER", "የእንግዳ ትዕዛዝ")}</Text>
+        <Text style={styles.headerTitle}>{tx("Checkout", "ትዕዛዝ ማጠናቀቅ")}</Text><View style={styles.languageSwitch}><Pressable accessibilityRole="button" accessibilityLabel="English" onPress={() => setLanguage("en")} style={[styles.languageOption, language === "en" && styles.languageActive]}><Text style={[styles.languageText, language === "en" && styles.languageTextActive]}>EN</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="አማርኛ" onPress={() => setLanguage("am")} style={[styles.languageOption, language === "am" && styles.languageActive]}><Text style={[styles.languageText, language === "am" && styles.languageTextActive]}>አማ</Text></Pressable></View>
       </View>
       {loading ? <View style={styles.loading}><ActivityIndicator color="#0B3D2E" size="large" /><Text style={styles.muted}>{tx("Loading live menu and payment options…", "የአሁኑ ምናሌና የክፍያ አማራጮች በመጫን ላይ…")}</Text></View> : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
