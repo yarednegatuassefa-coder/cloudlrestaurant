@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -185,8 +186,13 @@ useFocusEffect(useCallback(() => {
     const name = language === "am" ? item.nameAmharic : item.name;
     const category = categoryForItem(item);
     const categoryName = language === "am" ? (item.categoryAmharic || copy.categories[category]) : copy.categories[category];
+    const imageFallback = category === "Drinks" ? "🥤" : category === "American" ? "🍕" : "🍲";
     return (
       <View style={styles.menuCard}>
+        <View style={styles.imageFrame}>
+          <Text style={styles.imageFallback}>{imageFallback}</Text>
+          {item.imageUrl ? <Image accessibilityLabel={`${item.name} food photograph`} source={{ uri: item.imageUrl }} resizeMode="cover" style={styles.menuImage} /> : null}
+        </View>
         <View style={styles.menuCopy}>
           <View style={styles.itemMeta}>
             <Text style={styles.categoryBadge}>{categoryName}</Text>
@@ -407,7 +413,10 @@ const styles = StyleSheet.create({
   availabilityNotice: { color: "#855D21", fontSize: 11, marginBottom: 8 },
   listContent: { paddingBottom: 116 },
   menuCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 15, marginBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#E9ECE6", shadowColor: "#163B2A", shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
-  menuCopy: { flex: 1, paddingRight: 12, gap: 4 },
+  imageFrame: { width: 78, height: 78, borderRadius: 15, backgroundColor: "#EAF0E9", alignItems: "center", justifyContent: "center", overflow: "hidden", marginRight: 12 },
+  imageFallback: { fontSize: 27 },
+  menuImage: { position: "absolute", width: "100%", height: "100%" },
+  menuCopy: { flex: 1, paddingRight: 8, gap: 4 },
   itemMeta: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 2 },
   categoryBadge: { color: "#557062", backgroundColor: "#EEF3EE", borderRadius: 10, overflow: "hidden", paddingHorizontal: 8, paddingVertical: 4, fontSize: 8, fontWeight: "800" },
   itemName: { color: "#1C2D24", fontSize: 14, fontWeight: "700" },
