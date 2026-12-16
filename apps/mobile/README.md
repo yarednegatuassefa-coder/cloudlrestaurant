@@ -21,7 +21,7 @@ Use Expo Go only if the installed client supports this SDK; otherwise create a d
 - Live menu data from `GET https://www.cloudlrestaurant.com/api/menu`.
 - Live availability from `GET /api/menu-availability`.
 - Search, optimized Cloud L food and drink photography, item quantities, and a basket persisted securely on the device.
-- Bilingual English/Amharic table-request flow with party size, requested local time, and optional transactional SMS updates. A request is explicitly not treated as a confirmed reservation.
+- Bilingual English/Amharic table-request flow with party size, requested local time, Ethiopian mobile-number validation, localized server errors, and optional transactional SMS updates. A request is explicitly not treated as a confirmed reservation.
 - Private on-device order history and a completed-order reorder flow that rechecks current menu availability and prices.
 - Guest checkout using the existing order-creation API, with pickup, written-address delivery, and dine-in options.
 - Enabled payment-method retrieval; manual transfer instructions are shown only when returned by the private tracking API after the order reaches an eligible staff-controlled state.
