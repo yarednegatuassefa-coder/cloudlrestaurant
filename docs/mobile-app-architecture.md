@@ -73,8 +73,8 @@ Do not add an ArifPay checkout UI, mark payments paid, or move orders into prepa
 
 - **Phase 0 — backend contract:** menu endpoint, mobile API contract, CORS/origin behavior, payment/tracking contract, tests.
 - **Phase 1 — native foundation:** Expo app, Android/iOS identifiers, navigation, theme, app icon/splash, API client, error/loading/offline states.
-- **Phase 2 — ordering:** menu, availability, cart, guest checkout, order submission, confirmation.
-- **Phase 3 — post-order:** private tracking, payment reference, reorder where supported, push notification opt-in.
+- **Phase 2 — ordering:** menu, availability, cart, guest checkout, order submission, confirmation. The first native checkout slice is now implemented on `mobile-app-foundation`: it reads the existing payment methods, collects guest details and fulfillment, submits the existing `create` action, and displays the returned reference only after a successful server response. It uses a native cryptographic 43-character token, persists retry identity and the private tracking token in SecureStore, and never marks payment as paid. Delivery initially accepts a written address; map pin selection is deferred.
+- **Phase 3 — post-order:** an initial private tracking screen and manual payment-reference submission are now implemented against the existing `track` and `payment-reference` actions. Remaining work includes full lifecycle polish, reorder, SMS preference management, and push notification opt-in.
 - **Phase 4 — release:** physical-device QA, accessibility, performance, store metadata/privacy disclosures, signed Android/iOS builds, staged rollout.
 
 ## 8. Release gates
