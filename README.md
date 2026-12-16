@@ -89,6 +89,8 @@ API handlers validate requests on the server. Do not bypass server-side price, a
 
 ## Repository guides
 - [Workflow governance and evaluation](docs/workflow-governance.md)
+- [Read-only operations agent tool foundation](docs/agent-code-mode.md)
+- [Read-only operations agent tool task brief](docs/agent-ops-tools-brief.md)
 
 - [Order editing setup](ORDER_EDITING_SETUP.md)
 - [Sentry setup](SENTRY_SETUP.md)
