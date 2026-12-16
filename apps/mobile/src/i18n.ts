@@ -31,6 +31,7 @@ export function tr(language: CustomerLanguage, english: string, amharic: string)
 
 const STATUS_LABELS: Record<string, [string, string]> = {
   received: ["Received", "ተቀብሏል"],
+  requested: ["Requested", "ተጠይቋል"],
   pending: ["Pending", "በመጠባበቅ ላይ"],
   needs_clarification: ["Needs clarification", "ተጨማሪ ማብራሪያ ያስፈልጋል"],
   accepted: ["Accepted", "ተቀባይነት አግኝቷል"],
@@ -56,5 +57,5 @@ const STATUS_LABELS: Record<string, [string, string]> = {
 export function localizedStatus(value: string, language: CustomerLanguage) {
   const known = STATUS_LABELS[value];
   if (known) return known[language === "am" ? 1 : 0];
-  return value.replace(/_/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  return value.replace(/_/g, " ");
 }
