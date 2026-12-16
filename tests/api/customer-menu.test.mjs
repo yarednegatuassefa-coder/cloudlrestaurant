@@ -38,3 +38,14 @@ test("GET /api/menu is read-only and safely cacheable", async () => {
   assert.match(source, /getCustomerMenu\(\)/);
   assert.doesNotMatch(source, /pool\.query|DATABASE_URL|payment/i);
 });
+
+
+test("customer menu attaches only explicit, item-matched restaurant photography", () => {
+  const items = new Map(getCustomerMenu().items.map((item) => [item.id, item]));
+  assert.match(items.get("food-non-fasting-dulet").imageUrl, /restaurant\\/dishes\\/dulet-240\\.webp$/);
+  assert.match(items.get("food-fasting-beyaynetu").imageUrl, /dish-beyaynetu-240\\.webp$/);
+  assert.match(items.get("food-american-special-pizza").imageUrl, /dish-special-pizza-240\\.webp$/);
+  assert.match(items.get("coffee").imageUrl, /drinks\\/coffee-240\\.webp$/);
+  assert.equal(items.get("food-non-fasting-pasta-with-meat").imageUrl, undefined);
+  assert.equal(items.get("food-american-special-burger").imageUrl, undefined);
+});
