@@ -30,9 +30,9 @@ jobs:
       - name: Check Expo dependency compatibility
         working-directory: apps/mobile
         run: npx expo install --check
+      - name: Export Android JavaScript bundle and generate route types
+        working-directory: apps/mobile
+        run: npx expo export --platform android
       - name: TypeScript
         working-directory: apps/mobile
         run: npm run typecheck
-      - name: Export Android JavaScript bundle
-        working-directory: apps/mobile
-        run: npx expo export --platform android
