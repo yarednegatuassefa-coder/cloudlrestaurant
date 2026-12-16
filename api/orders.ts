@@ -488,5 +488,5 @@ export default async function handler(req: Req, res: Res) {
     } finally { client.release(); }
   }
 
-  return reply(res, 400, { error: "Choose create, edit, track, or payment-reference." });
+  return reply(res, 400, { error: "Choose a supported order or reservation action." });
 }
