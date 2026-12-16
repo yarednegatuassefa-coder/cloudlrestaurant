@@ -10,6 +10,7 @@ test("native reservation flow uses the existing server-owned reservation action"
     read("../../apps/mobile/app/reservation.tsx"),
     read("../../api/orders.ts"),
     read("../../lib/server/reservation-validation.mjs"),
+    read("../../apps/mobile/src/i18n.ts"),
   ]);
   assert.match(client, /action: "reservation-create"/);
   assert.match(client, /requestJson<CreateReservationResponse>\("\/api\/orders"/);
@@ -24,6 +25,18 @@ test("native reservation flow uses the existing server-owned reservation action"
   assert.match(validation, /MIN_LEAD_TIME_MS/);
   assert.match(validation, /MAX_HORIZON_MS/);
   assert.match(validation, /Africa\/Addis_Ababa/);
+  assert.match(screen, /localizedMessage\(cause\.message, languageRef\.current\)/);
+  assert.match(screen, /import \{ localizedMessage, useCustomerLanguage \}/);
+  assert.match(screen, /useRef\(language\)/);
+  for (const message of [
+    "Enter your name and an Ethiopian mobile number, such as +251 9… .",
+    "Choose a valid reservation date and time.",
+    "Choose a party size between 1 and 20 guests.",
+    "Reservations must be requested at least 30 minutes ahead and no more than 60 days in advance.",
+    "Cloud L accepts table requests between 7:00 a.m. and 9:00 p.m. Addis Ababa time.",
+  ]) {
+    assert.ok(i18n.includes(JSON.stringify(message)), `missing translation key: ${message}`);
+  }
 });
 
 test("home screen exposes the table request route in both languages", async () => {
