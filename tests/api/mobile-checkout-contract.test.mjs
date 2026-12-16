@@ -16,6 +16,10 @@ test("native checkout uses the existing server-authoritative order API", async (
   assert.match(checkout, /submittingRef\.current/);
   assert.match(checkout, /previous checkout attempt may have reached Cloud L/);
   assert.match(checkout, /orderRequestStarted/);
+  assert.match(checkout, /cause\.status >= 400 && cause\.status < 500/);
+  assert.match(checkout, /cause\.code !== "idempotency_key_reused"/);
+  assert.match(client, /readonly code\?: string/);
+  assert.match(backend, /code: "idempotency_key_reused"/);
   assert.match(checkout, /getMenuAvailability\(\)/);
   assert.match(backend, /isValidTrackingToken\(trackingToken\)/);
   assert.match(backend, /catalog\.get\(String\(selection\.id/);
