@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import * as SecureStore from "expo-secure-store";
+import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { submitPaymentReference, trackOrder, type TrackedOrder } from "../src/api/cloudl";
+
+const TRACKING_PREFIX = "cloudl.order.tracking.";
+const money = (value: number) => `${value.toLocaleString("en-US")} ETB`;
+function statusLabel(value: string) { return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+
+export default function TrackingScreen() {
+  const params = useLocalSearchParams<{ reference?: string }>();
+  const reference = typeof params.reference === "string" ? params.reference : "";
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const [token, setToken] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+  const [paymentReference, setPaymentReference] = useState("");
+  const [sendingReference, setSendingReference] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async (refresh = false) => {
+    if (!reference) { setError("The order reference is missing."); setLoading(false); return; }
+    if (refresh) setRefreshing(true); else setLoading(true);
+    setError("");
+    try {
+      const savedToken = await SecureStore.getItemAsync(`${TRACKING_PREFIX}${reference}`);
+      if (!savedToken || !/^[A-Za-z0-9_-]{43}$/.test(savedToken)) {
+        throw new Error("This device does not have the private tracking key. Use the original device or contact Cloud L with your order reference.");
+      }
+      setToken(savedToken);
+      const result = await trackOrder(savedToken);
+      if (result.public_reference !== reference) throw new Error("The private tracking key does not match this order.");
+      setOrder(result);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Order tracking is temporarily unavailable.");
+    } finally { setLoading(false); setRefreshing(false); }
+  }, [reference]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const canSubmitReference = !!order && order.payment_method !== "cash"
+    && ["awaiting_transfer", "submitted"].includes(order.payment_status);
+
+  const sendPaymentReference = async () => {
+    if (!token || paymentReference.trim().length < 4 || sendingReference) return;
+    setSendingReference(true); setError(""); setNotice("");
+    try {
+      const result = await submitPaymentReference(token, paymentReference.trim());
+      setNotice(result.message);
+      setPaymentReference("");
+      await load(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We could not submit that payment reference.");
+    } finally { setSendingReference(false); }
+  };
+
+  const payment = order?.payment_destination_snapshot;
+  return (
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.header}>
+        <Pressable accessibilityRole="button" onPress={() => router.replace("/")}><Text style={styles.back}>‹  Menu</Text></Pressable>
+        <Text style={styles.headerTitle}>Order tracking</Text>
+        <Pressable accessibilityRole="button" onPress={() => void load(true)}><Text style={styles.refresh}>{refreshing ? "…" : "Refresh"}</Text></Pressable>
+      </View>
+      {loading ? <View style={styles.loading}><ActivityIndicator color="#0B3D2E" size="large" /><Text style={styles.muted}>Loading your private order…</Text></View> : (
+        <ScrollView contentContainerStyle={styles.content}>
+          {error ? <View style={styles.errorBox}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load(true)} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View> : null}
+          {order ? <>
+            <View style={styles.hero}>
+              <Text style={styles.kicker}>CLOUD L · PRIVATE ORDER</Text><Text style={styles.title}>{order.public_reference}</Text>
+              <Text style={styles.status}>{statusLabel(order.status)}</Text>
+              <Text style={styles.subtitle}>Your request is recorded. Cloud L staff will review availability and confirm the order.</Text>
+            </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Order summary</Text>
+              {order.items.map((item, index) => <View key={`${item.name}-${index}`} style={styles.line}><View style={styles.lineCopy}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.muted}>{item.quantity} × {money(item.unitPriceEtb)}</Text></View><Text style={styles.itemTotal}>{money(item.lineTotalEtb)}</Text></View>)}
+              <View style={styles.totalRow}><Text style={styles.muted}>Menu subtotal</Text><Text style={styles.total}>{money(order.subtotal_etb)}</Text></View>
+              {order.delivery_fee_etb !== null ? <View style={styles.totalRow}><Text style={styles.muted}>Delivery fee</Text><Text style={styles.total}>{money(order.delivery_fee_etb)}</Text></View> : null}
+              {order.total_etb !== null ? <View style={styles.totalRow}><Text style={styles.totalLabel}>Confirmed total</Text><Text style={styles.total}>{money(order.total_etb)}</Text></View> : <Text style={styles.helper}>Final total will appear after staff confirms any delivery charge.</Text>}
+            </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Fulfillment and payment</Text>
+              <Text style={styles.detailLabel}>Fulfillment</Text><Text style={styles.detailValue}>{statusLabel(order.fulfillment)}</Text>
+              <Text style={styles.detailLabel}>Payment preference</Text><Text style={styles.detailValue}>{payment?.label ?? order.payment_method}</Text>
+              <Text style={styles.detailLabel}>Payment status</Text><Text style={styles.detailValue}>{statusLabel(order.payment_status)}</Text>
+              {payment?.payment_type === "manual_transfer" && order.payment_status !== "unpaid" ? <>
+                <Text style={styles.paymentTitle}>Payment instructions</Text>
+                {payment.bank_name ? <Text style={styles.detailValue}>Bank: {payment.bank_name}</Text> : null}
+                {payment.recipient_name ? <Text style={styles.detailValue}>Account name: {payment.recipient_name}</Text> : null}
+                {payment.account_number ? <Text style={styles.detailValue}>Account number: {payment.account_number}</Text> : null}
+                {payment.phone_number ? <Text style={styles.detailValue}>Phone: {payment.phone_number}</Text> : null}
+                {payment.merchant_id ? <Text style={styles.detailValue}>Merchant ID: {payment.merchant_id}</Text> : null}
+                {payment.instructions ? <Text style={styles.helper}>{payment.instructions}</Text> : null}
+              </> : null}
+              {canSubmitReference ? <>
+                <Text style={styles.paymentTitle}>Submit transfer reference</Text>
+                <TextInput value={paymentReference} onChangeText={setPaymentReference} placeholder="Transaction reference or receipt ID" maxLength={100} autoCapitalize="characters" style={styles.input} />
+                <Pressable accessibilityRole="button" disabled={sendingReference || paymentReference.trim().length < 4} onPress={() => void sendPaymentReference()} style={[styles.submit, (sendingReference || paymentReference.trim().length < 4) && styles.disabled]}>{sendingReference ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitText}>Submit reference</Text>}</Pressable>
+                <Text style={styles.helper}>Submitting a reference does not confirm payment. Cloud L staff must verify the transfer.</Text>
+              </> : null}
+            </View>
+            {order.events.length ? <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Order updates</Text>
+              {order.events.map((event, index) => <View key={`${event.at}-${index}`} style={styles.event}><View style={styles.eventDot} /><View style={styles.eventCopy}><Text style={styles.eventStatus}>{statusLabel(event.status)}</Text><Text style={styles.helper}>{event.message}</Text><Text style={styles.eventDate}>{new Date(event.at).toLocaleString()}</Text></View></View>)}
+            </View> : null}
+            {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+          </> : null}
+          <Text style={styles.privacy}>This page uses a private tracking key stored securely on this device. Your public order reference alone cannot open these details.</Text>
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#F6F4EE" },
+  header: { minHeight: 62, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#0B3D2E" },
+  back: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  headerTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  refresh: { color: "#D9E6DE", fontSize: 12, fontWeight: "700" },
+  content: { padding: 18, paddingBottom: 42, gap: 14 },
+  hero: { backgroundColor: "#0B3D2E", borderRadius: 20, padding: 20 },
+  kicker: { color: "#B8D0C1", fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
+  title: { color: "#FFFFFF", fontSize: 23, fontWeight: "900", marginTop: 9 },
+  status: { alignSelf: "flex-start", color: "#0B3D2E", backgroundColor: "#DCEBE0", borderRadius: 20, overflow: "hidden", paddingHorizontal: 12, paddingVertical: 6, fontSize: 11, fontWeight: "900", marginTop: 12 },
+  subtitle: { color: "#D9E6DE", fontSize: 11, lineHeight: 17, marginTop: 10 },
+  section: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E7E9E2", padding: 16, gap: 10 },
+  sectionTitle: { color: "#172B22", fontSize: 16, fontWeight: "800", marginBottom: 3 },
+  line: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#EEF0EA" },
+  lineCopy: { flex: 1, gap: 3 },
+  itemName: { color: "#25382D", fontSize: 12, fontWeight: "700" },
+  itemTotal: { color: "#0B3D2E", fontSize: 12, fontWeight: "800" },
+  muted: { color: "#7A867E", fontSize: 10, lineHeight: 15 },
+  totalRow: { flexDirection: "row", justifyContent: "space-between", paddingTop: 5 },
+  totalLabel: { color: "#263A2E", fontSize: 12, fontWeight: "800" },
+  total: { color: "#0B3D2E", fontSize: 13, fontWeight: "900" },
+  helper: { color: "#7A867E", fontSize: 10, lineHeight: 16 },
+  detailLabel: { color: "#7A867E", fontSize: 10, fontWeight: "700", marginTop: 4 },
+  detailValue: { color: "#263A2E", fontSize: 12, fontWeight: "700" },
+  paymentTitle: { color: "#0B3D2E", fontSize: 12, fontWeight: "900", marginTop: 8 },
+  input: { minHeight: 46, borderWidth: 1, borderColor: "#DCE2DB", borderRadius: 11, paddingHorizontal: 12, color: "#1B2F24", fontSize: 13 },
+  submit: { minHeight: 46, borderRadius: 12, backgroundColor: "#0B3D2E", alignItems: "center", justifyContent: "center" },
+  disabled: { opacity: 0.45 },
+  submitText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
+  event: { flexDirection: "row", gap: 10, paddingVertical: 7 },
+  eventDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#0B3D2E", marginTop: 4 },
+  eventCopy: { flex: 1, gap: 3 },
+  eventStatus: { color: "#263A2E", fontSize: 11, fontWeight: "800" },
+  eventDate: { color: "#9AA39C", fontSize: 9, marginTop: 2 },
+  errorBox: { backgroundColor: "#FFF0EC", borderRadius: 12, padding: 13, gap: 8 },
+  error: { color: "#9D4035", fontSize: 12, lineHeight: 18 },
+  retry: { alignSelf: "flex-start", backgroundColor: "#0B3D2E", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
+  retryText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  notice: { color: "#0B3D2E", backgroundColor: "#E5F0E7", borderRadius: 10, padding: 12, fontSize: 11 },
+  privacy: { color: "#7A867E", fontSize: 9, lineHeight: 15, textAlign: "center", paddingHorizontal: 8 },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
+});
