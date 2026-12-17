@@ -341,7 +341,7 @@ export default async function handler(req: Req, res: Res) {
     if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return reply(res, 400, { error: "Tracking link is not valid." });
     if (action === "push-register") {
       const expoPushToken = typeof body.expoPushToken === "string" ? body.expoPushToken : "";
-      if (!/^(ExponentPushToken|ExpoPushToken)\\[[A-Za-z0-9._-]{8,220}\\]$/.test(expoPushToken)) {
+      if (!/^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9._-]{8,220}\]$/.test(expoPushToken)) {
         return reply(res, 400, { error: "The device notification token is not valid." });
       }
       const found = await pool.query("SELECT id FROM public.orders WHERE tracking_token_hash=$1", [tokenHash(token)]);
