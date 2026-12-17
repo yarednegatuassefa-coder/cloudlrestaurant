@@ -112,7 +112,7 @@ export async function getPaymentMethods() {
   const result = await requestJson<{ methods: PaymentMethod[] }>("/api/payment-methods");
   return result.methods.filter((method) => method && typeof method.id === "string" && typeof method.label === "string" && (method.payment_type === "cash" || method.payment_type === "manual_transfer"));
 }
-export function createOrder(payload: CreateOrderPayload) {
+export function registerPushToken(token: string, expoPushToken: string) {\n  return requestJson<{ registered: boolean }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "push-register", token, expoPushToken }) });\n}\n\nexport function revokePushToken(token: string) {\n  return requestJson<{ revoked: boolean }>("/api/orders", { method: "POST", body: JSON.stringify({ action: "push-revoke", token }) });\n}\n\nexport function createOrder(payload: CreateOrderPayload) {
   return requestJson<CreateOrderResponse>("/api/orders", { method: "POST", body: JSON.stringify(payload) });
 }
 export async function trackOrder(token: string) {
