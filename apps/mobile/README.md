@@ -26,7 +26,9 @@ Use Expo Go only if the installed client supports this SDK; otherwise create a d
 - Guest checkout using the existing order-creation API, with pickup, map-pin plus written-address delivery, and dine-in options.
 - Enabled payment-method retrieval; manual transfer instructions are shown only when returned by the private tracking API after the order reaches an eligible staff-controlled state.
 - Cryptographically generated 43-character tracking tokens stored with Expo SecureStore, retry idempotency, private order tracking with automatic foreground refresh for active orders, and manual payment-reference submission.
-- Adding items and submitting checkout are blocked when live availability cannot be verified.\n- Delivery checkout includes an OpenStreetMap pin picker; coordinates are sent through the existing server-side delivery-zone validation. Written address, landmark and directions remain required.\n- Customers can explicitly opt in to order-status push notifications. Device tokens are registered only against the order private tracking token, and staff status transitions send Expo push messages when a token is active.
+- Adding items and submitting checkout are blocked when live availability cannot be verified.
+- Delivery checkout includes an OpenStreetMap pin picker; coordinates are sent through the existing server-side delivery-zone validation. Written address, landmark and directions remain required.
+- Customers can explicitly opt in to order-status push notifications. Device tokens are registered only against the order private tracking token, and staff status transitions send Expo push messages when a token is active.
 
 ## Not implemented yet
 
