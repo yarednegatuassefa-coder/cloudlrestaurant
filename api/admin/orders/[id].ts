@@ -2,6 +2,7 @@ import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes }
 import { enqueueNotification, enqueueSms } from "../../../lib/server/notifications.mjs";
 import { dispatchSmsOutbox } from "../../../lib/server/dispatch-sms.mjs";
 import { shouldSendTransactionalStatusSms } from "../../../lib/server/notification-policy.mjs";
+import { dispatchExpoOrderUpdate } from "../../../lib/server/expo-push.mjs";
 
 const transitions: Record<string, string[]> = {
   received: ["confirmed", "needs_clarification", "declined", "cancelled"],
@@ -146,6 +147,7 @@ export default async function handler(req: RouteReq, res: ApiRes) {
     if (order.wants_sms_updates && shouldSendTransactionalStatusSms(next) && process.env.SMS_PROVIDER === "uplink" && process.env.UPLINK_SMS_ENABLED === "true") {
       await dispatchSmsOutbox(pool, 1, "status:" + orderId + ":" + next).catch((error) => console.error("sms_immediate_dispatch_failed", error instanceof Error ? error.message : "unknown"));
     }
+    await dispatchExpoOrderUpdate(pool, orderId, order.public_reference, next, message).catch((error) => console.error("expo_push_dispatch_failed", error instanceof Error ? error.message : "unknown"));
     return res.status(200).json({ status: next, totalEtb: total, deliveryFeeEtb: deliveryFee, estimatedReadyAt: eta });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
