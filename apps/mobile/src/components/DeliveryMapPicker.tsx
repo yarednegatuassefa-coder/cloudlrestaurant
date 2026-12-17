@@ -9,7 +9,7 @@ type Props = {
   language: "en" | "am";
 };
 
-const html = (latitude: number | null, longitude: number | null, language: "en" | "am") => {
+const html = (latitude: number | null, longitude: number | null) => {
   const lat = latitude ?? 9.03;
   const lng = longitude ?? 38.74;
   const initial = latitude !== null && longitude !== null
@@ -26,7 +26,7 @@ ${initial}
 };
 
 export function DeliveryMapPicker({ latitude, longitude, onSelect, language }: Props) {
-  const source = useMemo(() => ({ html: html(latitude, longitude, language) }), [latitude, longitude, language]);
+  const source = useMemo(() => ({ html: html(latitude, longitude) }), [latitude, longitude]);
   const onMessage = (event: WebViewMessageEvent) => {
     try {
       const value = JSON.parse(event.nativeEvent.data) as { latitude?: unknown; longitude?: unknown };
