@@ -13,7 +13,6 @@
       [
         "expo-notifications",
         {
-          "icon": "../../public/icons/cloudl-icon-512.png",
           "color": "#0B3D2E"
         }
       ]
