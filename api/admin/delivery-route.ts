@@ -11,12 +11,6 @@ const DISPATCH_ORIGIN: [number, number] = [9.0323875, 38.774515625];
 const PILOT_BOUNDS = { south: 8.75, west: 38.55, north: 9.2, east: 39.05 };
 const MAX_ROUTE_CELLS = 12;
 
-type RouteAnalyticsReq = RouteRequest;
-
-export const config = { maxDuration: 60 };
-
-
-
 async function handleRouteAnalytics(req: RouteAnalyticsReq, res: ApiRes) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
