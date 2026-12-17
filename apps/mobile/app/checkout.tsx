@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Tex
 import { CloudLApiError, createOrder, getMenu, getMenuAvailability, getPaymentMethods, type CreateOrderPayload, type Fulfillment, type MenuItem, type PaymentMethod } from "../src/api/cloudl";
 import { createTrackingToken } from "../src/security/tracking-token";
 import { rememberOrder } from "../src/security/order-history";
-import { localizedMessage, tr, useCustomerLanguage } from "../src/i18n";
+import { localizedMessage, tr, useCustomerLanguage } from "../src/i18n";\nimport { DeliveryMapPicker } from "../src/components/DeliveryMapPicker";\nimport { enableOrderPush } from "../src/notifications/push";
 
 type CartLine = { id: string; quantity: number };
 type PendingCheckout = { fingerprint: string; token: string };
@@ -44,7 +44,7 @@ export default function CheckoutScreen() {
   const [fulfillment, setFulfillment] = useState<Fulfillment>("pickup");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryLandmark, setDeliveryLandmark] = useState("");
-  const [deliveryNotes, setDeliveryNotes] = useState("");
+  const [deliveryNotes, setDeliveryNotes] = useState("");\n  const [deliveryLatitude, setDeliveryLatitude] = useState<number | null>(null);\n  const [deliveryLongitude, setDeliveryLongitude] = useState<number | null>(null);\n  const [wantsPushUpdates, setWantsPushUpdates] = useState(false);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [guestCount, setGuestCount] = useState("");
   const [tableNumber, setTableNumber] = useState("");
@@ -92,7 +92,7 @@ export default function CheckoutScreen() {
     if (customerName.trim().length < 2) { setError(tx("Enter your name.", "ስምዎን ያስገቡ።")); return; }
     const normalizedPhone = customerPhone.replace(/[\s().-]/g, "");
     if (!/^((\+251|251)?9\d{8}|09\d{8})$/.test(normalizedPhone)) { setError(tx("Enter a valid Ethiopian mobile number, such as +251 9… or 09…", "ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ፤ ለምሳሌ +251 9… ወይም 09…")); return; }
-    if (fulfillment === "delivery" && deliveryAddress.trim().length < 5) { setError(tx("Enter the delivery area, street and building or house details.", "የማድረሻ አካባቢ፣ መንገድ እና የህንፃ ወይም የቤት ዝርዝር ያስገቡ።")); return; }
+    if (fulfillment === "delivery" && deliveryAddress.trim().length < 5) { setError(tx("Enter the delivery area, street and building or house details.", "የማድረሻ አካባቢ፣ መንገድ እና የህንፃ ወይም የቤት ዝርዝር ያስገቡ።")); return; }\n    if (fulfillment === "delivery" && (deliveryLatitude === null || deliveryLongitude === null)) { setError(tx("Select your delivery point on the map.", "በካርታው ላይ የማድረሻ ቦታዎን ይምረጡ።")); return; }
     const guests = guestCount.trim() ? Number(guestCount) : null;
     if (fulfillment === "dine_in" && guests !== null && (!Number.isInteger(guests) || guests < 1 || guests > 40)) {
       setError(tx("Guest count must be a whole number from 1 to 40.", "የእንግዶች ብዛት ከ1 እስከ 40 ያለ ሙሉ ቁጥር መሆን አለበት።")); return;
@@ -149,7 +149,7 @@ export default function CheckoutScreen() {
       }
       orderRequestStarted = true;
       const result = await createOrder({ ...payloadWithoutToken, trackingToken: pending.token } satisfies CreateOrderPayload);
-      await rememberOrder(result.reference, pending.token);
+      await rememberOrder(result.reference, pending.token);\n      if (wantsPushUpdates) {\n        try { await enableOrderPush(pending.token); }\n        catch { /* Order creation is authoritative; push setup can be retried later. */ }\n      }
       await SecureStore.setItemAsync("cloudl.cart.clear-on-focus", "1");
       await SecureStore.deleteItemAsync(PENDING_KEY);
       router.replace({ pathname: "/tracking", params: { reference: result.reference } });
@@ -199,7 +199,7 @@ export default function CheckoutScreen() {
               <Text style={styles.label}>{tx("Delivery address", "የማድረሻ አድራሻ")}</Text><TextInput value={deliveryAddress} onChangeText={setDeliveryAddress} placeholder={tx("Area, street, building or house number", "አካባቢ፣ መንገድ፣ የህንፃ ወይም የቤት ቁጥር")} autoComplete="street-address" maxLength={400} style={styles.input} />
               <Text style={styles.label}>{tx("Landmark (optional)", "መለያ ቦታ (አማራጭ)")}</Text><TextInput value={deliveryLandmark} onChangeText={setDeliveryLandmark} placeholder={tx("Nearby place or building", "በአቅራቢያ ያለ ቦታ ወይም ህንፃ")} maxLength={200} style={styles.input} />
               <Text style={styles.label}>{tx("Delivery notes (optional)", "የማድረሻ ማስታወሻ (አማራጭ)")}</Text><TextInput value={deliveryNotes} onChangeText={setDeliveryNotes} placeholder={tx("Gate, floor or directions", "በር፣ ፎቅ ወይም መንገድ መግለጫ")} multiline maxLength={500} style={[styles.input, styles.multiline]} />
-              <Text style={styles.helper}>{tx("This first mobile release accepts a written address. Staff confirms delivery coverage and fee. Map-pin selection is a later enhancement.", "ይህ የመጀመሪያ የሞባይል ስሪት በጽሑፍ የተጻፈ አድራሻ ይቀበላል። ሰራተኞች የማድረሻ አካባቢንና ክፍያን ያረጋግጣሉ። በካርታ ላይ መምረጥ በኋላ ይጨመራል።")}</Text>
+              <Text style={styles.label}>{tx("Choose delivery location", "የማድረሻ ቦታ ይምረጡ")}</Text><DeliveryMapPicker latitude={deliveryLatitude} longitude={deliveryLongitude} onSelect={(lat, lng) => { setDeliveryLatitude(lat); setDeliveryLongitude(lng); }} language={language} /><Text style={styles.helper}>{tx("Map coordinates are shared with Cloud L staff only to fulfil this delivery. Staff still confirms delivery coverage and the final fee.", "የካርታ መጋጠሚያዎች ይህንን ማድረስ ለማከናወን ብቻ ለ Cloud L ሰራተኞች ይጋራሉ። ሰራተኞች የማድረሻ አካባቢንና የመጨረሻ ክፍያን አሁንም ያረጋግጣሉ።")}</Text>
             </> : null}
             {fulfillment === "dine_in" ? <>
               <Text style={styles.label}>{tx("Number of guests (optional)", "የእንግዶች ብዛት (አማራጭ)")}</Text><TextInput value={guestCount} onChangeText={setGuestCount} keyboardType="number-pad" placeholder="1–40" maxLength={2} style={styles.input} />
@@ -217,7 +217,7 @@ export default function CheckoutScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{tx("Updates (optional)", "ማሳወቂያዎች (አማራጭ)")}</Text>
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsWhatsAppUpdates }} onPress={() => setWantsWhatsAppUpdates(!wantsWhatsAppUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsWhatsAppUpdates && styles.checkboxOn]}>{wantsWhatsAppUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("I’d like order updates by WhatsApp. Staff will send these manually.", "ስለዚህ ትዕዛዝ በWhatsApp ማሳወቂያ እፈልጋለሁ። ሰራተኞች በእጅ ይልካሉ።")}</Text></Pressable>
-            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsUpdates }} onPress={() => setWantsSmsUpdates(!wantsSmsUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsUpdates && styles.checkboxOn]}>{wantsSmsUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("I agree to SMS messages about this order. Standard SMS charges may apply.", "ስለዚህ ትዕዛዝ SMS መልዕክቶችን ለመቀበል እስማማለሁ። መደበኛ የSMS ክፍያ ሊኖር ይችላል።")}</Text></Pressable>
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsPushUpdates }} onPress={() => setWantsPushUpdates(!wantsPushUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsPushUpdates && styles.checkboxOn]}>{wantsPushUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("I agree to receive push notifications about this order on this device. I can disable them later.", "በዚህ መሣሪያ ላይ ስለዚህ ትዕዛዝ የሚመጡ ማሳወቂያዎችን ለመቀበል እስማማለሁ። በኋላ ማቦዘን እችላለሁ።")}</Text></Pressable>\n            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsUpdates }} onPress={() => setWantsSmsUpdates(!wantsSmsUpdates)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsUpdates && styles.checkboxOn]}>{wantsSmsUpdates ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("I agree to SMS messages about this order. Standard SMS charges may apply.", "ስለዚህ ትዕዛዝ SMS መልዕክቶችን ለመቀበል እስማማለሁ። መደበኛ የSMS ክፍያ ሊኖር ይችላል።")}</Text></Pressable>
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wantsSmsMarketing }} onPress={() => setWantsSmsMarketing(!wantsSmsMarketing)} style={styles.checkRow}><View style={[styles.checkbox, wantsSmsMarketing && styles.checkboxOn]}>{wantsSmsMarketing ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={styles.checkText}>{tx("Separately, I agree to occasional offers and marketing by SMS. I can opt out at any time.", "በተለየ ሁኔታ፣ አልፎ አልፎ የሽያጭ ቅናሽና የማስታወቂያ SMS ለመቀበል እስማማለሁ። በማንኛውም ጊዜ መተው እችላለሁ።")}</Text></Pressable>
           </View>
           {error ? <View style={styles.errorBox}><Text style={styles.error}>{error}</Text></View> : null}
