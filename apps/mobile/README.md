@@ -30,10 +30,13 @@ Use Expo Go only if the installed client supports this SDK; otherwise create a d
 - Delivery checkout includes an OpenStreetMap pin picker; coordinates are sent through the existing server-side delivery-zone validation. Written address, landmark and directions remain required.
 - Customers can explicitly opt in to order-status push notifications. Device tokens are registered only against the order private tracking token, and staff status transitions send Expo push messages when a token is active.
 
-## Not implemented yet
+## External setup and remaining push release gates
 
-- Map-pin delivery location selection (written address is supported in this slice).
-- Native push notifications (not implemented).
+- The Cloud L publisher must link the app to its Expo/EAS project (`npx eas-cli init`) before push-token registration can work.
+- Android push delivery requires Firebase Cloud Messaging credentials configured in the Cloud L EAS project. iOS requires the Cloud L Apple push credentials.
+- The app requests notification permission only after an order is successfully created and only when the customer explicitly opted in. If EAS project configuration or device permission is missing, the order still succeeds and push registration is skipped.
+- Push sending is best-effort through Expo Push Service; delivery receipts/retry queue and customer-facing push opt-out controls are not yet implemented.
+- Map tiles require an internet connection. OpenStreetMap attribution is shown by the map provider. Device GPS auto-centering is not included; customers place and adjust the pin manually.
 - Offline order submission (not planned).
 - Transactional SMS remains dependent on the configured provider and customer consent.
 - ArifPay (merchant approval and official integration details are still pending).
