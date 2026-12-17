@@ -336,6 +336,31 @@ export default async function handler(req: Req, res: Res) {
     } finally { client.release(); }
   }
 
+  if (action === "push-register" || action === "push-revoke") {
+    const token = typeof body.token === "string" ? body.token : "";
+    if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return reply(res, 400, { error: "Tracking link is not valid." });
+    if (action === "push-register") {
+      const expoPushToken = typeof body.expoPushToken === "string" ? body.expoPushToken : "";
+      if (!/^(ExponentPushToken|ExpoPushToken)\\[[A-Za-z0-9._-]{8,220}\\]$/.test(expoPushToken)) {
+        return reply(res, 400, { error: "The device notification token is not valid." });
+      }
+      const found = await pool.query("SELECT id FROM public.orders WHERE tracking_token_hash=$1", [tokenHash(token)]);
+      if (!found.rowCount) return reply(res, 404, { error: "We could not find that order." });
+      await pool.query(
+        "INSERT INTO public.customer_push_tokens (order_id, expo_push_token, is_active, consented_at, revoked_at, updated_at) VALUES ($1,$2,true,now(),null,now()) ON CONFLICT (order_id, expo_push_token) DO UPDATE SET is_active=true, consented_at=now(), revoked_at=null, updated_at=now()",
+        [found.rows[0].id, expoPushToken],
+      );
+      return reply(res, 200, { registered: true });
+    }
+    const found = await pool.query("SELECT id FROM public.orders WHERE tracking_token_hash=$1", [tokenHash(token)]);
+    if (!found.rowCount) return reply(res, 404, { error: "We could not find that order." });
+    await pool.query(
+      "UPDATE public.customer_push_tokens SET is_active=false, revoked_at=now(), updated_at=now() WHERE order_id=$1",
+      [found.rows[0].id],
+    );
+    return reply(res, 200, { revoked: true });
+  }
+
   if (action === "track") {
     const token = typeof body.token === "string" ? body.token : "";
     if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return reply(res, 400, { error: "Tracking link is not valid." });
