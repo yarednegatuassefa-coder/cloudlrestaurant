@@ -49,8 +49,8 @@ jobs:
         env:
           PGPASSWORD: cloudl_test
         run: |
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/008_order_create_idempotency.sql
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/008_order_create_idempotency.sql
+          cat db/migrations/008_order_create_idempotency.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
+          cat db/migrations/008_order_create_idempotency.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
       - name: Verify column, constraint, and migration record
         env:
           PGPASSWORD: cloudl_test
@@ -70,8 +70,8 @@ jobs:
         env:
           PGPASSWORD: cloudl_test
         run: |
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/009_sms_notification_outbox.sql
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/009_sms_notification_outbox.sql
+          cat db/migrations/009_sms_notification_outbox.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
+          cat db/migrations/009_sms_notification_outbox.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
       - name: Verify notification schema, consent ledger, and feedback storage
         env:
           PGPASSWORD: cloudl_test
@@ -83,14 +83,14 @@ jobs:
         env:
           PGPASSWORD: cloudl_test
         run: |
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/010_reservation_requests.sql
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/010_reservation_requests.sql
+          cat db/migrations/010_reservation_requests.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
+          cat db/migrations/010_reservation_requests.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
       - name: Apply customer push notification migration twice
         env:
           PGPASSWORD: cloudl_test
         run: |
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/011_customer_push_notifications.sql
-          docker exec -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f db/migrations/011_customer_push_notifications.sql
+          cat db/migrations/011_customer_push_notifications.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
+          cat db/migrations/011_customer_push_notifications.sql | docker exec -i -e PGPASSWORD=cloudl_test "$PG_CONTAINER" psql -U postgres -d cloudl_test -v ON_ERROR_STOP=1 -f -
       - name: Verify customer push token schema and migration record
         env:
           PGPASSWORD: cloudl_test
