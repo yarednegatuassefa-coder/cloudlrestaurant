@@ -1,6 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { Text, View, StyleSheet } from "react-native";
-import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import WebView, { type WebViewMessageEvent } from "react-native-webview";
 
 type Props = {
   latitude: number | null;
@@ -15,7 +15,6 @@ const html = (latitude: number | null, longitude: number | null, language: "en" 
   const initial = latitude !== null && longitude !== null
     ? `L.marker([${lat},${lng}],{draggable:true}).addTo(map).on('dragend',e=>send(e.target.getLatLng()));`
     : "";
-  const prompt = language === "am" ? "በካርታው ላይ የማድረሻ ቦታዎን ይንኩ።" : "Tap the map to place your delivery pin. Drag it to adjust.";
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>html,body,#map{height:100%;margin:0} .leaflet-control-attribution{font-size:9px}</style></head><body><div id="map"></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const map=L.map('map').setView([${lat},${lng}],${latitude===null?12:16});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
@@ -27,7 +26,6 @@ ${initial}
 };
 
 export function DeliveryMapPicker({ latitude, longitude, onSelect, language }: Props) {
-  const web = useRef<WebView>(null);
   const source = useMemo(() => ({ html: html(latitude, longitude, language) }), [latitude, longitude, language]);
   const onMessage = (event: WebViewMessageEvent) => {
     try {
@@ -42,7 +40,7 @@ export function DeliveryMapPicker({ latitude, longitude, onSelect, language }: P
   };
   return <View style={styles.wrap}>
     <Text style={styles.hint}>{language === "am" ? "በካርታው ላይ የማድረሻ ቦታዎን ይምረጡ። ትክክለኛውን ቦታ ለማስተካከል ፒኑን ይጎትቱ።" : "Choose your delivery point on the map. Drag the pin to refine the location."}</Text>
-    <WebView ref={web} originWhitelist={["*"]} source={source} onMessage={onMessage} javaScriptEnabled domStorageEnabled style={styles.map} />
+    <WebView originWhitelist={["about:blank"]} source={source} onMessage={onMessage} javaScriptEnabled domStorageEnabled style={styles.map} />
     <Text style={styles.coordinates}>{latitude !== null && longitude !== null ? `${latitude.toFixed(6)}, ${longitude.toFixed(6)}` : (language === "am" ? "እስካሁን ቦታ አልተመረጠም" : "No map location selected yet")}</Text>
   </View>;
 }
