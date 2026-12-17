@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "cloudlrestaurant",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-17",
   "features": [
     {
       "id": "C2O-CLOUDL-001",
@@ -194,6 +194,66 @@
       "owner_approval_required": true,
       "evidence": [],
       "notes": "Provider-neutral safety gate only. No Nano Banana SDK, external image call, image upload, generated output, logo edit, production change or deployment."
+    },
+    {
+      "id": "MOB-RES-VALIDATION-001",
+      "title": "Native reservation input validation accepts valid Ethiopian phone numbers and strict date/time formats",
+      "status": "verified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Valid Ethiopian mobile formats +2519XXXXXXXX, 2519XXXXXXXX, 09XXXXXXXX and 9XXXXXXXX pass client validation",
+        "Invalid mobile numbers are rejected before API submission",
+        "Reservation date must use YYYY-MM-DD and time must use valid 24-hour HH:MM",
+        "Server-side reservation validation remains authoritative for lead time, booking horizon and opening hours",
+        "Server validation errors and network failures are displayed in Amharic when Amharic is selected"
+      ],
+      "verification": [
+        "node --test tests/api/mobile-reservation-contract.test.mjs",
+        "npm run harness:check",
+        "apps/mobile npm run typecheck",
+        "Regression assertions cover localized server-side reservation validation messages"
+      ],
+      "risk": "medium",
+      "owner_approval_required": false,
+      "evidence": [
+        "PR #77 commit fb888194133d291e79e79b6ecc564bcd29334c19.",
+        "CloudL Harness CI passed: harness preflight, lint, API tests (102/102), and production build.",
+        "Cloud L Customer Mobile App CI passed: Expo dependency compatibility, Android JavaScript bundle export, and TypeScript.",
+        "Architecture Quality, Release Controls CI, Review governance, and Trusted review policy/diff hygiene passed.",
+        "Playwright E2E passed 31 tests; database migration smoke test and PWA installability/offline privacy smoke test passed."
+      ],
+      "notes": "Verified in CI. All seven PR workflows passed; physical Android device QA and signed release build remain separate release gates."
+    },
+    {
+      "id": "CLOUDL-AGENT-TOOLS-001",
+      "title": "Authenticated, bounded, aggregate-only staff operations tool registry",
+      "status": "verified",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Tool discovery and invocation both require a valid staff session",
+        "Only explicitly allowlisted read-only tools can be invoked",
+        "Order, reservation and delivery tools return bounded aggregate counts only",
+        "No customer names, phones, addresses, notes, tracking tokens, payment references or exact coordinates are returned",
+        "Tool queries use fixed SQL, explicit time windows and row limits",
+        "No external model provider, general-purpose agent runtime, writes or production data export is connected"
+      ],
+      "verification": [
+        "node --test tests/api/agent-tools-contract.test.mjs",
+        "npm run test:api",
+        "npm run harness:check",
+        "npm run architecture:check",
+        "npm run build"
+      ],
+      "risk": "medium",
+      "owner_approval_required": false,
+      "evidence": [
+        "PR #77 commit fb888194133d291e79e79b6ecc564bcd29334c19.",
+        "CloudL Harness CI passed: harness preflight, lint, API tests (106/106), and production build.",
+        "Cloud L Customer Mobile App CI passed: Expo compatibility, Android JavaScript bundle export, and TypeScript.",
+        "Architecture Quality, Release Controls CI, Review governance, and Trusted review policy/diff hygiene passed.",
+        "Playwright E2E passed 31 tests; database migration smoke test and PWA installability/offline privacy smoke test passed."
+      ],
+      "notes": "Read-only tool registry and aggregate-only tool modules verified in CI. This is not a deployed model/agent runtime. All results remain staff-authenticated; no customer-level data or write action is exposed."
     }
   ]
 }

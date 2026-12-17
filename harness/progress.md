@@ -147,3 +147,43 @@
 - **Boundaries:** No Nano Banana SDK, external image call, upload, generated image, logo modification, public campaign, production change or deployment.
 - **Verification:** Pending GitHub Actions on the PR. The checker is deterministic and uses Git's blob hash against the pinned source manifest.
 - **Next action:** Review the diff and CI. If green, merge the protection gate. Then continue to the Palma supplier-call/quotation transcription workflow; provider integration still requires explicit approval.
+
+
+## 2026-12-17 — MOB-RES-VALIDATION-001
+- **Objective:** Repair the native table-reservation form rejecting valid Ethiopian mobile numbers and correctly formatted date/time values.
+- **Branch:** \`fix/mobile-reservation-input-validation\`.
+- **Changed:** Corrected over-escaped phone, date and time regex literals in \`apps/mobile/app/reservation.tsx\`. Added contract regression coverage that extracts the actual patterns from the screen source and tests valid/invalid Ethiopian mobile formats and strict date/time examples. Updated the feature ledger with CI-pending status.
+- **Safeguards:** Backend reservation validation remains authoritative for valid calendar/time values, party size, lead time, booking horizon and Addis Ababa opening hours. No live reservation, customer data, database, provider, deployment or production system was used.
+- **Verification:** Pending PR CI; local runtime is not available through the connected repository workflow.
+- **Next action:** Inspect CI and fix any failures. Physical Android tablet acceptance remains required before release.
+
+- **Follow-up:** The reservation screen now translates known server validation and network errors using the current selected language, including date/time, party-size, booking-window and opening-hour rejections. Added regression assertions for the bilingual error contract.
+
+- **CI coverage correction:** The active mobile feature branch was not included in the root Harness CI and Playwright PR target filters, so the reservation contract test and full API/E2E suite were not triggered for this nested PR. Added \`mobile-app-foundation\` to those PR branch filters on the parent mobile feature branch (part of PR #77). A fresh run is required to verify the targeted test and full suite.
+
+
+## 2026-12-17 — MOB-RES-VALIDATION-001 VERIFIED
+- **Integrated branch / PR:** \`mobile-app-foundation\`, PR #77. The standalone follow-up PR #79 was closed after its changes were folded into the main mobile-app PR.
+- **Latest commit:** \`9eb26930f8edb4ea39704938ec545e5138fd0a6c\`.
+- **Changed:** Fixed over-escaped phone/date/time regexes, added source-derived regression tests, localized server-side reservation validation and network errors in Amharic, and expanded CI branch filters for the mobile feature branch.
+- **Verification:** All seven PR workflows passed. CloudL Harness CI passed harness preflight, lint, API tests **102/102**, and production build. Mobile CI passed Expo compatibility, Android bundle export and TypeScript. Architecture Quality, Release Controls, Review governance, Trusted review policy/diff hygiene, and database migration smoke tests passed. Playwright passed **30 tests**, with one unrelated staff-board guest-count test reported flaky but passing on retry. PWA installability/offline privacy smoke test passed.
+- **Safeguards:** No live reservation, production data, migration, payment-provider integration, merge or deployment was performed.
+- **Remaining release gates:** Physical Android tablet QA, signed Android build, publisher identity confirmation and store-readiness review.
+
+
+## 2026-12-17 — CLOUDL-AGENT-TOOLS-001
+- **Objective:** Establish a narrow read-only tool surface for future Cloud L staff operations agents, using progressive discovery and deterministic server-side aggregation.
+- **Branch:** \`mobile-app-foundation\` (PR #77).
+- **Changed:** Expanded \`api/admin/agent-tools.ts\` to an explicit staff-authenticated allowlist; retained \`menu.unavailable_items\`; added \`orders.queue_summary\`, \`reservations.upcoming_summary\` and \`delivery.coverage_summary\` as fixed-SQL, bounded aggregate tools. Added source-contract tests and \`docs/agent-ops-tools-brief.md\`.
+- **Data minimization:** Order/reservation counts only; delivery reports whether a pin exists, never coordinates or addresses. No names, phone numbers, order items, notes, tracking tokens or payment references. No arbitrary tool arguments or SQL.
+- **Authority boundary:** All tools are read-only. No LLM/provider, orchestration runtime, scheduled job, UI, write action, customer communication, production data export, migration, deployment or external data transfer was added.
+- **Verification:** Pending CI on PR #77.
+- **Next action:** Verify static, API, architecture and build checks; then design a synthetic-only multi-step operations evaluation before considering any model connection.
+
+
+## 2026-12-17 — CLOUDL-AGENT-TOOLS-001 VERIFIED
+- **Commit:** \`fb888194133d291e79e79b6ecc564bcd29334c19\`, PR #77.
+- **Verification:** All seven CI workflows passed. CloudL Harness CI passed preflight, lint, API tests **106/106** and production build. Cloud L Customer Mobile App passed Expo compatibility, Android bundle export and TypeScript. Architecture Quality, Release Controls CI, Review governance, and Trusted review policy/diff hygiene passed. Playwright E2E passed **31 tests**; database migration smoke test and PWA installability/offline privacy smoke test passed.
+- **What this proves:** The explicit staff-authenticated tool registry, fixed SQL modules, aggregate output shaping, TypeScript build and source-contract tests pass the configured CI suite.
+- **What this does not prove:** No actual model/agent runtime is deployed; no provider has been connected; no production staff workflow has invoked these tools; query latency/cost against production data is not measured. Human review and existing staff permissions remain authoritative.
+- **Next action:** Define a synthetic-only operations evaluation and fresh-context review before considering a model runtime or any broader data access.

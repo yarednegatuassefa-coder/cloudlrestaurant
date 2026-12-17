@@ -109,7 +109,7 @@ export default async function handler(req: Req, res: Res) {
         const previous = previousOrder.rows[0];
         if (previous.idempotency_fingerprint !== fingerprint) {
           await client.query("ROLLBACK");
-          return reply(res, 409, { error: "This checkout key was already used for a different order. Refresh your order and submit again." });
+          return reply(res, 409, { code: "idempotency_key_reused", error: "This checkout key was already used for a different order. Refresh your order and submit again." });
         }
         await client.query("COMMIT");
         return reply(res, 200, { reference: previous.public_reference, trackingUrl: "https://www.cloudlrestaurant.com/#track/" + trackingToken, status: previous.status, subtotalEtb: Number(previous.subtotal_etb), currency: "ETB" });
@@ -336,6 +336,31 @@ export default async function handler(req: Req, res: Res) {
     } finally { client.release(); }
   }
 
+  if (action === "push-register" || action === "push-revoke") {
+    const token = typeof body.token === "string" ? body.token : "";
+    if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return reply(res, 400, { error: "Tracking link is not valid." });
+    if (action === "push-register") {
+      const expoPushToken = typeof body.expoPushToken === "string" ? body.expoPushToken : "";
+      if (!/^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9._-]{8,220}\]$/.test(expoPushToken)) {
+        return reply(res, 400, { error: "The device notification token is not valid." });
+      }
+      const found = await pool.query("SELECT id FROM public.orders WHERE tracking_token_hash=$1", [tokenHash(token)]);
+      if (!found.rowCount) return reply(res, 404, { error: "We could not find that order." });
+      await pool.query(
+        "INSERT INTO public.customer_push_tokens (order_id, expo_push_token, is_active, consented_at, revoked_at, updated_at) VALUES ($1,$2,true,now(),null,now()) ON CONFLICT (order_id, expo_push_token) DO UPDATE SET is_active=true, consented_at=now(), revoked_at=null, updated_at=now()",
+        [found.rows[0].id, expoPushToken],
+      );
+      return reply(res, 200, { registered: true });
+    }
+    const found = await pool.query("SELECT id FROM public.orders WHERE tracking_token_hash=$1", [tokenHash(token)]);
+    if (!found.rowCount) return reply(res, 404, { error: "We could not find that order." });
+    await pool.query(
+      "UPDATE public.customer_push_tokens SET is_active=false, revoked_at=now(), updated_at=now() WHERE order_id=$1",
+      [found.rows[0].id],
+    );
+    return reply(res, 200, { revoked: true });
+  }
+
   if (action === "track") {
     const token = typeof body.token === "string" ? body.token : "";
     if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return reply(res, 400, { error: "Tracking link is not valid." });
@@ -373,8 +398,22 @@ export default async function handler(req: Req, res: Res) {
         && order.delivery_fee_etb === null;
       return reply(res, 200, {
         order: {
-          ...order,
+          public_reference: order.public_reference,
+          created_at: order.created_at,
+          status: order.status,
+          fulfillment: order.fulfillment,
+          payment_method: order.payment_method,
+          payment_status: order.payment_status,
+          payment_destination_snapshot: order.payment_destination_snapshot,
+          subtotal_etb: order.subtotal_etb,
+          delivery_fee_etb: order.delivery_fee_etb,
+          total_etb: order.total_etb,
+          estimated_ready_at: order.estimated_ready_at,
+          feedback: order.feedback,
+          wants_sms_updates: order.wants_sms_updates,
+          wants_sms_marketing: order.wants_sms_marketing,
           items: displayItems,
+          events: order.events,
           reorderItems: [...reorderItems.values()],
           reorderWarnings: [...new Set(reorderWarnings)],
           editable,
@@ -474,5 +513,5 @@ export default async function handler(req: Req, res: Res) {
     } finally { client.release(); }
   }
 
-  return reply(res, 400, { error: "Choose create, edit, track, or payment-reference." });
+  return reply(res, 400, { error: "Choose a supported order or reservation action." });
 }
