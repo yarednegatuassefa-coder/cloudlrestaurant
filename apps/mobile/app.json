@@ -9,7 +9,14 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "../../public/icons/cloudl-icon-512.png",
+          "color": "#0B3D2E"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
