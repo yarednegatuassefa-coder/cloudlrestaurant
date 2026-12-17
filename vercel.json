@@ -4,5 +4,11 @@
       "path": "/api/admin/orders",
       "schedule": "0 0 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/admin/delivery-route-analytics",
+      "destination": "/api/admin/delivery-route?mode=analytics"
+    }
   ]
 }
