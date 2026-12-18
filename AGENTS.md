@@ -49,6 +49,9 @@ Apply only the skill that matches the task; do not invoke the entire collection 
 These skills do not override this repository's domain, security, privacy, accessibility, financial, clinical, or release safeguards. Skill availability is not authorization to install dependencies, call paid services, access production data, publish, or deploy.
 
 
+## Portfolio Tech Credit
+Apply the portfolio [Tech Credit Standard](https://github.com/yarednegatuassefa-coder/home/blob/main/standards/tech-credit.md) and maintain this project's [Tech Credit register](docs/tech-credit-register.md) for material deferrals. Do not defer ordering/payment integrity, tenant isolation, customer privacy, reliability, essential transaction/event capture or customer validation. Defer only optional complexity with an owner, cost-of-waiting assessment, fallback and reassessment trigger.
+
 ## Architecture quality
 Follow the portfolio [Architecture Quality Standard](https://github.com/yarednegatuassefa-coder/home/blob/main/standards/architecture-quality.md) and [Portfolio Architecture Quality skill](https://github.com/yarednegatuassefa-coder/home/blob/main/skills/portfolio-architecture-quality/SKILL.md). Run `npm run architecture:check` for JavaScript/TypeScript changes. Review touched interfaces for leaked fields and shallow/pass-through modules; the static checker cannot decide those semantic questions. Structural fixes must explain the evidence, design decision, rejected alternative, compatibility impact and verification. Do not suppress findings with blanket exclusions or arbitrary allowlists. Use `deslop-please` only in actual Rust/Cargo repositories.
 
