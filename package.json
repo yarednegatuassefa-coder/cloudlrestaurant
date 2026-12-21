@@ -19,7 +19,7 @@
     "check:brand-assets": "node scripts/check-protected-brand-assets.mjs"
   },
   "dependencies": {
-    "@sentry/react": "^11.11.0",
+    "@sentry/react": "^11.28.0",
     "pg": "^8.23.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
