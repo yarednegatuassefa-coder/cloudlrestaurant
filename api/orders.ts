@@ -15,6 +15,7 @@ type CatalogEntry = { id: string; name: string; nameAmharic: string; price: numb
 type HistoricalOrderItem = { menuItemId?: string | null; name: string; nameAmharic: string; size: string | null; quantity: number; unitPriceEtb: number; lineTotalEtb: number };
 const catalog = new Map((MENU_CATALOGUE as CatalogEntry[]).map((item) => [item.id, item]));
 const rate = new Map<string, { count: number; until: number }>();
+const MAX_PUBLIC_REQUEST_BYTES = 16 * 1024;
 
 function reply(res: Res, status: number, data: unknown) { res.status(status).json(data); }
 function originAllowed(req: Req) {
@@ -59,10 +60,28 @@ export default async function handler(req: Req, res: Res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
+  const declaredLength = req.headers["content-length"];
+  const declaredLengthValue = Array.isArray(declaredLength) ? declaredLength[0] : declaredLength;
+  if (declaredLengthValue && /^\d+$/.test(declaredLengthValue) && Number(declaredLengthValue) > MAX_PUBLIC_REQUEST_BYTES) {
+    return reply(res, 413, { error: "Request is too large." });
+  }
   if (!originAllowed(req)) return reply(res, 403, { error: "This request is not allowed from this website." });
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return reply(res, 405, { error: "Use POST." }); }
   if (!process.env.DATABASE_URL) return reply(res, 503, { error: "Online ordering is temporarily unavailable. Please use WhatsApp to request your order." });
-  const body = req.body && typeof req.body === "object" ? req.body as Record<string, unknown> : {};
+  const rawBody = req.body;
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return reply(res, 400, { error: "Invalid request body." });
+  }
+  let serializedBody: string;
+  try {
+    serializedBody = JSON.stringify(rawBody);
+  } catch {
+    return reply(res, 400, { error: "Invalid request body." });
+  }
+  if (Buffer.byteLength(serializedBody, "utf8") > MAX_PUBLIC_REQUEST_BYTES) {
+    return reply(res, 413, { error: "Request is too large." });
+  }
+  const body = rawBody as Record<string, unknown>;
   const action = body.action;
 
   if (action === "create") {

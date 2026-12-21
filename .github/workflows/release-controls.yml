@@ -24,6 +24,21 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Capture dependency vulnerability report
+        if: always()
+        run: |
+          mkdir -p build
+          npm audit --json > build/npm-audit.json || true
+      - name: Upload dependency vulnerability report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudl-npm-audit
+          path: build/npm-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Block high and critical dependency advisories
+        run: npm audit --audit-level=high
       - name: Protected brand assets
         run: npm run check:brand-assets
       - name: Lint
