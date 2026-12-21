@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Require explicit review and verification policy
         shell: bash
         run: |
