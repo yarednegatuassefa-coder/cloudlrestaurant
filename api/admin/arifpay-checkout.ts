@@ -40,12 +40,15 @@ export default async function handler(req: Req, res: ApiRes) {
     if (!Number.isSafeInteger(totalEtb) || totalEtb <= 0) { await client.query("ROLLBACK"); return reject(res, 409, "The confirmed order total is invalid."); }
 
     const existing = await client.query(
-      "SELECT id,nonce,payment_url,status FROM public.payment_attempts WHERE order_id=$1 AND status IN ('creating','create_unknown','created','pending','verification_pending') ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
+      "SELECT id,nonce,payment_url,status,expires_at FROM public.payment_attempts WHERE order_id=$1 AND status IN ('creating','create_unknown','created','pending','verification_pending') ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
       [orderId],
     );
     if (existing.rowCount) {
       const current = existing.rows[0];
       await client.query("COMMIT");
+      if (current.expires_at && new Date(current.expires_at).getTime() <= Date.now()) {
+        return reject(res, 409, "The existing checkout may have expired. Reconcile its provider status before creating another session.");
+      }
       if (current.payment_url && ["created","pending","verification_pending"].includes(current.status)) {
         return res.status(200).json({ paymentUrl: current.payment_url, reused: true });
       }
