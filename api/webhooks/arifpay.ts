@@ -30,8 +30,10 @@ export default async function handler(req: Req, res: ApiRes) {
   if (!serialized || Buffer.byteLength(serialized, "utf8") > 64 * 1024) return reject(res, 413, "Notification payload is invalid or too large.");
   if (!process.env.DATABASE_URL) return reject(res, 503, "Payment notification service is not configured.");
 
-  const sessionId = [payload.sessionId, payload.SessionId, payload.uuid].find((value) => typeof value === "string") as string | undefined;
-  const nonce = typeof payload.nonce === "string" ? payload.nonce : "";
+  const callbackData = record(payload.data);
+  const sessionId = [payload.sessionId, payload.SessionId, payload.uuid, callbackData.sessionId, callbackData.SessionId, callbackData.uuid].find((value) => typeof value === "string") as string | undefined;
+  const nonceValue = payload.nonce ?? callbackData.nonce;
+  const nonce = typeof nonceValue === "string" ? nonceValue : "";
   const eventKey = createHash("sha256").update(serialized).digest("hex");
   const client = await pool.connect();
   let attempt: Record<string, unknown> | null = null;
