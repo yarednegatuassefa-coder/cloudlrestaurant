@@ -1,8 +1,20 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { pool, reject, type ApiReq, type ApiRes } from "../_server.js";
 import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
+
+
+function webhookAuthorized(req: Req) {
+  if (process.env.ARIFPAY_ENV !== "production") return true;
+  const secret = process.env.ARIFPAY_WEBHOOK_TOKEN || "";
+  const suppliedHeader = req.headers["x-cloudl-arifpay-token"];
+  const supplied = Array.isArray(suppliedHeader) ? suppliedHeader[0] : suppliedHeader;
+  if (!secret || typeof supplied !== "string") return false;
+  const left = Buffer.from(supplied);
+  const right = Buffer.from(secret);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -12,6 +24,7 @@ export default async function handler(req: Req, res: ApiRes) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return reject(res, 405, "Use POST."); }
+  if (!webhookAuthorized(req)) return reject(res, 401, "Payment notification authentication failed.");
   const payload = record(req.body);
   const serialized = JSON.stringify(payload);
   if (!serialized || Buffer.byteLength(serialized, "utf8") > 64 * 1024) return reject(res, 413, "Notification payload is invalid or too large.");
