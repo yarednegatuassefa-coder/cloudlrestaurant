@@ -73,6 +73,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS payment_attempts_one_open_per_order
 CREATE INDEX IF NOT EXISTS payment_attempts_order_created_idx
   ON public.payment_attempts(order_id,created_at DESC);
 
+CREATE UNIQUE INDEX IF NOT EXISTS payment_attempts_provider_transaction_unique
+  ON public.payment_attempts(provider,provider_transaction_id)
+  WHERE provider_transaction_id IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS public.payment_attempt_events (
   id bigserial PRIMARY KEY,
   payment_attempt_id uuid REFERENCES public.payment_attempts(id) ON DELETE SET NULL,
