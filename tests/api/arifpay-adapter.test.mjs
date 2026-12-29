@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -52,4 +52,11 @@ test("ArifPay terminal states release an attempt for a new session", () => {
   assert.equal(classifyVerificationAttempt({ status: "PENDING" }, false), "pending");
   assert.equal(classifyVerificationAttempt({ status: "SUCCESS" }, false), "verification_pending");
   assert.equal(classifyVerificationAttempt({ status: "SUCCESS" }, true), "paid");
+});
+
+test("ArifPay hosted URLs must use HTTPS and cannot contain embedded credentials", () => {
+  assert.equal(safeHttpsUrl("https://checkout.example/pay/123"), "https://checkout.example/pay/123");
+  assert.equal(safeHttpsUrl("http://checkout.example/pay/123"), null);
+  assert.equal(safeHttpsUrl("https://user:pass@checkout.example/pay/123"), null);
+  assert.equal(safeHttpsUrl("not-a-url"), null);
 });
