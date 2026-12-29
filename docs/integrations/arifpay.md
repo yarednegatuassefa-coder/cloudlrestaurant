@@ -2,74 +2,175 @@
 
 ## Status
 
-Preparation only. No live payment requests are enabled and no production credentials are stored in this repository.
+Provider-contract audit completed from the uploaded **ArifPay Gateway — Production (C2B / B2C / External W2B)** Postman collection and the current ArifPay Developer Portal. This is still preparation only: no live payment requests have been sent, no production credentials are stored in this repository, and no database or runtime changes have been made.
 
-## Existing application constraints
+## Cloud L application constraints
 
 - Customer checkout creates an order request; it does not authorize payment.
 - Cloud L staff must confirm item availability and the final amount, including any delivery fee, before an ArifPay checkout session is created.
 - Order totals are calculated server-side from the menu catalogue and staff-approved delivery amount. Never accept a payment amount from the browser.
 - Existing order tracking and order event history must remain intact.
 - Cash and manual transfer remain available independently of ArifPay.
+- Payment status must remain distinct from fulfilment status.
 
-## Confirmed current ArifPay documentation
+## Production API contract extracted from the collection
 
-- Authentication header documented for API requests as `x-arifpay-key`.
-- Production API response envelope documented as `{ error, msg, data }`.
-- Merchant `notifyUrl` webhooks are raw JSON, not wrapped in the standard response envelope.
-- The current documentation describes hosted checkout, payment verification by session or transaction ID, and asynchronous transaction lifecycle handling.
-- The sandbox collection uses `https://gateway.arifpay.org` and the fixed sandbox key `arif-sandbox-portal-key`. Never send a production key to the sandbox.
-- The production collection is distinct from the sandbox collection.
-- Production BASE_URL is issued to the merchant at go-live and may require server IP allowlisting; do not guess or hard-code a host from old SDK examples.
+### Environment and authentication
+
+- Production collection variable `baseUrl` is set to `https://gateway.arifpay.net`.
+- The collection description labels this as an example and says to confirm the exact host with ArifPay / Prerequisites. Treat it as the documented production-host candidate, not as proof that Cloud L's merchant key is authorized against it.
+- Sandbox is separate: `https://gateway.arifpay.org`, with sandbox key `arif-sandbox-portal-key`. Never send the live key to sandbox or the sandbox key to production.
+- Merchant routes use `x-arifpay-key`.
+- B2C additionally uses `x-arifpay-secret-key`; this is not required by the documented C2B checkout requests.
+- Requests use `Content-Type: application/json`.
+- Generate a fresh, unique `nonce` for each create/direct request. The collection uses a timestamp plus random suffix; production implementation should use a cryptographically secure unique value and enforce uniqueness in the database.
+
+### Hosted checkout — Cloud L's primary integration
+
+Create a hosted checkout session:
+
+`POST /api/checkout/session`
+
+Required collection request shape:
+
+```json
+{
+  "cancelUrl": "https://merchant.example/cancel",
+  "phone": "2519XXXXXXXX",
+  "email": "customer@example.com",
+  "nonce": "unique-merchant-reference",
+  "errorUrl": "https://merchant.example/error",
+  "notifyUrl": "https://merchant.example/api/webhooks/arifpay",
+  "successUrl": "https://merchant.example/success",
+  "expireDate": "2027-12-31T23:59:00",
+  "items": [
+    {
+      "name": "Order item",
+      "quantity": 1,
+      "price": 100,
+      "description": "Order description"
+    }
+  ],
+  "lang": "EN"
+}
+```
+
+- `items` contains the priced line items. The collection says to omit `paymentMethods` and `beneficiaries`; the gateway fills them from the merchant account.
+- The collection uses `lang: "EN"`.
+- Parse the create response using the collection's candidate fields: session ID from `data.sessionId`, `data.SessionId`, `data.uuid`, or top-level `sessionId`; hosted URL from `data.paymentUrl` or `data.approvalUrl`. These are collection parser fallbacks, not a formally guaranteed response schema.
+- Redirect the customer to the returned hosted `paymentUrl`.
+- Fetch a session:
+  `GET /api/checkout/session/{sessionId}`.
+- The create request includes `successUrl`, `errorUrl`, `cancelUrl`, and `notifyUrl`. Browser redirects are navigation only and must never be treated as payment proof.
+
+### C2B payment rails present in the production collection
+
+The collection contains these production request patterns:
+
+| Rail | Production request path / sequence |
+|---|---|
+| Hosted checkout (merchant account's configured methods) | `POST /api/checkout/session` |
+| Telebirr USSD direct | `POST /api/checkout/telebirr-ussd/transfer/direct` |
+| M-Pesa direct | `POST /api/checkout/mpesa/transfer/direct` |
+| CBE | Create session, then `POST /api/checkout/cbe/transfer`; also `/api/checkout/cbe/direct/transfer` and V2 `/api/checkout/v2/cbe/direct/transfer` |
+| Bank of Abyssinia (BOA) | Create session, then `POST /api/checkout/boa/direct/transfer` |
+| Awash | `POST /api/checkout/awash/direct/transfer` |
+| Yaya | Create session + `POST /api/checkout/yaya/transfer`, or `/api/checkout/yaya/direct/transfer` |
+| Zamzam | Create session + `POST /api/checkout/zamzam/transfer`; OTP verification at `/api/checkout/zamzam/verify/otp`; direct route `/api/checkout/zamzam/direct/transfer` |
+| Kacha | Create session + `POST /api/checkout/kacha/transfer` or `/api/checkout/kacha/direct/transfer` |
+| Ebirr variants | Kaafi: `/api/checkout/kaafi-ebirr/transfer`; Coopay: `/api/checkout/coopay-ebirr/transfer`; Wegagen: `/api/checkout/wegagen-ebirr/transfer`; Nib: `/api/checkout/nib-ebirr/transfer`; Ahadu: `/api/checkout/ahadu-ebirr/transfer` (session then transfer) |
+| Binget OTP | Create session, `POST /api/checkout/binget/initiate`, then `POST /api/checkout/binget/verify-otp` |
+
+The collection's top-level taxonomy calls out Telebirr, M-Pesa, CBE, BOA, Awash, Yaya, Zamzam, Kacha and Ebirr variants for C2B direct, and Binget for C2B OTP. It specifically says Ahadu OTP is not on the production master-test controllers. The Ahadu Ebirr session/transfer sequence is a separate entry in the collection; do not conflate it with Ahadu OTP.
+
+Common transfer DTOs documented by the collection:
+- `PaymentWalletRequest`: `sessionId` + `phoneNumber`.
+- `ThirdPartyPaymentRequest`: `sessionId`; some rails also accept/use `phoneNumber`.
+- Zamzam `BankPaymentsRequest`: `sessionId` + `accountNumber`.
+- Binget initiate: `sessionId`; OTP verification: `sessionId` + `otp`.
+- BOA transfer may return raw HTML/string rather than JSON.
+
+For Cloud L's first release, prefer the hosted checkout session flow rather than implementing each provider-specific direct-transfer flow separately. The merchant's configured payment methods are populated by ArifPay.
+
+### Verification routes
+
+All are present in the production collection and use `x-arifpay-key`:
+
+- By session ID:
+  `GET /api/verify/transaction?uuid={sessionId}`
+- By nonce:
+  `GET /api/checkout/getSessionByNonce/{nonce}`
+- By transaction ID:
+  `POST /api/checkout/getSessionByTransactionId`
+
+  Body:
+  ```json
+  {
+    "transactionId": "provider-transaction-id",
+    "paymentType": "TELEBIRR_USSD"
+  }
+  ```
+
+- Fetch checkout session:
+  `GET /api/checkout/session/{sessionId}`
+
+The collection labels the transaction-ID request DTO `SessionStatusByTransactionIdDto`. Store the payment type/provider value returned by the actual flow; do not guess it or hard-code one payment type for every rail.
+
+### Response and error handling
+
+The production API error reference documents the normal response envelope as:
+
+```json
+{ "error": false, "msg": "…", "data": {} }
+```
+
+Merchant `notifyUrl` webhook requests are raw JSON, not wrapped in that envelope. BOA transfer is an explicit exception and may return raw HTML/string.
+
+Documented production errors include:
+- API key not found, not approved for production, invalid credentials, API not found, API inactive.
+- Duplicate nonce, session expired, session not found, checkout already successful, checkout already failed, transaction not found.
+- Request field validation / required session ID.
+- Amount above the merchant-configured maximum (error code `03`).
+- Invalid or expired OTP (error code `00`).
+
+Do not rely only on HTTP status. ArifPay's Wallet-to-Bank page gives an example of HTTP 200 with `error: true` for an already-successful checkout. Check the response envelope's `error` and `msg` before treating an API call as accepted. The exact status enum list published on that Wallet-to-Bank page is W2B-specific documentation and must not automatically be assumed to be the complete C2B status contract.
+
+## Webhooks and notification security
+
+What the published materials establish:
+- The production collection's checkout create payload includes `notifyUrl`.
+- The API Errors page says merchant `notifyUrl` webhooks are raw JSON (not the normal `{ error, msg, data }` response envelope).
+- ArifPay's Wallet-to-Bank documentation gives an example raw JSON notification containing `sessionId`, `nonce`, `totalAmount`, `transactionStatus`, `paymentMethod`, and nested `transaction.transactionId` / `transaction.transactionStatus`. It says to respond HTTP 200 and deduplicate using nonce or transaction ID. This payload example is documented on the W2B page; it is a useful reference but is not, by itself, proof that every C2B rail sends the identical schema.
+- The uploaded C2B production collection does not specify a webhook signature algorithm, signing header, shared-secret header, timestamp, or replay-verification scheme.
+- The dashboard's Secure your webhook page offers None / API key / Login token and says it adds a configured header to notifications, but it also explicitly says the displayed settings are sample-only and gateway delivery is not connected.
+
+Implementation consequence:
+- Do not treat the browser redirect or an unverified notification as proof of payment.
+- The webhook endpoint should durably record the raw callback, deduplicate it, and trigger server-to-server verification using the documented verification route before payment is marked successful.
+- Do not invent a signature scheme or assume the dashboard's sample header is active on production C2B notifications.
+- The endpoint must tolerate retries and delayed notifications. Return HTTP 200 only after durable receipt/queueing; do not process the same provider event twice.
+- Confirm C2B-specific notification field names and whether any live authentication mechanism is enabled by testing the actual production contract before enabling automatic paid transitions.
+
+## Production host and IP allowlisting — precise interpretation
+
+- The Production Postman collection sets `baseUrl` to `https://gateway.arifpay.net`, while its description calls this an example and says to confirm the exact host with ArifPay / Prerequisites. This is the best current host candidate for C2B checkout, not an observed successful Cloud L API call.
+- The Wallet-to-Bank documentation explicitly says its production BASE_URL is issued on request with IP whitelisting. That statement is scoped to Wallet-to-Bank and must not be generalized to hosted C2B checkout without evidence.
+- The production collection separately says Card / International transfer URLs and B2C transfer URLs are provided at production go-live with IP whitelist. Those paths are not published in the collection.
+- Cloud L's dashboard API record is Active and lists Create-session, Cancel-session and Transaction-session permissions, with expiry 29 April 2027. This confirms dashboard state, not a successful live transaction or complete C2B approval.
+- Do not configure a guessed static egress IP for Vercel. First establish whether the C2B route actually enforces source-IP allowlisting.
 
 ## Dashboard observations — 2026-12-29
 
-Cloud L's dashboard shows an API named `Cloud L Restaurant – Production`, status Active, with Create-session, Cancel-session and Transaction-session permissions, and an API key expiry of 29 April 2027. This confirms the API record and key are active in the dashboard; it does not by itself prove that a live C2B checkout has been approved or successfully tested.
+Cloud L's dashboard shows API `Cloud L Restaurant – Production`, merchant Cloud L Trading PLC, status Active, permissions Create-session, Cancel-session and Transaction-session, and key expiry 29 April 2027.
 
-The Secure your webhook screen offers None, API key, and Login token verification modes. Selecting API key exposes a custom header name and header value, and describes the behavior as ArifPay adding that header to every notification. However, the same screen explicitly states: `Sample settings only; gateway delivery is not connected.` Therefore:
-- Treat the dashboard control as a sample/configuration UI until ArifPay confirms it is wired to production gateway delivery.
+The Secure your webhook screen offers None, API key, and Login token verification modes. API key mode exposes a custom header name/value and describes adding that header to notifications. The same screen explicitly states: `Sample settings only; gateway delivery is not connected.` Therefore:
+- Treat the control as a sample/configuration UI until live notification delivery is verified.
 - Do not select None for production.
-- Do not reuse the merchant API key as the webhook shared secret unless ArifPay explicitly documents that requirement.
-- A proposed dedicated header name such as `X-CloudL-ArifPay-Webhook` is only a merchant-side convention, not an ArifPay-mandated header.
-- Generate a high-entropy webhook-only secret and store it only in Vercel server-side environment variables after ArifPay confirms this mechanism is supported for live C2B notifications.
-- Never save guessed credentials or an undeployed notification URL in the dashboard.
+- Do not reuse the merchant API key as a webhook secret without explicit provider documentation.
+- Do not save a guessed notification URL or secret in the dashboard.
+- Do not regenerate or rotate the active production key as part of integration preparation.
 
-## Production facts still requiring confirmation
-
-1. Cloud L's assigned production base URL.
-2. Current production create-session endpoint and exact JSON schema from the Production Postman collection.
-3. Current production session/transaction verification endpoint and exact request/response schema.
-4. Whether the dashboard's custom API-key webhook header is connected to production C2B notifications, and the exact delivery contract.
-5. Whether Cloud L's production merchant approval and API scope permit live hosted C2B checkout.
-6. Beneficiary/settlement account and supported payment-method values.
-7. Whether server egress IP whitelisting is required and the supported Vercel egress arrangement.
-
-Legacy/staging documentation is not authoritative for production paths or field names. Do not copy its endpoint paths into production code without confirmation from the current production collection.
-
-## Target payment lifecycle
-
-1. Customer submits an order request.
-2. Staff confirms availability and final total.
-3. Backend creates one ArifPay session using a unique, persisted merchant reference.
-4. Customer is redirected to the provider-hosted payment URL.
-5. ArifPay notification is authenticated and recorded idempotently.
-6. Backend independently verifies the session/transaction with ArifPay.
-7. Backend compares merchant reference, session, order, currency and exact amount against the staff-approved order total.
-8. Only a verified successful transaction may transition the order to paid.
-9. Duplicate, delayed, replayed, mismatched, failed, cancelled and expired events are handled without duplicate fulfilment or duplicate payment records.
-
-## Security requirements
-
-- Store API credentials only in encrypted server-side environment variables (Vercel); never in frontend bundles, Git, logs, client responses or issue comments.
-- Separate sandbox and production credentials/configuration.
-- Never treat the browser success redirect as proof of payment.
-- Never mark an order paid solely because a webhook says SUCCESS; authenticate the notification and independently verify with ArifPay.
-- Use idempotency constraints for session creation and notification processing.
-- Persist payment attempts and provider event metadata with sensitive fields redacted.
-- Do not permit payment before staff confirmation of the final amount.
-- Do not change the existing order paid constraint without designing a safe, auditable provider-verification path.
-
-## Database observations (active Neon main branch, read-only inspection)
+## Cloud L database observations (active Neon main branch; read-only inspection)
 
 - `orders.payment_status` currently permits: `unpaid`, `awaiting_transfer`, `submitted`, `paid`, `rejected`, `refunded`.
 - A database constraint requires `staff_payment_verified_at` to be non-null whenever `payment_status = 'paid'`.
@@ -77,20 +178,56 @@ Legacy/staging documentation is not authoritative for production paths or field 
 - `order_events` supports an auditable event stream, but its current event-type constraint may need a migration for provider events.
 - No database schema changes have been made.
 
-## Application implementation sequence
+## Target Cloud L payment lifecycle
 
-1. Add an authenticated staff action to confirm availability and set the final integer ETB total.
-2. Add a separate staff-authorized action to create one ArifPay checkout attempt for that confirmed total.
-3. Persist provider session ID, unique nonce, expected amount/currency, order ID, state, and timestamps in an append-only payment-attempt model.
-4. Redirect the customer to the provider-hosted payment URL.
-5. Add a public notify endpoint with strict body-size/type validation, event deduplication, and durable receipt logging.
-6. Independently fetch/verify the provider session from the server and reconcile session ID, nonce, merchant, amount, and terminal status before marking the order paid.
-7. Keep payment state separate from fulfilment status; do not allow a paid event to silently advance the fulfilment workflow.
+1. Customer submits an order request.
+2. Staff confirms availability and the final total, including delivery.
+3. Backend creates one ArifPay checkout session using a unique, persisted merchant nonce.
+4. Persist the returned session ID, expected integer ETB amount, order ID, nonce, payment method (if known), state and timestamps.
+5. Customer is redirected to ArifPay's hosted payment URL.
+6. ArifPay posts a raw JSON notification to the configured `notifyUrl`; the backend durably records it and deduplicates it.
+7. Backend independently fetches/verifies the session or transaction using ArifPay's server API.
+8. Backend compares session ID, nonce, order, merchant, amount and currency against the staff-approved order/payment attempt. Reject mismatches and ambiguous states.
+9. Only a provider-verified successful transaction can transition the payment attempt/order to paid.
+10. Duplicate, delayed, replayed, mismatched, pending, failed, cancelled and expired events must not trigger duplicate payment records or fulfilment.
+
+## Security and accounting requirements
+
+- Store API credentials only in encrypted server-side environment variables; never in frontend bundles, Git, logs, client responses or issue comments.
+- Keep sandbox and production credentials/configuration separate.
+- Never treat the browser success redirect as proof of payment.
+- Never mark an order paid solely because a callback says SUCCESS; independently verify against ArifPay.
+- Use database uniqueness for nonce/session/transaction IDs and idempotent event processing.
+- Persist payment attempts and provider event metadata with sensitive fields redacted.
+- Do not permit payment before staff confirmation of the final amount.
+- Keep payment state separate from fulfilment state.
+- Preserve the paid-order audit constraint; provider verification should be recorded in an auditable server-side verification field/event, not misrepresented as staff manually checking a transfer.
+
+## Implementation sequence
+
+1. Build provider-neutral payment-attempt and event persistence design; do not alter production DB yet.
+2. Add an authenticated staff action to confirm availability and set the final integer ETB total.
+3. Add a separate staff-authorized action to create one ArifPay checkout attempt for that confirmed total.
+4. Implement the hosted checkout API call server-side with strict schema validation, timeout handling, unique nonce and safe response parsing.
+5. Add the public `notifyUrl` endpoint with strict body-size/type validation, durable receipt, deduplication and asynchronous verification.
+6. Implement server-side verification by session ID as the primary check; support transaction-ID/nonce lookup for reconciliation.
+7. Add reconciliation for abandoned sessions and delayed/missed notifications.
+8. Test sandbox success, failure, pending, timeout, duplicate nonce, duplicate callback, delayed callback, mismatched amount/session, expired session, and provider-unavailable cases.
+9. Only then validate live C2B host, account scope, settlement/payment-method configuration and webhook behavior with a controlled low-value transaction.
+10. Enable customer-facing ArifPay only after production migration, monitoring and rollback are ready.
+
+## Remaining validation gates (narrow and evidence-based)
+
+These are not generic requests for more documentation; they are live-environment facts that cannot be established from the static collection alone:
+
+1. Confirm that Cloud L's active production key successfully authenticates against the collection's C2B host candidate `https://gateway.arifpay.net`.
+2. Confirm the actual C2B create-session response and verification response using a controlled test; the Postman test script contains candidate response field fallbacks but not a formal JSON schema.
+3. Confirm the exact C2B notification payload and whether a production callback-authentication header is active. Public docs establish raw JSON but do not define a C2B signature algorithm or header contract.
+4. Confirm whether C2B hosted checkout requires source-IP allowlisting for Cloud L. The explicit IP-whitelist statements in the collection apply to Card / International and B2C; the W2B page's statement is for W2B.
+5. Confirm Cloud L's settlement account and which payment methods are enabled on its merchant account; checkout collection says the gateway populates payment methods from the merchant account.
+
+No need to ask for the endpoint paths, create-session body fields, auth header, or verification paths again: these are now extracted above.
 
 ## Release gates
 
-Do not enable or deploy live ArifPay payments until the production collection contract, production base URL, merchant approval/scope, beneficiary settlement configuration, webhook authentication and active production database migration have been verified. Test the complete lifecycle in sandbox first.
-
-## Outstanding external dependency
-
-Obtain the production BASE_URL issued for Cloud L and the current Production Postman collection's create-checkout and fetch/verify requests. Ask ArifPay to confirm whether the dashboard webhook header configuration is actually connected to live C2B notification delivery. Do not put API keys, secrets, or account credentials in GitHub or chat.
+Do not enable live customer payments until the five validation gates above are satisfied, the full sandbox lifecycle passes, the active production database migration is reviewed, and rollback/monitoring are in place. No production payment request, database migration, Vercel environment change, webhook-dashboard save, key rotation, merge or deployment is authorized by this documentation update.
