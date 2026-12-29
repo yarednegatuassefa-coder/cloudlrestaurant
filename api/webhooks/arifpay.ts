@@ -22,7 +22,6 @@ export default async function handler(req: Req, res: ApiRes) {
   const eventKey = createHash("sha256").update(serialized).digest("hex");
   const client = await pool.connect();
   let attempt: Record<string, unknown> | null = null;
-  let eventId: number | null = null;
 
   try {
     await client.query("BEGIN");
@@ -36,7 +35,6 @@ export default async function handler(req: Req, res: ApiRes) {
       "INSERT INTO public.payment_attempt_events (payment_attempt_id,provider,event_key,event_type,payload) VALUES ($1,'arifpay',$2,$3,$4::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING id",
       [attempt?.id ?? null, eventKey, String(payload.transactionStatus || payload.status || "notification").slice(0, 80), serialized],
     );
-    eventId = inserted.rowCount ? Number(inserted.rows[0].id) : null;
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
@@ -46,7 +44,7 @@ export default async function handler(req: Req, res: ApiRes) {
     client.release();
   }
 
-  if (!attempt || !attempt.provider_session_id || !sessionId || attempt.provider_session_id !== sessionId) {
+  if (!attempt || !attempt.provider_session_id || (sessionId && attempt.provider_session_id !== sessionId)) {
     return res.status(200).json({ received: true, verified: false });
   }
   if (attempt.status === "paid") return res.status(200).json({ received: true, verified: true, alreadyPaid: true });
