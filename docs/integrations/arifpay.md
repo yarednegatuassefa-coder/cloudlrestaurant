@@ -67,3 +67,28 @@ Legacy/staging documentation is not authoritative for production paths or field 
 ## Release gates
 
 Do not enable or deploy live ArifPay payments until the production collection contract, production base URL, merchant approval/scope, beneficiary settlement configuration, webhook authentication and active production database migration have been verified. Test the complete lifecycle in sandbox first.
+
+
+## Implementation checkpoint — 2026-12-29
+
+The application review confirms that the customer-facing checkout is intentionally an order-request flow. The public endpoint `POST /api/orders` creates an order and returns its private tracking URL; it does not confirm the order or calculate the final delivery-inclusive total. The payment preference UI currently filters methods to cash/manual transfer, and the tracking page's reference-submission path is specifically for manual transfer. Therefore, ArifPay must be a distinct provider flow and must not reuse the manual-transfer reference workflow.
+
+The active Neon `main` branch was identified by branch metadata (not by assuming an archived backup was live). Read-only schema inspection confirmed the constraints listed above. No branch, database, or schema was mutated.
+
+### Application implementation sequence
+
+1. Add an authenticated staff action to confirm availability and set the final integer ETB total.
+2. Add a separate staff-authorized action to create one ArifPay checkout attempt for that confirmed total.
+3. Persist provider session ID, unique nonce, expected amount/currency, order ID, state, and timestamps in an append-only payment-attempt model.
+4. Redirect the customer to the provider-hosted payment URL.
+5. Add a public notify endpoint with strict body-size/type validation, event deduplication, and durable receipt logging.
+6. Independently fetch/verify the provider session from the server and reconcile session ID, nonce, merchant, amount, and terminal status before marking the order paid.
+7. Keep payment state separate from fulfilment status; do not allow a paid event to silently advance the fulfilment workflow.
+
+### Provider contract caveat
+
+The current public production portal documents the checkout category, verification category, production response envelope, and raw JSON webhook format. The older public TypeScript SDK documentation exposes a legacy `/v0/checkout/session` pattern and request fields, but it is not sufficient authority to implement the current production contract. It must not be treated as the production endpoint/schema until ArifPay confirms it or it appears in the current Production Postman collection.
+
+### Single external dependency
+
+Before provider-specific code can be completed safely, obtain the production `BASE_URL` issued for Cloud L and confirm the current Production Postman collection's create-checkout and fetch/verify requests. The base URL is merchant-specific and is not published in the public portal. Do not put API keys, secrets, or account credentials in GitHub or chat.
