@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { pool, reject, type ApiReq, type ApiRes } from "../_server.js";
-import { extractVerificationFields, isVerifiedSuccess, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -58,6 +58,7 @@ export default async function handler(req: Req, res: ApiRes) {
       amount: Number(attempt.expected_amount_etb),
     };
     const verified = isVerifiedSuccess(fields, expected);
+    const attemptStatus = classifyVerificationAttempt(fields, verified);
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -89,8 +90,8 @@ export default async function handler(req: Req, res: ApiRes) {
         }
       } else {
         await client.query(
-          "UPDATE public.payment_attempts SET status='verification_pending',provider_status=$2,last_verification=$3::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
-          [attempt.id, fields.status || "UNCONFIRMED", JSON.stringify(verification)],
+          "UPDATE public.payment_attempts SET status=$2,provider_status=$3,last_verification=$4::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
+          [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", JSON.stringify(verification)],
         );
       }
       await client.query("COMMIT");
