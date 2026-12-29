@@ -8,7 +8,7 @@ type StaffItem = { name: string; size: string | null; quantity: number; lineTota
 type StaffReservation = { id: string; public_reference: string; customer_name: string; customer_phone: string; party_size: number; requested_for: string; notes: string; status: string; table_label: string | null; staff_notes: string; wants_sms_updates: boolean; created_at: string; confirmed_at: string | null };
 type PaymentSnapshot = { id: string; label: string; payment_type: "cash" | "manual_transfer" | "online_payment"; bank_name?: string | null; recipient_name?: string | null; phone_number?: string | null; account_number?: string | null; merchant_id?: string | null; instructions?: string | null; qr_code_data_url?: string | null };
 type StaffOrder = {
-  id: string; public_reference: string; created_at: string; status: string; payment_method: string; payment_status: string;
+  id: string; public_reference: string; created_at: string; status: string; payment_method: string; payment_status: string; arifpay_attempt_status?: string | null;
   customer_name: string; customer_phone: string; fulfillment: string; delivery_address: string | null; delivery_landmark: string | null;
   delivery_notes: string | null; delivery_latitude: number | string | null; delivery_longitude: number | string | null; delivery_zone_id: string | null; delivery_zone_name: string | null; special_instructions: string | null; guest_count: number | null; table_number: string | null; subtotal_etb: number; delivery_fee_etb: number | null;
   total_etb: number | null; estimated_ready_at: string | null; wants_whatsapp_updates: boolean; wants_sms_updates: boolean; wants_sms_marketing: boolean;
@@ -177,6 +177,24 @@ export default function StaffOrders() {
     } finally { setBusy(false); }
   }
 
+
+  async function reconcileArifPay(order: StaffOrder) {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/admin/arifpay-reconcile", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const data = await response.json() as { error?: string; verified?: boolean };
+      if (!response.ok) throw new Error(data.error || "ArifPay reconciliation failed.");
+      if (!data.verified) setError("ArifPay has not returned enough matching evidence to confirm this payment. The order remains unpaid.");
+      await loadOrders(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ArifPay reconciliation failed.");
+    } finally { setBusy(false); }
+  }
+
   async function logout() {
     await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
     setAuthenticated(false); setOrders([]);
@@ -196,6 +214,7 @@ export default function StaffOrders() {
     {order.clarification_message && <p className="staff-clarification-note"><strong>Latest clarification request:</strong> {order.clarification_message}</p>}
     {order.feedback && <p className="staff-clarification-note"><strong>Customer feedback · {order.feedback.rating}/5:</strong> {order.feedback.comment || "No written comment."}</p>}
     <footer className="staff-order__actions">{order.status === "received" && <details className="staff-clarification"><summary>Request clarification</summary><label>Message for the customer<textarea aria-label="Customer-facing clarification message" rows={3} maxLength={500} value={clarificationById[order.id] ?? ""} onChange={(event) => setClarificationById({ ...clarificationById, [order.id]: event.currentTarget.value })} placeholder="Tell the customer exactly what detail is needed." /></label><p>Updates the private tracking page only; no message is sent automatically. Contact the customer separately, or use the opted-in WhatsApp link below.</p><button type="button" disabled={busy || (clarificationById[order.id] ?? "").trim().length < 5} onClick={() => void changeStatus(order, "needs_clarification", (clarificationById[order.id] ?? "").trim())}>Mark as needs clarification</button></details>}{["received", "needs_clarification"].includes(order.status) && order.fulfillment === "delivery" && !order.delivery_zone_id && <label>Delivery fee (ETB)<input inputMode="numeric" type="number" min="0" max="10000" value={feeById[order.id] ?? ""} onChange={(event) => setFeeById({ ...feeById, [order.id]: event.currentTarget.value })} placeholder="Set before confirming" /></label>}{["received", "needs_clarification"].includes(order.status) && <label>Ready in (minutes)<input inputMode="numeric" type="number" min="1" max="240" value={etaById[order.id] ?? ""} onChange={(event) => setEtaById({ ...etaById, [order.id]: event.currentTarget.value })} placeholder="Optional estimate" /></label>}
+      {order.payment_method === "arifpay_checkout" && order.payment_status !== "paid" && order.arifpay_attempt_status && <button type="button" disabled={busy} onClick={() => void reconcileArifPay(order)}>Reconcile ArifPay status</button>}
       {order.payment_method === "arifpay_checkout" && order.status === "confirmed" && order.payment_status !== "paid" && <div className="staff-destination"><button type="button" disabled={busy} onClick={() => void createArifPayCheckout(order)}>Create / reuse ArifPay checkout</button>{arifPayLinkById[order.id] && <a href={arifPayLinkById[order.id]} target="_blank" rel="noreferrer">Open checkout ↗</a>}<small>Checkout link is also shown on the customer's private tracking page. Payment is confirmed only by server-side provider verification.</small></div>}
       <span className="staff-payment">{order.payment_destination_snapshot?.label || (order.payment_method === "cash" ? "Cash" : "Manual transfer")} · {order.payment_status}{order.payment_status === "submitted" ? ` · Reference: ${order.customer_payment_reference || "submitted"}` : ""}</span>
       {order.payment_destination_snapshot && order.payment_destination_snapshot.payment_type === "manual_transfer" && <div className="staff-destination">{[order.payment_destination_snapshot.bank_name, order.payment_destination_snapshot.recipient_name, order.payment_destination_snapshot.account_number && `Account ${order.payment_destination_snapshot.account_number}`, order.payment_destination_snapshot.phone_number, order.payment_destination_snapshot.merchant_id && `Merchant ID ${order.payment_destination_snapshot.merchant_id}`].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</div>}
