@@ -231,3 +231,62 @@ No need to ask for the endpoint paths, create-session body fields, auth header, 
 ## Release gates
 
 Do not enable live customer payments until the five validation gates above are satisfied, the full sandbox lifecycle passes, the active production database migration is reviewed, and rollback/monitoring are in place. No production payment request, database migration, Vercel environment change, webhook-dashboard save, key rotation, merge or deployment is authorized by this documentation update.
+
+
+## Implementation prepared on `feat/arifpay-integration-prep`
+
+The first runtime implementation slice is now present in the draft PR. It remains disabled by default.
+
+### Added components
+
+- `lib/server/arifpay.mjs`: server-only gateway adapter, strict HTTPS host/environment allowlist, `x-arifpay-key`, unique cryptographic nonce, hosted session creation, session verification, nonce lookup, and fail-closed verification-field matching.
+- `api/admin/arifpay-checkout.ts`: staff-session-protected checkout creation. Requires a confirmed order, `arifpay_checkout` method, `awaiting_transfer` status, and server-calculated confirmed ETB total. Persists a payment attempt before calling the gateway. Reuses an existing session rather than blindly creating duplicates; ambiguous create outcomes are held as `create_unknown`.
+- `api/webhooks/arifpay.ts`: public notification receiver that durably stores a deduplicated event and then independently verifies the stored session with ArifPay. It never trusts the browser redirect or callback status by itself.
+- `api/admin/arifpay-reconcile.ts`: staff-authenticated reconciliation by session ID or nonce for missed callbacks / ambiguous create outcomes.
+- `db/migrations/012_arifpay_payment_attempts.sql`: payment attempt/event ledger, ArifPay payment-method identity (disabled by default), provider verification timestamp, and audit constraints.
+- Staff payment settings expose a deliberate ArifPay enable/disable gate. Customer checkout only offers the method when enabled. The private tracking page displays the active hosted payment link. Staff can create/reuse a session and manually reconcile an attempt.
+
+### Environment variables
+
+Required on the server only:
+- `ARIFPAY_ENABLED=true` — explicit feature flag; otherwise adapter calls are rejected.
+- `ARIFPAY_ENV=sandbox` with `ARIFPAY_BASE_URL=https://gateway.arifpay.org` for sandbox, or `ARIFPAY_ENV=production` with `ARIFPAY_BASE_URL=https://gateway.arifpay.net` for production.
+- `ARIFPAY_API_KEY` — server-only merchant key. Never use the dashboard key in frontend code or commit it.
+- `ARIFPAY_CONTACT_EMAIL` — optional override; current default is Cloud L's published merchant contact mailbox `admin@cloudlrestaurant.com`.
+- `CLOUDL_PUBLIC_ORIGIN` — optional; restricted to `https://www.cloudlrestaurant.com` or `https://cloudlrestaurant.com`.
+
+The adapter rejects unknown hosts, non-HTTPS URLs, and sandbox/production host mismatches. Do not set `ARIFPAY_ENABLED=true` on production until validation gates pass.
+
+### Fail-closed payment confirmation
+
+The webhook/reconciliation logic marks an order paid only when the provider verification response contains all of the following matching facts:
+- a recognized successful terminal status;
+- exact stored session ID;
+- exact stored merchant nonce;
+- exact expected integer amount;
+- explicit `ETB` currency;
+- non-empty provider transaction ID.
+
+If any field is missing, differently named, or mismatched, the payment remains unconfirmed and is visible for reconciliation. This is deliberately conservative pending a real sandbox response sample. Update the parser only against actual ArifPay responses, not assumptions.
+
+### Current safety state
+
+- `arifpay_checkout` is inserted disabled in the migration.
+- `ARIFPAY_ENABLED` is an explicit server-side feature flag and defaults off.
+- No ArifPay credentials are committed.
+- No database migration has been applied.
+- No Vercel environment variables have been changed.
+- No live or sandbox payment request has been sent from this application.
+- No customer payment method has been enabled.
+- The branch remains a draft PR; do not merge/deploy until CI, migration review, sandbox contract tests, and production readiness checks pass.
+
+### Pre-merge validation still required
+
+1. Run TypeScript/build/lint/API tests and review the Playwright workflow.
+2. Apply migration 012 only to an isolated test database first; inspect the generated check constraints and role grants.
+3. Configure sandbox-only credentials in a non-production Vercel preview environment and run create → redirect → callback → independent verification → reconciliation.
+4. Capture actual create-session, verify-session, nonce-lookup, and C2B notification payloads. Confirm the parser fields and success status against those responses.
+5. Confirm the callback URL is reachable by ArifPay and whether C2B notifications can be authenticated with the dashboard's live custom-header option. The implementation does not trust callbacks without independent provider verification.
+6. Confirm production settlement account/payment-method configuration and source-IP requirements.
+7. Only after all tests pass, enable the ArifPay payment method for customer checkout and run a controlled low-value production transaction.
+
