@@ -74,6 +74,11 @@ export default async function handler(req: Req, res: ApiRes) {
           "INSERT INTO public.order_events (order_id,actor_type,actor_label,event_type,message,customer_visible,metadata) VALUES ($1,'system','ArifPay','payment_verified','ArifPay independently verified the payment. Your order payment is confirmed.',true,$2::jsonb)",
           [orderId, JSON.stringify({ provider: "arifpay", attemptId: attempt.id, transactionId: fields.transactionId, reconciliation: true })],
         );
+      } else if (verified) {
+        await client.query(
+          "INSERT INTO public.order_events (order_id,actor_type,actor_label,event_type,message,customer_visible,metadata) VALUES ($1,'system','ArifPay','payment_provider_event','An additional ArifPay payment was verified for an order already paid. Review for duplicate settlement/refund.',false,$2::jsonb)",
+          [orderId, JSON.stringify({ provider: "arifpay", attemptId: attempt.id, transactionId: fields.transactionId, duplicatePayment: true, reconciliation: true })],
+        );
       }
       await client.query("COMMIT");
     } catch (error) {
