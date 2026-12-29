@@ -1,5 +1,5 @@
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
-import { extractVerificationFields, isVerifiedSuccess, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -50,6 +50,7 @@ export default async function handler(req: Req, res: ApiRes) {
       nonce: String(attempt.nonce),
       amount: Number(attempt.expected_amount_etb),
     });
+    const attemptStatus = classifyVerificationAttempt(fields, verified);
 
     const client = await pool.connect();
     try {
@@ -64,7 +65,7 @@ export default async function handler(req: Req, res: ApiRes) {
       }
       await client.query(
         "UPDATE public.payment_attempts SET status=$2,provider_status=$3,provider_transaction_id=$4,last_verification=$5::jsonb,verified_at=CASE WHEN $2='paid' THEN now() ELSE verified_at END,updated_at=now() WHERE id=$1",
-        [attempt.id, verified ? "paid" : "verification_pending", fields.status || "UNCONFIRMED", fields.transactionId, JSON.stringify(verification)],
+        [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", fields.transactionId, JSON.stringify(verification)],
       );
       if (verified && order.rows[0].payment_status !== "paid") {
         await client.query("UPDATE public.orders SET payment_status='paid',payment_provider_verified_at=now(),updated_at=now() WHERE id=$1", [orderId]);
@@ -80,7 +81,7 @@ export default async function handler(req: Req, res: ApiRes) {
     } finally {
       client.release();
     }
-    return res.status(200).json({ verified, paymentStatus: verified ? "paid" : "verification_pending", providerStatus: fields.status || "UNCONFIRMED" });
+    return res.status(200).json({ verified, paymentStatus: verified ? "paid" : attemptStatus, providerStatus: fields.status || "UNCONFIRMED" });
   } catch (error) {
     console.error("arifpay_reconciliation_failed", error instanceof Error ? error.message : "unknown");
     return reject(res, 502, "ArifPay could not verify this attempt. It remains unpaid; retry reconciliation later.");
