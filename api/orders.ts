@@ -386,6 +386,7 @@ export default async function handler(req: Req, res: Res) {
     try {
       const result = await pool.query(
         `SELECT o.public_reference, o.created_at, o.status, o.fulfillment, o.payment_method, o.payment_status, o.wants_sms_updates, o.wants_sms_marketing, o.subtotal_etb, o.delivery_fee_etb, o.total_etb, o.estimated_ready_at,
+                (SELECT pa.payment_url FROM public.payment_attempts pa WHERE pa.order_id=o.id AND pa.provider='arifpay' AND pa.status IN ('created','pending','verification_pending') ORDER BY pa.created_at DESC LIMIT 1) AS arifpay_payment_url,
                 CASE WHEN o.status IN ('confirmed','preparing','ready_for_pickup','out_for_delivery','delivered','completed') THEN COALESCE(NULLIF(o.payment_destination_snapshot,'{}'::jsonb),jsonb_build_object('id',p.id,'label',p.label,'payment_type',p.payment_type,'bank_name',p.bank_name,'recipient_name',p.recipient_name,'phone_number',p.phone_number,'account_number',p.account_number,'merchant_id',p.merchant_id,'instructions',p.instructions,'qr_asset_id',p.qr_asset_id)) || jsonb_build_object('qr_code_data_url', q.data_url) ELSE jsonb_build_object('id',COALESCE(o.payment_destination_snapshot->>'id',p.id),'label',COALESCE(o.payment_destination_snapshot->>'label',p.label),'payment_type',COALESCE(o.payment_destination_snapshot->>'payment_type',p.payment_type)) END AS payment_destination_snapshot,
                 (SELECT json_build_object('rating', f.rating, 'comment', f.comment) FROM public.order_feedback f WHERE f.order_id=o.id) AS feedback,
                 COALESCE(json_agg(json_build_object('menuItemId', i.menu_item_id, 'name', i.name, 'nameAmharic', i.name_amharic, 'size', i.size, 'quantity', i.quantity, 'unitPriceEtb', i.unit_price_etb, 'lineTotalEtb', i.line_total_etb) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]') AS items,
@@ -428,6 +429,7 @@ export default async function handler(req: Req, res: Res) {
           delivery_fee_etb: order.delivery_fee_etb,
           total_etb: order.total_etb,
           estimated_ready_at: order.estimated_ready_at,
+          arifpay_payment_url: order.arifpay_payment_url,
           feedback: order.feedback,
           wants_sms_updates: order.wants_sms_updates,
           wants_sms_marketing: order.wants_sms_marketing,
