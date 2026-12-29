@@ -97,6 +97,10 @@ export default async function handler(req: Req, res: ApiRes) {
     if (body.action === "toggle") {
       if (typeof body.is_enabled !== "boolean") { await client.query("ROLLBACK"); return reject(res, 400, "is_enabled must be true or false."); }
       if (body.id === "arifpay_checkout" && body.is_enabled === true) {
+        if (process.env.ARIFPAY_ENV !== "production") {
+          await client.query("ROLLBACK");
+          return reject(res, 409, "Customer-facing ArifPay checkout can only be enabled against the production gateway.");
+        }
         try { assertArifPayConfigured(); } catch {
           await client.query("ROLLBACK");
           return reject(res, 409, "ArifPay cannot be enabled until production credentials, settlement, and authenticated live webhook delivery are configured and confirmed.");
