@@ -40,6 +40,7 @@ export default function StaffOrders() {
   const [etaById, setEtaById] = useState<Record<string, string>>({});
   const [clarificationById, setClarificationById] = useState<Record<string, string>>({});
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [arifPayLinkById, setArifPayLinkById] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<"orders" | "reservations" | "payments" | "availability" | "delivery">("orders");
   const audioRef = useRef<AudioContext | null>(null);
 
@@ -157,6 +158,25 @@ export default function StaffOrders() {
     finally { setBusy(false); }
   }
 
+  async function createArifPayCheckout(order: StaffOrder) {
+    if (!window.confirm(`Create or reuse the ArifPay checkout session for ${order.public_reference} at the confirmed total of ${money(Number(order.total_etb))} ETB?`)) return;
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/admin/arifpay-checkout", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const data = await response.json() as { paymentUrl?: string; error?: string };
+      if (!response.ok || !data.paymentUrl) throw new Error(data.error || "ArifPay checkout could not be created.");
+      setArifPayLinkById((current) => ({ ...current, [order.id]: data.paymentUrl! }));
+      await navigator.clipboard?.writeText(data.paymentUrl).catch(() => undefined);
+      await loadOrders(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ArifPay checkout could not be created.");
+    } finally { setBusy(false); }
+  }
+
   async function logout() {
     await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
     setAuthenticated(false); setOrders([]);
@@ -176,6 +196,7 @@ export default function StaffOrders() {
     {order.clarification_message && <p className="staff-clarification-note"><strong>Latest clarification request:</strong> {order.clarification_message}</p>}
     {order.feedback && <p className="staff-clarification-note"><strong>Customer feedback · {order.feedback.rating}/5:</strong> {order.feedback.comment || "No written comment."}</p>}
     <footer className="staff-order__actions">{order.status === "received" && <details className="staff-clarification"><summary>Request clarification</summary><label>Message for the customer<textarea aria-label="Customer-facing clarification message" rows={3} maxLength={500} value={clarificationById[order.id] ?? ""} onChange={(event) => setClarificationById({ ...clarificationById, [order.id]: event.currentTarget.value })} placeholder="Tell the customer exactly what detail is needed." /></label><p>Updates the private tracking page only; no message is sent automatically. Contact the customer separately, or use the opted-in WhatsApp link below.</p><button type="button" disabled={busy || (clarificationById[order.id] ?? "").trim().length < 5} onClick={() => void changeStatus(order, "needs_clarification", (clarificationById[order.id] ?? "").trim())}>Mark as needs clarification</button></details>}{["received", "needs_clarification"].includes(order.status) && order.fulfillment === "delivery" && !order.delivery_zone_id && <label>Delivery fee (ETB)<input inputMode="numeric" type="number" min="0" max="10000" value={feeById[order.id] ?? ""} onChange={(event) => setFeeById({ ...feeById, [order.id]: event.currentTarget.value })} placeholder="Set before confirming" /></label>}{["received", "needs_clarification"].includes(order.status) && <label>Ready in (minutes)<input inputMode="numeric" type="number" min="1" max="240" value={etaById[order.id] ?? ""} onChange={(event) => setEtaById({ ...etaById, [order.id]: event.currentTarget.value })} placeholder="Optional estimate" /></label>}
+      {order.payment_method === "arifpay_checkout" && order.status === "confirmed" && order.payment_status !== "paid" && <div className="staff-destination"><button type="button" disabled={busy} onClick={() => void createArifPayCheckout(order)}>Create / reuse ArifPay checkout</button>{arifPayLinkById[order.id] && <a href={arifPayLinkById[order.id]} target="_blank" rel="noreferrer">Open checkout ↗</a>}<small>Checkout link is also shown on the customer's private tracking page. Payment is confirmed only by server-side provider verification.</small></div>}
       <span className="staff-payment">{order.payment_destination_snapshot?.label || (order.payment_method === "cash" ? "Cash" : "Manual transfer")} · {order.payment_status}{order.payment_status === "submitted" ? ` · Reference: ${order.customer_payment_reference || "submitted"}` : ""}</span>
       {order.payment_destination_snapshot && order.payment_destination_snapshot.payment_type === "manual_transfer" && <div className="staff-destination">{[order.payment_destination_snapshot.bank_name, order.payment_destination_snapshot.recipient_name, order.payment_destination_snapshot.account_number && `Account ${order.payment_destination_snapshot.account_number}`, order.payment_destination_snapshot.phone_number, order.payment_destination_snapshot.merchant_id && `Merchant ID ${order.payment_destination_snapshot.merchant_id}`].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</div>}
       {availableActions(order).filter(([status]) => !(status === "preparing" && order.payment_destination_snapshot?.payment_type === "manual_transfer" && order.payment_status !== "paid")).map(([status, label]) => <button key={status} type="button" disabled={busy} onClick={() => void changeStatus(order, status)}>{label}</button>)}
