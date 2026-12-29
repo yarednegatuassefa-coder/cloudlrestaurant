@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createNonce, extractVerificationFields, isVerifiedSuccess } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -43,4 +43,13 @@ test("ArifPay payment is not accepted without every independent verification mat
   assert.equal(isVerifiedSuccess({ ...good, currency: "" }, expected), false);
   assert.equal(isVerifiedSuccess({ ...good, status: "PENDING" }, expected), false);
   assert.equal(isVerifiedSuccess({ ...good, apiError: true }, expected), false);
+});
+
+test("ArifPay terminal states release an attempt for a new session", () => {
+  assert.equal(classifyVerificationAttempt({ status: "FAILED" }, false), "failed");
+  assert.equal(classifyVerificationAttempt({ status: "EXPIRED" }, false), "expired");
+  assert.equal(classifyVerificationAttempt({ status: "CANCELLED" }, false), "cancelled");
+  assert.equal(classifyVerificationAttempt({ status: "PENDING" }, false), "pending");
+  assert.equal(classifyVerificationAttempt({ status: "SUCCESS" }, false), "verification_pending");
+  assert.equal(classifyVerificationAttempt({ status: "SUCCESS" }, true), "paid");
 });
