@@ -338,7 +338,7 @@ export default function OrderTrackingPage({ token, onReorder, onEditOrder }: Pro
           </section>}
           {manualTransferPending && <p className="tracking-payment-hold">Please wait for Cloud L to confirm your order and exact total before transferring. No payment instructions are available yet.</p>}
           {order.payment_status === "submitted" && isManual && <p className="tracking-payment-hold">Your transfer reference has been submitted. Cloud L staff will verify it manually.</p>}
-          {order.payment_status === "paid" && <p className="tracking-payment-hold">Your payment has been verified by Cloud L staff. Payment status is separate from your order’s preparation status.</p>}
+          {order.payment_status === "paid" && <p className="tracking-payment-hold">{order.payment_method === "arifpay_checkout" ? "ArifPay has independently confirmed your payment. Payment status is separate from your order’s preparation status." : "Your payment has been verified by Cloud L staff. Payment status is separate from your order’s preparation status."}</p>}
           <section className="tracking-feedback" aria-labelledby="tracking-sms-preferences-title">
             <h2 id="tracking-sms-preferences-title">SMS preferences</h2>
             <p>Manage order updates separately from optional offers and loyalty messages. You can change these settings at any time.</p>
