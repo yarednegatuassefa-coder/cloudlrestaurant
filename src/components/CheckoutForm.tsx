@@ -36,7 +36,7 @@ export default function CheckoutForm({ items, subtotal, onPlaced, onSubmittingCh
     fetch("/api/payment-methods", { cache: "no-store" }).then(async (response) => {
       const data = await response.json() as { methods?: PaymentOption[]; error?: string };
       if (!response.ok || !Array.isArray(data.methods)) throw new Error(data.error || "Payment options are unavailable.");
-      const options = data.methods.filter((method) => method && typeof method.id === "string" && typeof method.label === "string" && (method.payment_type === "cash" || method.payment_type === "manual_transfer"));
+      const options = data.methods.filter((method) => method && typeof method.id === "string" && typeof method.label === "string" && (method.payment_type === "cash" || method.payment_type === "manual_transfer" || method.payment_type === "online_payment"));
       if (active) { setMethods(options); setPaymentMethod(options.find((m) => m.payment_type === "cash")?.id || options[0]?.id || ""); setMethodsLoaded(true); }
     }).catch((cause: unknown) => { if (active) { setMethodsError(cause instanceof Error ? cause.message : "Payment options are unavailable."); setMethodsLoaded(true); } });
     return () => { active = false; };
