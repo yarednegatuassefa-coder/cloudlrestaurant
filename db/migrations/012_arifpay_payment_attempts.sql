@@ -21,7 +21,7 @@ ALTER TABLE public.orders
   ADD CONSTRAINT orders_payment_status_check
   CHECK (payment_status IN ('unpaid','awaiting_transfer','submitted','paid','rejected','refunded'));
 
-DO $
+DO $arifpay$
 DECLARE constraint_row record;
 BEGIN
   FOR constraint_row IN
@@ -33,7 +33,7 @@ BEGIN
   LOOP
     EXECUTE format('ALTER TABLE public.orders DROP CONSTRAINT %I', constraint_row.conname);
   END LOOP;
-END $;
+END $arifpay$;
 
 ALTER TABLE public.orders
   ADD CONSTRAINT orders_paid_verification_check
