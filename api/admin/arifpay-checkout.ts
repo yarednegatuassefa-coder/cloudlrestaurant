@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
 import { createCheckoutSession, createNonce } from "../../lib/server/arifpay.mjs";
 
@@ -63,7 +63,7 @@ export default async function handler(req: Req, res: ApiRes) {
     const subtotal = items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unit_price_etb), 0);
     if (subtotal > totalEtb) { await client.query("ROLLBACK"); return reject(res, 409, "The line items exceed the confirmed order total."); }
 
-    attemptId = randomBytes(16).toString("hex");
+    attemptId = randomUUID();
     nonce = createNonce();
     orderReference = order.public_reference;
     phone = order.customer_phone;
