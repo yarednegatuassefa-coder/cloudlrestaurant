@@ -293,3 +293,11 @@ If any field is missing, differently named, or mismatched, the payment remains u
 
 - Production webhook requests are additionally required to carry the configured `x-cloudl-arifpay-token` header. Store the matching high-entropy value only as server-side `ARIFPAY_WEBHOOK_TOKEN` and in ArifPay's live notification-header configuration after the provider confirms that the dashboard control is connected to C2B notifications. Sandbox does not require this header. If the live dashboard does not deliver the configured header, callbacks will be rejected; staff reconciliation remains available through server-to-server verification.
 - Staff reconciliation uses the collection's documented `GET /api/checkout/getSessionByNonce/{nonce}` when session creation returned an ambiguous result, then verifies the recovered session ID independently.
+
+Production activation guardrails added after the initial implementation:
+- `ARIFPAY_WEBHOOK_TOKEN` must contain at least 32 characters and match the custom header configured for live notifications.
+- `ARIFPAY_LIVE_WEBHOOK_CONFIRMED=true` is a deliberate operator attestation that ArifPay's live C2B notification delivery and header authentication have actually been tested.
+- `ARIFPAY_SETTLEMENT_CONFIRMED=true` is a deliberate operator attestation that Cloud L's settlement configuration has been checked.
+- Staff cannot enable the customer-facing ArifPay method unless the server is configured for the production gateway and all these readiness gates pass. Sandbox cannot be exposed as a customer payment method.
+- Failed, cancelled and expired provider states release the attempt for a new session; ambiguous states remain blocked until reconciliation. A second independently verified payment on an already-paid order creates a non-customer-visible duplicate-settlement audit event.
+- Hosted payment URLs are accepted only when they are valid HTTPS URLs without embedded credentials.
