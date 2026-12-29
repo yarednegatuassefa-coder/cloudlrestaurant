@@ -31,7 +31,7 @@ export default async function handler(req: Req, res: ApiRes) {
         ? await client.query("SELECT id,order_id,nonce,provider_session_id,expected_amount_etb,status FROM public.payment_attempts WHERE provider='arifpay' AND nonce=$1 FOR UPDATE", [nonce])
         : { rowCount: 0, rows: [] as Record<string, unknown>[] };
     attempt = found.rowCount ? found.rows[0] : null;
-    const inserted = await client.query(
+    await client.query(
       "INSERT INTO public.payment_attempt_events (payment_attempt_id,provider,event_key,event_type,payload) VALUES ($1,'arifpay',$2,$3,$4::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING id",
       [attempt?.id ?? null, eventKey, String(payload.transactionStatus || payload.status || "notification").slice(0, 80), serialized],
     );
@@ -71,8 +71,7 @@ export default async function handler(req: Req, res: ApiRes) {
           [attempt.order_id],
         );
         if (locked.rowCount && locked.rows[0].payment_method === "arifpay_checkout"
-          && Number(locked.rows[0].total_etb) === expected.amount
-          && !["cancelled","declined"].includes(String(locked.rows[0].status))) {
+          && Number(locked.rows[0].total_etb) === expected.amount) {
           await client.query(
             "UPDATE public.payment_attempts SET status='paid',provider_transaction_id=$2,provider_status=$3,last_verification=$4::jsonb,verified_at=now(),updated_at=now() WHERE id=$1",
             [attempt.id, fields.transactionId, fields.status, JSON.stringify(verification)],
