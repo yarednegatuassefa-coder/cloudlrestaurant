@@ -1,5 +1,5 @@
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
-import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, safeHttpsUrl, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -37,9 +37,10 @@ export default async function handler(req: Req, res: ApiRes) {
       }
       sessionId = nonceFields.sessionId;
       const nonceData = nonceLookup && typeof nonceLookup === "object" ? nonceLookup.data || {} : {};
+      const recoveredPaymentUrl = safeHttpsUrl(nonceData.paymentUrl || nonceData.approvalUrl);
       await pool.query(
         "UPDATE public.payment_attempts SET provider_session_id=$2,payment_url=COALESCE(payment_url,$3),status='pending',updated_at=now() WHERE id=$1",
-        [attempt.id, sessionId, nonceData.paymentUrl || nonceData.approvalUrl || null],
+        [attempt.id, sessionId, recoveredPaymentUrl],
       );
     }
 
