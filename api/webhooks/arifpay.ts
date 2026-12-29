@@ -74,6 +74,7 @@ export default async function handler(req: Req, res: ApiRes) {
     };
     const verified = isVerifiedSuccess(fields, expected);
     const attemptStatus = classifyVerificationAttempt(fields, verified);
+    let paymentConfirmed = false;
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -92,6 +93,7 @@ export default async function handler(req: Req, res: ApiRes) {
             "UPDATE public.payment_attempts SET status='paid',provider_transaction_id=$2,provider_status=$3,last_verification=$4::jsonb,verified_at=now(),updated_at=now() WHERE id=$1",
             [attempt.id, fields.transactionId, fields.status, JSON.stringify(verification)],
           );
+          paymentConfirmed = true;
           if (locked.rows[0].payment_status !== "paid") {
             await client.query(
               "UPDATE public.orders SET payment_status='paid',payment_provider_verified_at=now(),updated_at=now() WHERE id=$1",
@@ -102,6 +104,11 @@ export default async function handler(req: Req, res: ApiRes) {
               [attempt.order_id, JSON.stringify({ provider: "arifpay", attemptId: attempt.id, transactionId: fields.transactionId })],
             );
           }
+        } else {
+          await client.query(
+            "UPDATE public.payment_attempts SET status='verification_pending',provider_status=$2,last_verification=$3::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
+            [attempt.id, fields.status || "UNMATCHED_ORDER", JSON.stringify({ verification, orderMismatch: true })],
+          );
         }
       } else {
         await client.query(
@@ -116,7 +123,7 @@ export default async function handler(req: Req, res: ApiRes) {
     } finally {
       client.release();
     }
-    return res.status(200).json({ received: true, verified });
+    return res.status(200).json({ received: true, verified: paymentConfirmed });
   } catch (error) {
     console.error("arifpay_verification_failed", error instanceof Error ? error.message : "unknown");
     return res.status(200).json({ received: true, verified: false, retryVerification: true });
