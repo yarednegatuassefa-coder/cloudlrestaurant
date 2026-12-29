@@ -170,7 +170,7 @@ export default function StaffOrders() {
       const data = await response.json() as { paymentUrl?: string; error?: string };
       if (!response.ok || !data.paymentUrl) throw new Error(data.error || "ArifPay checkout could not be created.");
       setArifPayLinkById((current) => ({ ...current, [order.id]: data.paymentUrl! }));
-      await navigator.clipboard?.writeText(data.paymentUrl).catch(() => undefined);
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(data.paymentUrl).catch(() => undefined);
       await loadOrders(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ArifPay checkout could not be created.");
