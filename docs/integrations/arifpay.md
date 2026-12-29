@@ -290,3 +290,6 @@ If any field is missing, differently named, or mismatched, the payment remains u
 6. Confirm production settlement account/payment-method configuration and source-IP requirements.
 7. Only after all tests pass, enable the ArifPay payment method for customer checkout and run a controlled low-value production transaction.
 
+
+- Production webhook requests are additionally required to carry the configured `x-cloudl-arifpay-token` header. Store the matching high-entropy value only as server-side `ARIFPAY_WEBHOOK_TOKEN` and in ArifPay's live notification-header configuration after the provider confirms that the dashboard control is connected to C2B notifications. Sandbox does not require this header. If the live dashboard does not deliver the configured header, callbacks will be rejected; staff reconciliation remains available through server-to-server verification.
+- Staff reconciliation uses the collection's documented `GET /api/checkout/getSessionByNonce/{nonce}` when session creation returned an ambiguous result, then verifies the recovered session ID independently.
