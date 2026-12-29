@@ -301,3 +301,13 @@ Production activation guardrails added after the initial implementation:
 - Staff cannot enable the customer-facing ArifPay method unless the server is configured for the production gateway and all these readiness gates pass. Sandbox cannot be exposed as a customer payment method.
 - Failed, cancelled and expired provider states release the attempt for a new session; ambiguous states remain blocked until reconciliation. A second independently verified payment on an already-paid order creates a non-customer-visible duplicate-settlement audit event.
 - Hosted payment URLs are accepted only when they are valid HTTPS URLs without embedded credentials.
+
+## Sandbox connectivity test — 29 December 2026
+
+The documented fixed sandbox key `arif-sandbox-portal-key` and host `https://gateway.arifpay.org` were used for a non-production hosted-checkout request (ETB 10 test item, synthetic contact details, unique nonce, and callback URL at example.com). The request was sent from an isolated Vercel Sandbox with outbound access restricted to `gateway.arifpay.org`.
+
+The gateway edge returned **HTTP 403** with a Cloudflare HTML “Attention Required” challenge instead of the documented JSON API envelope. Cloudflare Ray ID: `a71bbd0a8fec3a46-BOM`. No checkout session was created, no hosted payment URL was issued, and no payment was attempted. This is an edge-access block; it does **not** establish that the sandbox key or request body is invalid.
+
+The isolated test sandbox has been stopped. No Cloud L production resources or credentials were touched.
+
+**Unblocking requirement:** ArifPay must enable API access from the automated test egress or provide an approved sandbox testing route / allowlisting procedure. Once access is restored, repeat checkout creation, session retrieval, payment completion, callback delivery, and independent verification. Do not weaken Cloudflare protections, spoof browser traffic, or switch to production credentials to bypass this block.
