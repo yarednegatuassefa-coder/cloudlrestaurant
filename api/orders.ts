@@ -457,7 +457,7 @@ export default async function handler(req: Req, res: Res) {
       const result = await client.query("SELECT id, payment_method, payment_status FROM public.orders WHERE tracking_token_hash=$1 FOR UPDATE", [tokenHash(token)]);
       if (!result.rowCount) { await client.query("ROLLBACK"); return reply(res, 404, { error: "We could not find that order." }); }
       const order = result.rows[0];
-      if (order.payment_method === "cash" || order.payment_method === "arifpay_checkout" || !["awaiting_transfer", "submitted"].includes(order.payment_status)) { await client.query("ROLLBACK"); return reply(res, 409, { error: "This order is not waiting for a manual payment reference." }); }
+      if (order.payment_method === "cash" || ["arifpay_checkout", "chapa_checkout"].includes(order.payment_method) || !["awaiting_transfer", "submitted"].includes(order.payment_status)) { await client.query("ROLLBACK"); return reply(res, 409, { error: "This order is not waiting for a manual payment reference." }); }
       await client.query("UPDATE public.orders SET customer_payment_reference=$2, customer_payment_submitted_at=now(), payment_status='submitted', updated_at=now() WHERE id=$1", [order.id, paymentReference]);
       await client.query("INSERT INTO public.order_events (order_id, actor_type, event_type, message, customer_visible) VALUES ($1,'customer','payment_submitted','Manual payment reference submitted — awaiting staff verification.',true)", [order.id]);
       await client.query("COMMIT");
