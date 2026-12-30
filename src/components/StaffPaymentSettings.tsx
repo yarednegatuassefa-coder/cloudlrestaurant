@@ -227,8 +227,9 @@ export default function StaffPaymentSettings() {
   async function toggle(method: Method) {
     const enabling = !method.is_enabled;
     const action = enabling ? "Enable" : "Disable";
+    const providerName = method.id === "chapa_checkout" ? "Chapa" : method.id === "arifpay_checkout" ? "ArifPay" : "online payment provider";
     const message = method.payment_type === "online_payment"
-      ? (enabling ? "This exposes ArifPay at customer checkout. Enable only after sandbox lifecycle tests pass and Cloud L production host, key, settlement, callback verification, and monitoring are validated." : "New customers will no longer be able to select ArifPay; existing orders and payment attempts remain unchanged.")
+      ? (enabling ? `This exposes ${providerName} at customer checkout. Enable only after test-mode lifecycle checks, live credentials, settlement, authenticated webhooks, and reconciliation are validated.` : `New customers will no longer be able to select ${providerName}; existing orders and payment attempts remain unchanged.`)
       : (enabling ? "Confirm that the bank/institution, recipient, account/phone/merchant ID, instructions, and optional QR are correct and belong to Cloud L." : "New customers will no longer be able to select it; existing orders keep their saved details.");
     if (!window.confirm(`${action} “${method.label}” for customers? ${message}`)) return;
 
