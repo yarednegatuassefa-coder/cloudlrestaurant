@@ -12,7 +12,7 @@ const baseUrl = "https://gateway.arifpay.org";
 const apiKey = process.env.ARIFPAY_SANDBOX_API_KEY || "arif-sandbox-portal-key";
 const mode = (process.env.ARIFPAY_SIM_MODE || "SUCCESS").toUpperCase();
 const amount = 10;
-const nonce = `nonce_${Date.now()}_${randomBytes(8).toString("hex")}";
+const nonce = `nonce_${Date.now()}_${randomBytes(8).toString("hex")}`;
 const origin = "https://payment.arifpay.org";
 
 if (!["SUCCESS", "FAIL"].includes(mode)) throw new Error("ARIFPAY_SIM_MODE must be SUCCESS or FAIL.");
