@@ -1,6 +1,13 @@
 name: ArifPay Sandbox Smoke
 
 on:
+  push:
+    branches:
+      - 'feat/arifpay-integration-prep'
+    paths:
+      - 'scripts/arifpay-sandbox-smoke.mjs'
+      - 'docs/integrations/arifpay-sandbox.md'
+      - '.github/workflows/arifpay-sandbox-smoke.yml'
   pull_request:
     paths:
       - 'scripts/arifpay-sandbox-smoke.mjs'
