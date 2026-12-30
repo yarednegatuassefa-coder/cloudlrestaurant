@@ -59,8 +59,9 @@ Required collection request shape:
 - The collection uses `lang: "EN"`.
 - Parse the create response using the collection's candidate fields: session ID from `data.sessionId`, `data.SessionId`, `data.uuid`, or top-level `sessionId`; hosted URL from `data.paymentUrl` or `data.approvalUrl`. These are collection parser fallbacks, not a formally guaranteed response schema.
 - Redirect the customer to the returned hosted `paymentUrl`.
-- Fetch a session:
-  `GET /api/checkout/session/{sessionId}`.
+- Verify a created checkout session by its session ID:
+  `GET /api/verify/transaction?uuid={sessionId}`.
+  This exact method and path are taken from the production Postman collection's **Verify by Session ID** request.
 - The create request includes `successUrl`, `errorUrl`, `cancelUrl`, and `notifyUrl`. Browser redirects are navigation only and must never be treated as payment proof.
 
 ### C2B payment rails present in the production collection
@@ -114,9 +115,6 @@ All are present in the production collection and use `x-arifpay-key`:
   }
   ```
 
-- Fetch checkout session:
-  `GET /api/checkout/session/{sessionId}`
-
 The collection labels the transaction-ID request DTO `SessionStatusByTransactionIdDto`. Store the payment type/provider value returned by the actual flow; do not guess it or hard-code one payment type for every rail.
 
 ### Response and error handling
@@ -161,7 +159,7 @@ Implementation consequence:
 - Feven explicitly instructed Cloud L to provide its server's public static outbound IP address(es) from the company's official email to `daniel@arifpay.net` and `sina@arifpay.net` for production deposit-service IP whitelisting.
 - This is now a provider-specific instruction for Cloud L's production integration; do not generalize it to sandbox. The sandbox 403 investigation remains with ArifPay.
 - Configure production with `ARIFPAY_BASE_URL=https://gateway.arifpay.net` and `ARIFPAY_ALLOWED_HOSTS=gateway.arifpay.net`. Sandbox remains pinned to `https://gateway.arifpay.org`.
-- The production session verification documentation supplied by Feven is `https://developer.arifpay.net/docs/verify/session-id`; retain the current implementation route until the page's exact HTTP method and path are verified against the complete documentation. Do not infer an endpoint path from the documentation slug.
+- Feven supplied the session-ID verification documentation at `https://developer.arifpay.net/docs/verify/session-id`. The production Postman collection independently specifies the exact request as `GET /api/verify/transaction?uuid={sessionId}`; Cloud L's adapter uses that explicit collection route.
 - Cloud L's dashboard API record is Active and lists Create-session, Cancel-session and Transaction-session permissions, with expiry 29 April 2027. This confirms dashboard state, not a successful live transaction or complete C2B approval.
 - Do not configure or submit a guessed/dynamic egress IP. Feven has instructed Cloud L to submit all static outbound IPs for production whitelisting; obtain them from the actual server egress network.
 
