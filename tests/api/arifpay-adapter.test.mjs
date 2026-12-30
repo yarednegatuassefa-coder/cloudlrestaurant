@@ -129,3 +129,13 @@ test("ArifPay session verification uses the production collection's GET query ro
   assert.equal(buildVerifySessionPath("session/id + 1"), "/api/verify/transaction?uuid=session%2Fid%20%2B%201");
   assert.throws(() => buildVerifySessionPath(""), /session ID is required/);
 });
+
+test("ArifPay gateway rejects IPv4 and IPv6 literal hosts", () => {
+  const base = { apiKey: "test-api-key-long-enough", environment: "sandbox" };
+  assert.throws(() => resolveArifPayGatewayConfig({
+    ...base, baseUrl: "https://127.0.0.1",
+  }), /clean HTTPS gateway origin/);
+  assert.throws(() => resolveArifPayGatewayConfig({
+    ...base, baseUrl: "https://[::1]",
+  }), /clean HTTPS gateway origin/);
+});
