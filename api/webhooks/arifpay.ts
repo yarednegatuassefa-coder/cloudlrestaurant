@@ -121,7 +121,7 @@ export default async function handler(req: Req, res: ApiRes) {
       } else {
         await client.query(
           "UPDATE public.payment_attempts SET status=$2,provider_status=$3,last_verification=$4::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
-          [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", JSON.stringify(verification)],
+          [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", JSON.stringify(redactArifPaySensitiveData(verification))],
         );
       }
       await client.query("COMMIT");
