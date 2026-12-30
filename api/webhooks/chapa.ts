@@ -38,6 +38,7 @@ export default async function handler(req: Req, res: ApiRes) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return reject(res, 405, "Use POST."); }
   if (!process.env.DATABASE_URL) return reject(res, 503, "Payment notification service is not configured.");
+  if (process.env.CHAPA_ENABLED !== "true") return reject(res, 503, "Chapa notification processing is disabled.");
 
   let rawBody: Buffer;
   try { rawBody = await readRawBody(req); }
@@ -46,8 +47,12 @@ export default async function handler(req: Req, res: ApiRes) {
 
   const supplied = req.headers["x-chapa-signature"];
   const signature = Array.isArray(supplied) ? supplied[0] : supplied;
-  if (!verifyWebhookSignature(rawBody, typeof signature === "string" ? signature : "")) {
-    return reject(res, 401, "Payment notification authentication failed.");
+  try {
+    if (!verifyWebhookSignature(rawBody, typeof signature === "string" ? signature : "")) {
+      return reject(res, 401, "Payment notification authentication failed.");
+    }
+  } catch {
+    return reject(res, 503, "Chapa webhook authentication is not configured.");
   }
 
   let payload: Record<string, unknown>;
@@ -58,7 +63,11 @@ export default async function handler(req: Req, res: ApiRes) {
   } catch { return reject(res, 400, "Notification payload is invalid."); }
 
   if (payload.webhook_type !== "payment") return res.status(200).json({ received: true, ignored: true });
-  if (!webhookModeMatches(payload)) return res.status(200).json({ received: true, verified: false, environmentMismatch: true });
+  try {
+    if (!webhookModeMatches(payload)) return res.status(200).json({ received: true, verified: false, environmentMismatch: true });
+  } catch {
+    return reject(res, 503, "Chapa environment configuration is unavailable.");
+  }
 
   const merchantReference = typeof payload.merchant_reference === "string" ? payload.merchant_reference : "";
   const chapaReference = typeof payload.chapa_reference === "string" ? payload.chapa_reference : "";
