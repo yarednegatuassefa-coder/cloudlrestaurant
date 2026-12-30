@@ -339,5 +339,5 @@ Feven confirmed:
 
 Operational constraints:
 - Cloud L currently deploys on Vercel Hobby, which does not provide fixed outbound IPs. Do not send a dynamic Vercel IP to ArifPay.
-- Vercel Static IPs require Pro or Enterprise and are an additional paid networking feature. Evaluate the cost against a small dedicated egress service before committing to a hosting change.
+- Vercel Static IPs require Pro or Enterprise and cost $100/month per project plus Private Data Transfer. Railway offers Static Outbound IPs on its Pro plan ($20/month base plan plus usage), which may be a lower-cost egress option. Cloud L already has a Railway `cloudl-geospatial-routing` project, but its `osrm-auth-gateway` service's latest deployment is currently FAILED; do not reuse it for payment traffic without a separate security/reliability review. A dedicated, isolated ArifPay egress service would be safer than mixing payment credentials into the routing gateway.
 - Do not change the active production API key, enable ArifPay for customers, apply the migration to production, or deploy a live integration until IP allowlisting and webhook delivery are verified.
