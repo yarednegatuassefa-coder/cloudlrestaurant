@@ -38,7 +38,7 @@ async function post(path, body, { simMode } = {}) {
     throw new Error("ArifPay returned non-JSON HTTP " + response.status + ": " + preview);
   }
   if (!response.ok || payload?.error === true) {
-    throw new Error(`ArifPay HTTP ${response.status}: ${String(payload?.msg || "request failed").slice(0, 240)}`);
+    const message = payload && payload.msg ? String(payload.msg) : "request failed";\n    throw new Error("ArifPay HTTP " + response.status + ": " + message.slice(0, 240));
   }
   return payload;
 }
