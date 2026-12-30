@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { pool, reject, type ApiReq, type ApiRes } from "../_server.js";
-import { buildWebhookEventKey, classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, resolveArifPayWebhookHeaderName, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { buildWebhookEventKey, redactArifPaySensitiveData, classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, resolveArifPayWebhookHeaderName, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -29,6 +29,7 @@ export default async function handler(req: Req, res: ApiRes) {
   if (!webhookAuthorized(req)) return reject(res, 401, "Payment notification authentication failed.");
   const payload = record(req.body);
   const serialized = JSON.stringify(payload);
+  const auditPayload = JSON.stringify(redactArifPaySensitiveData(payload));
   if (!serialized || Buffer.byteLength(serialized, "utf8") > 64 * 1024) return reject(res, 413, "Notification payload is invalid or too large.");
   if (!process.env.DATABASE_URL) return reject(res, 503, "Payment notification service is not configured.");
 
@@ -50,7 +51,7 @@ export default async function handler(req: Req, res: ApiRes) {
     attempt = found.rowCount ? found.rows[0] : null;
     await client.query(
       "INSERT INTO public.payment_attempt_events (payment_attempt_id,provider,event_key,event_type,payload) VALUES ($1,'arifpay',$2,$3,$4::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING id",
-      [attempt?.id ?? null, eventKey, String(payload.transactionStatus || payload.status || "notification").slice(0, 80), serialized],
+      [attempt?.id ?? null, eventKey, String(payload.transactionStatus || payload.status || "notification").slice(0, 80), auditPayload],
     );
     await client.query("COMMIT");
   } catch (error) {
@@ -82,7 +83,7 @@ export default async function handler(req: Req, res: ApiRes) {
       await client.query("BEGIN");
       await client.query(
         "UPDATE public.payment_attempt_events SET verification_result=$2::jsonb WHERE event_key=$1",
-        [eventKey, JSON.stringify({ verified, fields, providerResponse: verification })],
+        [eventKey, JSON.stringify({ verified, fields, providerResponse: redactArifPaySensitiveData(verification) })],
       );
       if (verified) {
         const locked = await client.query(
@@ -93,7 +94,7 @@ export default async function handler(req: Req, res: ApiRes) {
           && Number(locked.rows[0].total_etb) === expected.amount) {
           await client.query(
             "UPDATE public.payment_attempts SET status='paid',provider_transaction_id=$2,provider_status=$3,last_verification=$4::jsonb,verified_at=now(),updated_at=now() WHERE id=$1",
-            [attempt.id, fields.transactionId, fields.status, JSON.stringify(verification)],
+            [attempt.id, fields.transactionId, fields.status, JSON.stringify(redactArifPaySensitiveData(verification))],
           );
           paymentConfirmed = true;
           if (locked.rows[0].payment_status !== "paid") {
