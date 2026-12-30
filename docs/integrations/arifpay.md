@@ -151,7 +151,7 @@ What the published materials establish:
 Implementation consequence:
 - Do not treat the browser redirect or an unverified notification as proof of payment.
 - The webhook endpoint should durably record the raw callback, deduplicate it, and trigger server-to-server verification using the documented verification route before payment is marked successful.
-- Do not invent a signature scheme or assume the dashboard's sample header is active on production C2B notifications.
+- Do not invent a signature scheme. Configure the exact custom header name/value in the dashboard as Feven instructed, then verify actual C2B delivery before setting the live-webhook readiness gate.
 - The endpoint must tolerate retries and delayed notifications. Return HTTP 200 only after durable receipt/queueing; do not process the same provider event twice.
 - Confirm C2B-specific notification field names and whether any live authentication mechanism is enabled by testing the actual production contract before enabling automatic paid transitions.
 
@@ -163,13 +163,13 @@ Implementation consequence:
 - Configure production with `ARIFPAY_BASE_URL=https://gateway.arifpay.net` and `ARIFPAY_ALLOWED_HOSTS=gateway.arifpay.net`. Sandbox remains pinned to `https://gateway.arifpay.org`.
 - The production session verification documentation supplied by Feven is `https://developer.arifpay.net/docs/verify/session-id`; retain the current implementation route until the page's exact HTTP method and path are verified against the complete documentation. Do not infer an endpoint path from the documentation slug.
 - Cloud L's dashboard API record is Active and lists Create-session, Cancel-session and Transaction-session permissions, with expiry 29 April 2027. This confirms dashboard state, not a successful live transaction or complete C2B approval.
-- Do not configure a guessed static egress IP for Vercel. First establish whether the C2B route actually enforces source-IP allowlisting.
+- Do not configure or submit a guessed/dynamic egress IP. Feven has instructed Cloud L to submit all static outbound IPs for production whitelisting; obtain them from the actual server egress network.
 
 ## Runtime configuration
 
 - Keep `ARIFPAY_ENABLED=false` until sandbox C2B success/failure, production endpoint, webhook authentication, and settlement are verified.
 - Sandbox: `ARIFPAY_ENV=sandbox`, `ARIFPAY_BASE_URL=https://gateway.arifpay.org`, and the sandbox key only.
-- Production: set `ARIFPAY_ENV=production`, the exact provider-issued `ARIFPAY_BASE_URL`, and `ARIFPAY_ALLOWED_HOSTS` to a comma-separated list containing the exact hostname(s) ArifPay has authorized. Production host validation intentionally has no guessed default.
+- Production: set `ARIFPAY_ENV=production`, `ARIFPAY_BASE_URL=https://gateway.arifpay.net`, and `ARIFPAY_ALLOWED_HOSTS=gateway.arifpay.net`.
 - Production additionally requires a high-entropy `ARIFPAY_WEBHOOK_TOKEN`, `ARIFPAY_LIVE_WEBHOOK_CONFIRMED=true`, and `ARIFPAY_SETTLEMENT_CONFIRMED=true`. Do not set these readiness gates until the corresponding provider facts are established.
 - Never place production credentials in source control, client-side variables, or the sandbox smoke-test environment.
 
@@ -177,12 +177,12 @@ Implementation consequence:
 
 Cloud L's dashboard shows API `Cloud L Restaurant – Production`, merchant Cloud L Trading PLC, status Active, permissions Create-session, Cancel-session and Transaction-session, and key expiry 29 April 2027.
 
-The Secure your webhook screen offers None, API key, and Login token verification modes. API key mode exposes a custom header name/value and describes adding that header to notifications. The same screen explicitly states: `Sample settings only; gateway delivery is not connected.` Therefore:
-- Treat the control as a sample/configuration UI until live notification delivery is verified.
+The Secure your webhook screen offers None, API key, and Login token verification modes. API key mode exposes a custom header name/value and describes adding that header to notifications. The same screen displayed: `Sample settings only; gateway delivery is not connected.` Feven subsequently clarified that the API Key configuration is the source of truth for the webhook header name/value. Therefore:
+- Configure API key mode with the exact header name `x-cloudl-arifpay-token` and a new high-entropy secret; use the same secret as server-side `ARIFPAY_WEBHOOK_TOKEN`.
 - Do not select None for production.
-- Do not reuse the merchant API key as a webhook secret without explicit provider documentation.
-- Do not save a guessed notification URL or secret in the dashboard.
-- Do not regenerate or rotate the active production key as part of integration preparation.
+- Do not reuse the merchant API key as the webhook secret.
+- Verify a real C2B notification arrives with the configured header before setting `ARIFPAY_LIVE_WEBHOOK_CONFIRMED=true`.
+- Do not regenerate or rotate the active merchant production API key as part of this integration.
 
 ## Cloud L database observations (active Neon main branch; read-only inspection)
 
