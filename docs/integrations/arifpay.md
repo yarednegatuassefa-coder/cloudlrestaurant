@@ -153,9 +153,10 @@ Implementation consequence:
 
 ## Production host and IP allowlisting — precise interpretation
 
-- The Production Postman collection sets `baseUrl` to `https://gateway.arifpay.net`, while its description calls this an example and says to confirm the exact host with ArifPay / Prerequisites. This is the best current host candidate for C2B checkout, not an observed successful Cloud L API call.
-- The Wallet-to-Bank documentation explicitly says its production BASE_URL is issued on request with IP whitelisting. That statement is scoped to Wallet-to-Bank and must not be generalized to hosted C2B checkout without evidence.
+- The Production Postman collection sets `baseUrl` to `https://gateway.arifpay.net`, but its description says this is an example and the exact host must be confirmed with ArifPay / Prerequisites. Do not treat it as Cloud L's confirmed production host.
+- The current public Wallet-to-Bank documentation explicitly says that its production BASE_URL is issued on request with IP whitelisting and documents HTTP 403 `Invalid Ip for User`. This is evidence for that W2B flow only; it does not establish that hosted C2B checkout requires source-IP allowlisting.
 - The production collection separately says Card / International transfer URLs and B2C transfer URLs are provided at production go-live with IP whitelist. Those paths are not published in the collection.
+- The application now requires the exact provider-issued production hostname to be placed in both `ARIFPAY_BASE_URL` and the explicit `ARIFPAY_ALLOWED_HOSTS` environment allowlist. It does not silently assume `gateway.arifpay.net`. Sandbox remains pinned to `https://gateway.arifpay.org`.
 - Cloud L's dashboard API record is Active and lists Create-session, Cancel-session and Transaction-session permissions, with expiry 29 April 2027. This confirms dashboard state, not a successful live transaction or complete C2B approval.
 - Do not configure a guessed static egress IP for Vercel. First establish whether the C2B route actually enforces source-IP allowlisting.
 
