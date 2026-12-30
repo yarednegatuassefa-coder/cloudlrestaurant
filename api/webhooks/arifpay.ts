@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { pool, reject, type ApiReq, type ApiRes } from "../_server.js";
-import { buildWebhookEventKey, classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { buildWebhookEventKey, classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, resolveArifPayWebhookHeaderName, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -8,7 +8,9 @@ type Req = ApiReq & { body?: unknown };
 function webhookAuthorized(req: Req) {
   if (process.env.ARIFPAY_ENV !== "production") return true;
   const secret = process.env.ARIFPAY_WEBHOOK_TOKEN || "";
-  const suppliedHeader = req.headers["x-cloudl-arifpay-token"];
+  const headerName = resolveArifPayWebhookHeaderName(process.env.ARIFPAY_WEBHOOK_HEADER_NAME);
+  if (!headerName) return false;
+  const suppliedHeader = req.headers[headerName];
   const supplied = Array.isArray(suppliedHeader) ? suppliedHeader[0] : suppliedHeader;
   if (!secret || typeof supplied !== "string") return false;
   const left = Buffer.from(supplied);
