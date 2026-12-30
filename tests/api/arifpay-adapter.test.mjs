@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -59,4 +59,32 @@ test("ArifPay hosted URLs must use HTTPS and cannot contain embedded credentials
   assert.equal(safeHttpsUrl("http://checkout.example/pay/123"), null);
   assert.equal(safeHttpsUrl("https://user:pass@checkout.example/pay/123"), null);
   assert.equal(safeHttpsUrl("not-a-url"), null);
+});
+
+test("sandbox gateway is pinned to the published sandbox origin", () => {
+  assert.equal(resolveArifPayGatewayConfig({
+    baseUrl: "https://gateway.arifpay.org", apiKey: "arif-sandbox-portal-key",
+    environment: "sandbox",
+  }).baseUrl, "https://gateway.arifpay.org");
+  assert.throws(() => resolveArifPayGatewayConfig({
+    baseUrl: "https://gateway.arifpay.net", apiKey: "arif-sandbox-portal-key",
+    environment: "sandbox",
+  }), /Sandbox must use/);
+});
+
+test("production gateway must be explicitly allowlisted from the provider-issued host", () => {
+  const input = {
+    baseUrl: "https://payments.merchant-gateway.example", apiKey: "production-key-value",
+    environment: "production",
+  };
+  assert.throws(() => resolveArifPayGatewayConfig(input), /ARIFPAY_ALLOWED_HOSTS/);
+  assert.equal(resolveArifPayGatewayConfig({
+    ...input, allowedHosts: ["payments.merchant-gateway.example"],
+  }).baseUrl, input.baseUrl);
+  assert.throws(() => resolveArifPayGatewayConfig({
+    ...input, baseUrl: "https://gateway.arifpay.org", allowedHosts: ["gateway.arifpay.org"],
+  }), /ARIFPAY_ALLOWED_HOSTS/);
+  assert.throws(() => resolveArifPayGatewayConfig({
+    ...input, baseUrl: "http://payments.merchant-gateway.example", allowedHosts: ["payments.merchant-gateway.example"],
+  }), /clean HTTPS/);
 });
