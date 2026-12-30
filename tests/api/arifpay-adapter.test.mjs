@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildVerifySessionPath, buildWebhookEventKey, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, resolveArifPayWebhookHeaderName, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
+import { buildVerifySessionPath, buildWebhookEventKey, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, resolveArifPayWebhookHeaderName, redactArifPaySensitiveData, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -160,4 +160,17 @@ test("ArifPay webhook authentication header name is configurable and validated",
   assert.equal(resolveArifPayWebhookHeaderName(""), null);
   assert.equal(resolveArifPayWebhookHeaderName("bad header"), null);
   assert.equal(resolveArifPayWebhookHeaderName("x-test\\r\\nInjected: yes"), null);
+});
+
+test("ArifPay audit data redacts customer and credential fields recursively", () => {
+  const redacted = redactArifPaySensitiveData({
+    transactionStatus: "SUCCESS",
+    transaction: { transactionId: "tx-123", customerPhone: "+251900000000", email: "buyer@example.com" },
+    metadata: [{ accountNumber: "123456", amount: 50, secret: "private" }],
+  });
+  assert.deepEqual(redacted, {
+    transactionStatus: "SUCCESS",
+    transaction: { transactionId: "tx-123", customerPhone: "[REDACTED]", email: "[REDACTED]" },
+    metadata: [{ accountNumber: "[REDACTED]", amount: 50, secret: "[REDACTED]" }],
+  });
 });
