@@ -12,7 +12,7 @@ const baseUrl = "https://gateway.arifpay.org";
 const apiKey = process.env.ARIFPAY_SANDBOX_API_KEY || "arif-sandbox-portal-key";
 const mode = (process.env.ARIFPAY_SIM_MODE || "SUCCESS").toUpperCase();
 const amount = 10;
-const nonce = `nonce_${Date.now()}_${randomBytes(8).toString("hex")}`;
+const nonce = "nonce_" + Date.now() + "_" + randomBytes(8).toString("hex");
 const origin = "https://payment.arifpay.org";
 
 if (!["SUCCESS", "FAIL"].includes(mode)) throw new Error("ARIFPAY_SIM_MODE must be SUCCESS or FAIL.");
@@ -45,13 +45,13 @@ async function post(path, body, { simMode } = {}) {
 }
 
 const session = await post("/api/sandbox/c2b/session", {
-  cancelUrl: `${origin}/Cancel`,
+  cancelUrl: origin + "/Cancel",
   phone: "251911000000",
   email: "sandbox@example.com",
   nonce,
-  errorUrl: `${origin}/Error`,
+  errorUrl: origin + "/Error",
   notifyUrl: "http://localhost:3000/api/sandbox/webhook-inbox",
-  successUrl: `${origin}/success`,
+  successUrl: origin + "/success",
   expireDate: new Date(Date.now() + 15 * 60_000).toISOString(),
   amount,
   items: [{ name: "Cloud L sandbox test", quantity: 1, price: amount, description: "Non-production simulator test" }],
