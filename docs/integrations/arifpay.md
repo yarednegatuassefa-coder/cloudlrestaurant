@@ -273,10 +273,10 @@ The webhook/reconciliation logic marks an order paid only when the provider veri
 - exact stored session ID;
 - exact stored merchant nonce;
 - exact expected integer amount;
-- explicit `ETB` currency;
+- if the provider includes a currency field, it must be `ETB` (the current ArifPay checkout-session schema may omit currency because the gateway is ETB-only);
 - non-empty provider transaction ID.
 
-If any field is missing, differently named, or mismatched, the payment remains unconfirmed and is visible for reconciliation. This is deliberately conservative pending a real sandbox response sample. Update the parser only against actual ArifPay responses, not assumptions.
+If the session ID, nonce, amount, successful status, or transaction ID is missing or mismatched, the payment remains unconfirmed and is visible for reconciliation. Currency is checked when supplied, but is not mandatory because ArifPay's published checkout-session schema does not expose a currency field. Update the parser only against actual ArifPay responses, not assumptions.
 
 ### Current safety state
 
