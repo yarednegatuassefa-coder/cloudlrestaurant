@@ -146,7 +146,7 @@ What the published materials establish:
 
 Implementation consequence:
 - Do not treat the browser redirect or an unverified notification as proof of payment.
-- The webhook endpoint should durably record the raw callback, deduplicate it, and trigger server-to-server verification using the documented verification route before payment is marked successful.
+- The webhook endpoint validates the raw callback, durably records a recursively redacted audit copy, deduplicates it, and triggers server-to-server verification using the documented verification route before payment is marked successful. Customer contact, account, wallet, card, PIN, token, secret, and authorization fields are redacted from persisted callback/provider audit data.
 - Do not invent a signature scheme. Configure the exact custom header name/value in the dashboard as Feven instructed, then verify actual C2B delivery before setting the live-webhook readiness gate.
 - The endpoint must tolerate retries and delayed notifications. Return HTTP 200 only after durable receipt/queueing; do not process the same provider event twice.
 - Confirm C2B-specific notification field names and whether any live authentication mechanism is enabled by testing the actual production contract before enabling automatic paid transitions.
