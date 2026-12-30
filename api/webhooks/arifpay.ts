@@ -1,6 +1,6 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { pool, reject, type ApiReq, type ApiRes } from "../_server.js";
-import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { buildWebhookEventKey, classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -34,7 +34,7 @@ export default async function handler(req: Req, res: ApiRes) {
   const sessionId = [payload.sessionId, payload.SessionId, payload.uuid, callbackData.sessionId, callbackData.SessionId, callbackData.uuid].find((value) => typeof value === "string") as string | undefined;
   const nonceValue = payload.nonce ?? callbackData.nonce;
   const nonce = typeof nonceValue === "string" ? nonceValue : "";
-  const eventKey = createHash("sha256").update(serialized).digest("hex");
+  const eventKey = buildWebhookEventKey(payload);
   const client = await pool.connect();
   let attempt: Record<string, unknown> | null = null;
 
