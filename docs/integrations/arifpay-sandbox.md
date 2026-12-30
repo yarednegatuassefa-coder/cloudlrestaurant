@@ -1,23 +1,24 @@
 # ArifPay sandbox C2B test
 
-This collection-backed test uses the sandbox simulator only. It does not use the Cloud L production API key, does not call the production gateway, and cannot mark a Cloud L order paid.
+This is a Postman-collection-backed simulator test. It uses only ArifPay's sandbox host and simulator key; it does not use Cloud L's production API key or production gateway.
 
-## Confirmed simulator contract
+## Confirmed sandbox contract
 
 - Base URL: `https://gateway.arifpay.org`
-- Sandbox key: `arif-sandbox-portal-key` (simulator key only)
+- Simulator key: `arif-sandbox-portal-key`
+- Fee header: `x-arifpay-fee-source: MERCHANT`
 - Session creation: `POST /api/sandbox/c2b/session`
-- Session-based M-Pesa transfer: `POST /api/sandbox/c2b/mpesa/transfer`
-- Required headers: `Content-Type: application/json`, `x-arifpay-key`, `x-arifpay-sim-mode`, and `x-arifpay-fee-source`
-- Simulator modes: `SUCCESS` and `FAIL`
-- Fee source in the supplied collection: `MERCHANT`
-- Test phones in the supplied collection: success `251700000000`; failure `251711111111`
-- Test amount: ETB 10
-- OTP simulator code for supported OTP flows: `123456`
+- M-Pesa session transfer: `POST /api/sandbox/c2b/mpesa/transfer`
+- Session creation and successful transfer use `x-arifpay-sim-mode: SUCCESS`.
+- The collection's failure case uses the M-Pesa failure test phone `251711111111` without a simulator-mode header.
+- M-Pesa success phone: `251700000000`; generic session-creation phone: `251911000000`.
+- Test amount: ETB 10.
+- Session-create body includes cancelUrl, phone, email, nonce, errorUrl, notifyUrl, successUrl, expireDate, amount, items and lang.
+- The collection extracts the session ID from `data.sessionId`, `data.uuid`, or top-level `sessionId`.
 
-The collection's session-create request includes cancelUrl, phone, email, nonce, errorUrl, notifyUrl, successUrl, expireDate, amount, items, and lang. Its Postman test script extracts session ID from `data.sessionId`, `data.uuid`, or top-level `sessionId`. The M-Pesa session transfer then submits sessionId and phoneNumber.
+The simulator's top-level collection description documents SUCCESS/FAIL modes and the test phone numbers. The session-create item documents the dedicated session route; the M-Pesa item documents the session-transfer route and request body.
 
-## Run the smoke test
+## Run
 
 Node.js 20 or newer:
 
@@ -26,10 +27,10 @@ ARIFPAY_SIM_MODE=SUCCESS node scripts/arifpay-sandbox-smoke.mjs
 ARIFPAY_SIM_MODE=FAIL node scripts/arifpay-sandbox-smoke.mjs
 ```
 
-The script defaults to the published simulator key. If ArifPay issues a different sandbox simulator key, supply it as `ARIFPAY_SANDBOX_API_KEY`. Never set that variable to a production merchant key.
+The script defaults to the published simulator key. If ArifPay supplies a different sandbox key, use `ARIFPAY_SANDBOX_API_KEY`. Never put a production merchant key in this variable.
 
-## Important boundary
+## Boundaries
 
-The supplied sandbox collection demonstrates simulator session creation and rail-specific transfer calls. It does not, by itself, prove that the sandbox session response contains a hosted checkout URL or that the production C2B webhook contract is identical. Therefore this smoke test deliberately captures the raw provider responses instead of treating a browser redirect or simulator response as production payment verification.
+The sandbox collection also includes dedicated notification probes at `/api/sandbox/c2b/notify/success` and `/api/sandbox/c2b/notify/failed`. Those are simulator probes, not evidence that the production C2B webhook uses the same authentication or payload contract. The collection's default notify URL is a local Postman inbox (`http://localhost:3000/api/sandbox/webhook-inbox`), not Cloud L's production webhook. The smoke script uses the same local-inbox convention and does not send test callbacks to Cloud L's production endpoint.
 
-Cloud L's production checkout remains on `POST /api/checkout/session` with the production merchant key. The sandbox route must not be substituted into the live adapter. The production webhook and server-to-server verification gates remain unchanged.
+The simulator's raw responses must be inspected before claiming the integration passes. This test does not mark any Cloud L order paid, alter the live adapter, or authorize production activation. The production adapter remains on the separate production hosted-checkout route and is not replaced with sandbox paths.
