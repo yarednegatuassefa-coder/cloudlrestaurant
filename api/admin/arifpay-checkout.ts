@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
-import { assertArifPayConfigured, createCheckoutSession, createNonce } from "../../lib/server/arifpay.mjs";
+import { assertArifPayConfigured, createCheckoutSession, createNonce, redactArifPaySensitiveData } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -88,7 +88,7 @@ export default async function handler(req: Req, res: ApiRes) {
     const created = await createCheckoutSession({ orderReference, phone, items, totalEtb, nonce });
     await pool.query(
       "UPDATE public.payment_attempts SET provider_session_id=$2,payment_url=$3,status='created',create_response=$4::jsonb,expires_at=$5,updated_at=now() WHERE id=$1 AND status='creating'",
-      [attemptId, created.sessionId, created.paymentUrl, JSON.stringify(created.response), created.expiresAt],
+      [attemptId, created.sessionId, created.paymentUrl, JSON.stringify(redactArifPaySensitiveData(created.response)), created.expiresAt],
     );
     await pool.query(
       "INSERT INTO public.order_events (order_id,actor_type,actor_label,event_type,message,customer_visible,metadata) VALUES ($1,'system','ArifPay','payment_provider_event','ArifPay checkout session created. Payment is not yet confirmed.',true,$2::jsonb)",
