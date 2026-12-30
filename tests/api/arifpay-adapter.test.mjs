@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
+import { buildVerifySessionPath, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -122,4 +122,10 @@ test("ArifPay canonical checkout-session response verifies without an undocument
   assert.equal(isVerifiedSuccess(fields, {
     sessionId: "session-123", nonce: "cl_nonce", amount: 275,
   }), true);
+});
+
+test("ArifPay session verification uses the production collection's GET query route", () => {
+  assert.equal(buildVerifySessionPath("session-123"), "/api/verify/transaction?uuid=session-123");
+  assert.equal(buildVerifySessionPath("session/id + 1"), "/api/verify/transaction?uuid=session%2Fid%20%2B%201");
+  assert.throws(() => buildVerifySessionPath(""), /session ID is required/);
 });
