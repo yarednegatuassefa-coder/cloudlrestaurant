@@ -69,10 +69,11 @@ export default async function handler(req: Req, res: ApiRes) {
         [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", fields.transactionId, JSON.stringify(redactArifPaySensitiveData(verification))],
       );
       if (verified && order.rows[0].payment_status !== "paid") {
+        const refundReviewRequired = requiresArifPayRefundReview(order.rows[0].status);
         await client.query("UPDATE public.orders SET payment_status='paid',payment_provider_verified_at=now(),updated_at=now() WHERE id=$1", [orderId]);
         await client.query(
-          "INSERT INTO public.order_events (order_id,actor_type,actor_label,event_type,message,customer_visible,metadata) VALUES ($1,'system','ArifPay','payment_verified','ArifPay independently verified the payment. Your order payment is confirmed.',true,$2::jsonb)",
-          [orderId, JSON.stringify({ provider: "arifpay", attemptId: attempt.id, transactionId: fields.transactionId, reconciliation: true })],
+          "INSERT INTO public.order_events (order_id,actor_type,actor_label,event_type,message,customer_visible,metadata) VALUES ($1,'system','ArifPay','payment_verified',$2,$3,$4::jsonb)",
+          [orderId, refundReviewRequired ? "ArifPay confirmed payment after the order was cancelled or declined. Refund review is required." : "ArifPay independently verified the payment. Your order payment is confirmed.", !refundReviewRequired, JSON.stringify({ provider: "arifpay", attemptId: attempt.id, transactionId: fields.transactionId, reconciliation: true, refundReviewRequired })],
         );
       } else if (verified) {
         await client.query(
