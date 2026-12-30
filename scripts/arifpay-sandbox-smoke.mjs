@@ -41,7 +41,7 @@ async function post(path, body, { simMode } = {}) {
       cfMitigated: response.headers.get("cf-mitigated"),
       date: response.headers.get("date"),
     };
-    const preview = raw.replace(/\\s+/g, " ").slice(0, 500);
+    const preview = raw.replace(/\s+/g, " ").slice(0, 500);
     throw new Error("ArifPay returned non-JSON HTTP " + response.status + " " + JSON.stringify(diagnosticHeaders) + ": " + preview);
   }
   if (!response.ok || payload?.error === true) {
