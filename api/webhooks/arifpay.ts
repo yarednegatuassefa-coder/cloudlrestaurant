@@ -115,7 +115,7 @@ export default async function handler(req: Req, res: ApiRes) {
         } else {
           await client.query(
             "UPDATE public.payment_attempts SET status='verification_pending',provider_status=$2,last_verification=$3::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
-            [attempt.id, fields.status || "UNMATCHED_ORDER", JSON.stringify({ verification, orderMismatch: true })],
+            [attempt.id, fields.status || "UNMATCHED_ORDER", JSON.stringify({ providerResponse: redactArifPaySensitiveData(verification), orderMismatch: true })],
           );
         }
       } else {
