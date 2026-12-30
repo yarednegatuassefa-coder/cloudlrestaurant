@@ -33,7 +33,7 @@ async function post(path, body, { simMode } = {}) {
   const raw = await response.text();
   let payload;
   try { payload = raw ? JSON.parse(raw) : {}; }
-  catch { throw new Error(`ArifPay returned non-JSON HTTP ${response.status}: ${raw.slice(0, 300)}`); }
+  catch (parseError) {\n    const preview = raw.slice(0, 300);\n    throw new Error(`ArifPay returned non-JSON HTTP ${response.status}: ${preview}`, { cause: parseError });\n  }
   if (!response.ok || payload?.error === true) {
     throw new Error(`ArifPay HTTP ${response.status}: ${String(payload?.msg || "request failed").slice(0, 240)}`);
   }
