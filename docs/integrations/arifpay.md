@@ -339,5 +339,17 @@ Feven confirmed:
 
 Operational constraints:
 - Cloud L currently deploys on Vercel Hobby, which does not provide fixed outbound IPs. Do not send a dynamic Vercel IP to ArifPay.
-- Vercel Static IPs require Pro or Enterprise and cost $100/month per project plus Private Data Transfer. Railway offers Static Outbound IPs on its Pro plan ($20/month base plan plus usage), which may be a lower-cost egress option. Cloud L already has a Railway `cloudl-geospatial-routing` project, but its `osrm-auth-gateway` service's latest deployment is currently FAILED; do not reuse it for payment traffic without a separate security/reliability review. A dedicated, isolated ArifPay egress service would be safer than mixing payment credentials into the routing gateway.
+- User has explicitly required a zero-additional-cost approach. Do not enable Vercel Static IPs (Pro/Enterprise feature) or Railway Static Outbound IPs (Pro-only feature), and do not deploy a paid egress service. Vercel Hobby uses dynamic outbound IPs and does not publish a fixed allowlist range. Railway Free provides $5/month compute credit but does not include Static Outbound IPs. Cloudflare dedicated egress IPs are Enterprise add-ons. Therefore, no verified free managed-hosting option currently satisfies ArifPay's static-IP requirement.
 - Do not change the active production API key, enable ArifPay for customers, apply the migration to production, or deploy a live integration until IP allowlisting and webhook delivery are verified.
+
+
+## Zero-additional-cost deployment constraint
+
+Cloud L has directed that this integration use free options only, with no paid hosting or networking upgrades.
+- Keep the current Vercel deployment and existing free resources; do not upgrade plans or create paid services.
+- Vercel Hobby outbound addresses are dynamic and Vercel does not publish a fixed range suitable for ArifPay allowlisting.
+- Railway Free includes $5/month usage credit, but Static Outbound IPs are restricted to Pro customers.
+- Cloudflare dedicated egress IPs require an Enterprise add-on.
+- Do not submit a local device IP, transient Vercel/Railway IP, generic shared cloud range, or fabricated address as a static server IP.
+- Ask ArifPay whether they can approve hosted C2B production access without source-IP allowlisting when merchant API-key authentication and the configured webhook secret are enforced, or whether they can provide a free provider-managed alternative / accept another documented control.
+- If ArifPay confirms static IP is non-negotiable, production hosted C2B remains blocked until Cloud L has a genuinely static IP from an existing no-additional-cost server/network. Do not represent dynamic egress as static.
