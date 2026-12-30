@@ -55,9 +55,14 @@ export default async function handler(req: Req, res: ApiRes) {
           );
         }
       } else {
+        const providerStatus = String(fields.paymentStatus || "UNCONFIRMED").toUpperCase();
+        const attemptStatus = ["FAILED", "BLOCKED"].includes(providerStatus) ? "failed"
+          : providerStatus === "CANCELLED" ? "cancelled"
+          : providerStatus === "INCOMPLETE" ? "expired"
+          : "pending";
         await client.query(
-          "UPDATE public.payment_attempts SET status='verification_pending',provider_status=$2,last_verification=$3::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
-          [attempt.id, fields.paymentStatus || "UNCONFIRMED", JSON.stringify(redactChapaSensitiveData(verification))],
+          "UPDATE public.payment_attempts SET status=$2,provider_status=$3,last_verification=$4::jsonb,updated_at=now() WHERE id=$1 AND status <> 'paid'",
+          [attempt.id, attemptStatus, providerStatus, JSON.stringify(redactChapaSensitiveData(verification))],
         );
       }
       await client.query("COMMIT");
