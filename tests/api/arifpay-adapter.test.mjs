@@ -40,7 +40,8 @@ test("ArifPay payment is not accepted without every independent verification mat
   assert.equal(isVerifiedSuccess(good, expected), true);
   assert.equal(isVerifiedSuccess({ ...good, amount: 276 }, expected), false);
   assert.equal(isVerifiedSuccess({ ...good, nonce: null }, expected), false);
-  assert.equal(isVerifiedSuccess({ ...good, currency: "" }, expected), false);
+  assert.equal(isVerifiedSuccess({ ...good, currency: "" }, expected), true);
+  assert.equal(isVerifiedSuccess({ ...good, currency: "USD" }, expected), false);
   assert.equal(isVerifiedSuccess({ ...good, status: "PENDING" }, expected), false);
   assert.equal(isVerifiedSuccess({ ...good, apiError: true }, expected), false);
 });
@@ -87,4 +88,14 @@ test("production gateway must be explicitly allowlisted from the provider-issued
   assert.throws(() => resolveArifPayGatewayConfig({
     ...input, baseUrl: "http://payments.merchant-gateway.example", allowedHosts: ["payments.merchant-gateway.example"],
   }), /clean HTTPS/);
+});
+
+test("ArifPay session verification may omit currency but rejects an explicit non-ETB currency", () => {
+  const expected = { sessionId: "session-123", nonce: "cl_nonce", amount: 275 };
+  const verified = {
+    apiError: false, sessionId: "session-123", nonce: "cl_nonce",
+    transactionId: "tx-123", status: "SUCCESS", amount: 275, currency: "",
+  };
+  assert.equal(isVerifiedSuccess(verified, expected), true);
+  assert.equal(isVerifiedSuccess({ ...verified, currency: "USD" }, expected), false);
 });
