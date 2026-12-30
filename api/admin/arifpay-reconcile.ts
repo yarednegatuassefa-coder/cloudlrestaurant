@@ -1,5 +1,5 @@
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
-import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, safeHttpsUrl, redactArifPaySensitiveData, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, extractVerificationFields, isOrderEligibleForPaymentConfirmation, isVerifiedSuccess, safeHttpsUrl, redactArifPaySensitiveData, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
