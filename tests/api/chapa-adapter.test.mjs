@@ -7,6 +7,7 @@ import {
   extractPaymentFields,
   isVerifiedPaymentSuccess,
   resolveChapaConfig,
+  redactChapaSensitiveData,
   verifyWebhookSignature,
   webhookModeMatches,
 } from "../../lib/server/chapa.mjs";
@@ -70,4 +71,22 @@ test("Chapa webhook mode must match the configured environment when supplied", (
   assert.equal(webhookModeMatches({ mode: "test" }, "test"), true);
   assert.equal(webhookModeMatches({ mode: "live" }, "test"), false);
   assert.equal(webhookModeMatches({}, "live"), true);
+});
+
+test("Chapa audit payload redaction removes customer and credential fields recursively", () => {
+  assert.deepEqual(redactChapaSensitiveData({
+    status: "success",
+    data: {
+      customer: { phone_number: "251911000000", email: "customer@example.com" },
+      merchant_reference: "CL0123456789ABCDEF01",
+      metadata: [{ authorization: "bearer-secret", amount: 10000 }],
+    },
+  }), {
+    status: "success",
+    data: {
+      customer: "[REDACTED]",
+      merchant_reference: "CL0123456789ABCDEF01",
+      metadata: [{ authorization: "[REDACTED]", amount: 10000 }],
+    },
+  });
 });
