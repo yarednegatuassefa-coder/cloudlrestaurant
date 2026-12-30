@@ -160,6 +160,14 @@ Implementation consequence:
 - Cloud L's dashboard API record is Active and lists Create-session, Cancel-session and Transaction-session permissions, with expiry 29 April 2027. This confirms dashboard state, not a successful live transaction or complete C2B approval.
 - Do not configure a guessed static egress IP for Vercel. First establish whether the C2B route actually enforces source-IP allowlisting.
 
+## Runtime configuration
+
+- Keep `ARIFPAY_ENABLED=false` until sandbox C2B success/failure, production endpoint, webhook authentication, and settlement are verified.
+- Sandbox: `ARIFPAY_ENV=sandbox`, `ARIFPAY_BASE_URL=https://gateway.arifpay.org`, and the sandbox key only.
+- Production: set `ARIFPAY_ENV=production`, the exact provider-issued `ARIFPAY_BASE_URL`, and `ARIFPAY_ALLOWED_HOSTS` to a comma-separated list containing the exact hostname(s) ArifPay has authorized. Production host validation intentionally has no guessed default.
+- Production additionally requires a high-entropy `ARIFPAY_WEBHOOK_TOKEN`, `ARIFPAY_LIVE_WEBHOOK_CONFIRMED=true`, and `ARIFPAY_SETTLEMENT_CONFIRMED=true`. Do not set these readiness gates until the corresponding provider facts are established.
+- Never place production credentials in source control, client-side variables, or the sandbox smoke-test environment.
+
 ## Dashboard observations — 2026-12-29
 
 Cloud L's dashboard shows API `Cloud L Restaurant – Production`, merchant Cloud L Trading PLC, status Active, permissions Create-session, Cancel-session and Transaction-session, and key expiry 29 April 2027.
