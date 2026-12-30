@@ -75,18 +75,18 @@ test("sandbox gateway is pinned to the published sandbox origin", () => {
 
 test("production gateway must be explicitly allowlisted from the provider-issued host", () => {
   const input = {
-    baseUrl: "https://payments.merchant-gateway.example", apiKey: "production-key-value",
+    baseUrl: "https://gateway.arifpay.net", apiKey: "production-key-value",
     environment: "production",
   };
   assert.throws(() => resolveArifPayGatewayConfig(input), /ARIFPAY_ALLOWED_HOSTS/);
   assert.equal(resolveArifPayGatewayConfig({
-    ...input, allowedHosts: ["payments.merchant-gateway.example"],
+    ...input, allowedHosts: ["gateway.arifpay.net"],
   }).baseUrl, input.baseUrl);
   assert.throws(() => resolveArifPayGatewayConfig({
     ...input, baseUrl: "https://gateway.arifpay.org", allowedHosts: ["gateway.arifpay.org"],
   }), /ARIFPAY_ALLOWED_HOSTS/);
   assert.throws(() => resolveArifPayGatewayConfig({
-    ...input, baseUrl: "http://payments.merchant-gateway.example", allowedHosts: ["payments.merchant-gateway.example"],
+    ...input, baseUrl: "http://gateway.arifpay.net", allowedHosts: ["gateway.arifpay.net"],
   }), /clean HTTPS/);
 });
 
