@@ -145,7 +145,8 @@ What the published materials establish:
 - The API Errors page says merchant `notifyUrl` webhooks are raw JSON (not the normal `{ error, msg, data }` response envelope).
 - ArifPay's Wallet-to-Bank documentation gives an example raw JSON notification containing `sessionId`, `nonce`, `totalAmount`, `transactionStatus`, `paymentMethod`, and nested `transaction.transactionId` / `transaction.transactionStatus`. It says to respond HTTP 200 and deduplicate using nonce or transaction ID. This payload example is documented on the W2B page; it is a useful reference but is not, by itself, proof that every C2B rail sends the identical schema.
 - The uploaded C2B production collection does not specify a webhook signature algorithm, signing header, shared-secret header, timestamp, or replay-verification scheme.
-- The dashboard's Secure your webhook page offers None / API key / Login token and says it adds a configured header to notifications, but it also explicitly says the displayed settings are sample-only and gateway delivery is not connected.
+- Feven clarified on 30 December 2026 that the webhook authentication header name and value must follow the API Key configuration in the ArifPay dashboard. Configure the header name and secret value under webhook security settings, and validate that exact header server-side.
+- A prior dashboard view displayed a warning that sample settings were not connected to gateway delivery. Feven's written clarification is not itself proof that live C2B delivery is enabled; verify a real authenticated production callback before setting the live-webhook readiness gate.
 
 Implementation consequence:
 - Do not treat the browser redirect or an unverified notification as proof of payment.
@@ -156,10 +157,11 @@ Implementation consequence:
 
 ## Production host and IP allowlisting — precise interpretation
 
-- The Production Postman collection sets `baseUrl` to `https://gateway.arifpay.net`, but its description says this is an example and the exact host must be confirmed with ArifPay / Prerequisites. Do not treat it as Cloud L's confirmed production host.
-- The current public Wallet-to-Bank documentation explicitly says that its production BASE_URL is issued on request with IP whitelisting and documents HTTP 403 `Invalid Ip for User`. This is evidence for that W2B flow only; it does not establish that hosted C2B checkout requires source-IP allowlisting.
-- The production collection separately says Card / International transfer URLs and B2C transfer URLs are provided at production go-live with IP whitelist. Those paths are not published in the collection.
-- The application now requires the exact provider-issued production hostname to be placed in both `ARIFPAY_BASE_URL` and the explicit `ARIFPAY_ALLOWED_HOSTS` environment allowlist. It does not silently assume `gateway.arifpay.net`. Sandbox remains pinned to `https://gateway.arifpay.org`.
+- Feven confirmed in the ArifPay technical WhatsApp group on 30 December 2026 that Cloud L's production hosted C2B gateway is `https://gateway.arifpay.net`.
+- Feven explicitly instructed Cloud L to provide its server's public static outbound IP address(es) from the company's official email to `daniel@arifpay.net` and `sina@arifpay.net` for production deposit-service IP whitelisting.
+- This is now a provider-specific instruction for Cloud L's production integration; do not generalize it to sandbox. The sandbox 403 investigation remains with ArifPay.
+- Configure production with `ARIFPAY_BASE_URL=https://gateway.arifpay.net` and `ARIFPAY_ALLOWED_HOSTS=gateway.arifpay.net`. Sandbox remains pinned to `https://gateway.arifpay.org`.
+- The production session verification documentation supplied by Feven is `https://developer.arifpay.net/docs/verify/session-id`; retain the current implementation route until the page's exact HTTP method and path are verified against the complete documentation. Do not infer an endpoint path from the documentation slug.
 - Cloud L's dashboard API record is Active and lists Create-session, Cancel-session and Transaction-session permissions, with expiry 29 April 2027. This confirms dashboard state, not a successful live transaction or complete C2B approval.
 - Do not configure a guessed static egress IP for Vercel. First establish whether the C2B route actually enforces source-IP allowlisting.
 
@@ -232,10 +234,10 @@ The Secure your webhook screen offers None, API key, and Login token verificatio
 
 These are not generic requests for more documentation; they are live-environment facts that cannot be established from the static collection alone:
 
-1. Confirm that Cloud L's active production key successfully authenticates against the collection's C2B host candidate `https://gateway.arifpay.net`.
+1. Obtain Cloud L's production server's static outbound IP address(es), then submit the official company-email whitelisting request to ArifPay and wait for confirmation.
 2. Confirm the actual C2B create-session response and verification response using a controlled test; the Postman test script contains candidate response field fallbacks but not a formal JSON schema.
 3. Confirm the exact C2B notification payload and whether a production callback-authentication header is active. Public docs establish raw JSON but do not define a C2B signature algorithm or header contract.
-4. Confirm whether C2B hosted checkout requires source-IP allowlisting for Cloud L. The explicit IP-whitelist statements in the collection apply to Card / International and B2C; the W2B page's statement is for W2B.
+4. Confirm that ArifPay has whitelisted every submitted Cloud L production egress IP and that the production C2B gateway accepts requests from the deployed application.
 5. Confirm Cloud L's settlement account and which payment methods are enabled on its merchant account; checkout collection says the gateway populates payment methods from the merchant account.
 
 No need to ask for the endpoint paths, create-session body fields, auth header, or verification paths again: these are now extracted above.
@@ -323,3 +325,19 @@ The gateway edge returned **HTTP 403** with a Cloudflare HTML “Attention Requi
 The isolated test sandbox has been stopped. No Cloud L production resources or credentials were touched.
 
 **Unblocking requirement:** ArifPay must enable API access from the automated test egress or provide an approved sandbox testing route / allowlisting procedure. Once access is restored, repeat checkout creation, session retrieval, payment completion, callback delivery, and independent verification. Do not weaken Cloudflare protections, spoof browser traffic, or switch to production credentials to bypass this block.
+
+
+## Provider clarification received — 30 December 2026
+
+Feven confirmed:
+- Production gateway: `https://gateway.arifpay.net`.
+- Session creation: use the production Create Checkout Session documentation.
+- Session verification: use the Verify Session ID documentation with the session ID.
+- Merchant authentication: `x-arifpay-key`.
+- Production IP whitelist: Cloud L must send all server public static outbound IPs from its official company email to `daniel@arifpay.net` and `sina@arifpay.net`.
+- Webhook authentication: configure the header name and secret value under API Key in the ArifPay dashboard; the Cloud L webhook must validate the configured header.
+
+Operational constraints:
+- Cloud L currently deploys on Vercel Hobby, which does not provide fixed outbound IPs. Do not send a dynamic Vercel IP to ArifPay.
+- Vercel Static IPs require Pro or Enterprise and are an additional paid networking feature. Evaluate the cost against a small dedicated egress service before committing to a hosting change.
+- Do not change the active production API key, enable ArifPay for customers, apply the migration to production, or deploy a live integration until IP allowlisting and webhook delivery are verified.
