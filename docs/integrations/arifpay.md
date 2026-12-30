@@ -96,7 +96,10 @@ For Cloud L's first release, prefer the hosted checkout session flow rather than
 
 All are present in the production collection and use `x-arifpay-key`:
 
-- By session ID:
+- Fetch the canonical checkout-session resource (used by Cloud L for independent verification):
+  `GET /api/checkout/session/{sessionId}`
+  The official ArifPay TypeScript SDK describes the returned session data with `uuid`, `nonce`, `totalAmount`, and nested `transaction.transactionId` / `transaction.transactionStatus`.
+- The production collection also exposes a separate verification endpoint by session ID:
   `GET /api/verify/transaction?uuid={sessionId}`
 - By nonce:
   `GET /api/checkout/getSessionByNonce/{nonce}`
