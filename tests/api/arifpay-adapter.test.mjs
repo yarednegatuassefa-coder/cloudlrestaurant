@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildVerifySessionPath, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
+import { buildVerifySessionPath, buildWebhookEventKey, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -138,4 +138,18 @@ test("ArifPay gateway rejects IPv4 and IPv6 literal hosts", () => {
   assert.throws(() => resolveArifPayGatewayConfig({
     ...base, baseUrl: "https://[::1]",
   }), /clean HTTPS gateway origin/);
+});
+
+test("ArifPay webhook event keys deduplicate semantically identical callbacks", () => {
+  const first = {
+    sessionId: "session-123", nonce: "cl_nonce", transactionStatus: "SUCCESS",
+    transaction: { transactionId: "tx-123" },
+  };
+  const reordered = {
+    transaction: { transactionId: "tx-123" }, transactionStatus: "SUCCESS",
+    nonce: "cl_nonce", sessionId: "session-123",
+  };
+  assert.equal(buildWebhookEventKey(first), buildWebhookEventKey(reordered));
+  assert.notEqual(buildWebhookEventKey(first), buildWebhookEventKey({ ...first, transactionStatus: "PENDING" }));
+  assert.notEqual(buildWebhookEventKey(first), buildWebhookEventKey({ ...first, transaction: { transactionId: "tx-456" } }));
 });
