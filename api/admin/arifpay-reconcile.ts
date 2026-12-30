@@ -57,7 +57,7 @@ export default async function handler(req: Req, res: ApiRes) {
     try {
       await client.query("BEGIN");
       const order = await client.query(
-        "SELECT id,payment_method,payment_status,total_etb FROM public.orders WHERE id=$1 FOR UPDATE",
+        "SELECT id,payment_method,payment_status,status,total_etb FROM public.orders WHERE id=$1 FOR UPDATE",
         [orderId],
       );
       if (!order.rowCount || order.rows[0].payment_method !== "arifpay_checkout" || Number(order.rows[0].total_etb) !== Number(attempt.expected_amount_etb)) {
