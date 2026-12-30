@@ -84,7 +84,10 @@ test("production gateway must be explicitly allowlisted from the provider-issued
   }).baseUrl, input.baseUrl);
   assert.throws(() => resolveArifPayGatewayConfig({
     ...input, baseUrl: "https://gateway.arifpay.org", allowedHosts: ["gateway.arifpay.org"],
-  }), /ARIFPAY_ALLOWED_HOSTS/);
+  }), /ArifPay-confirmed/);
+  assert.throws(() => resolveArifPayGatewayConfig({
+    ...input, baseUrl: "https://other-gateway.example", allowedHosts: ["other-gateway.example"],
+  }), /ArifPay-confirmed/);
   assert.throws(() => resolveArifPayGatewayConfig({
     ...input, baseUrl: "http://gateway.arifpay.net", allowedHosts: ["gateway.arifpay.net"],
   }), /clean HTTPS/);
