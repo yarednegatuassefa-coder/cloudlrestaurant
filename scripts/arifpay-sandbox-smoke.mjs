@@ -34,8 +34,15 @@ async function post(path, body, { simMode } = {}) {
   let payload;
   try { payload = raw ? JSON.parse(raw) : {}; }
   catch {
-    const preview = raw.slice(0, 300);
-    throw new Error("ArifPay returned non-JSON HTTP " + response.status + ": " + preview);
+    const diagnosticHeaders = {
+      contentType: response.headers.get("content-type"),
+      server: response.headers.get("server"),
+      cfRay: response.headers.get("cf-ray"),
+      cfMitigated: response.headers.get("cf-mitigated"),
+      date: response.headers.get("date"),
+    };
+    const preview = raw.replace(/\\s+/g, " ").slice(0, 500);
+    throw new Error("ArifPay returned non-JSON HTTP " + response.status + " " + JSON.stringify(diagnosticHeaders) + ": " + preview);
   }
   if (!response.ok || payload?.error === true) {
     const message = payload && payload.msg ? String(payload.msg) : "request failed";
