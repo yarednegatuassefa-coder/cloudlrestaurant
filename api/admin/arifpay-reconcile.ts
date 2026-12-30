@@ -60,7 +60,7 @@ export default async function handler(req: Req, res: ApiRes) {
         "SELECT id,payment_method,payment_status,status,total_etb FROM public.orders WHERE id=$1 FOR UPDATE",
         [orderId],
       );
-      if (!order.rowCount || order.rows[0].payment_method !== "arifpay_checkout" || Number(order.rows[0].total_etb) !== Number(attempt.expected_amount_etb)) {
+      if (!order.rowCount || !isOrderEligibleForPaymentConfirmation(order.rows[0], attempt.expected_amount_etb)) {
         await client.query("ROLLBACK");
         return reject(res, 409, "Order/payment attempt no longer matches the provider amount.");
       }
