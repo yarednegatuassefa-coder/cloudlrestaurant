@@ -99,3 +99,24 @@ test("ArifPay session verification may omit currency but rejects an explicit non
   assert.equal(isVerifiedSuccess(verified, expected), true);
   assert.equal(isVerifiedSuccess({ ...verified, currency: "USD" }, expected), false);
 });
+
+test("ArifPay canonical checkout-session response verifies without an undocumented currency field", () => {
+  const payload = {
+    error: false,
+    msg: "Success",
+    data: {
+      uuid: "session-123",
+      nonce: "cl_nonce",
+      totalAmount: 275,
+      transaction: {
+        transactionId: "tx-123",
+        transactionStatus: "SUCCESS",
+        paymentType: "TELEBIRR_USSD",
+      },
+    },
+  };
+  const fields = extractVerificationFields(payload);
+  assert.equal(isVerifiedSuccess(fields, {
+    sessionId: "session-123", nonce: "cl_nonce", amount: 275,
+  }), true);
+});
