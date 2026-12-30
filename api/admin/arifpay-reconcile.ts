@@ -1,5 +1,5 @@
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
-import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, safeHttpsUrl, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
+import { classifyVerificationAttempt, extractVerificationFields, isVerifiedSuccess, safeHttpsUrl, redactArifPaySensitiveData, verifyCheckoutByNonce, verifyCheckoutSession } from "../../lib/server/arifpay.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -31,7 +31,7 @@ export default async function handler(req: Req, res: ApiRes) {
       if (typeof nonceFields.sessionId !== "string" || !nonceFields.sessionId) {
         await pool.query(
           "UPDATE public.payment_attempts SET status='verification_pending',last_verification=$2::jsonb,updated_at=now() WHERE id=$1",
-          [attempt.id, JSON.stringify(nonceLookup)],
+          [attempt.id, JSON.stringify(redactArifPaySensitiveData(nonceLookup))],
         );
         return res.status(200).json({ verified: false, state: "nonce_lookup_inconclusive" });
       }
@@ -66,7 +66,7 @@ export default async function handler(req: Req, res: ApiRes) {
       }
       await client.query(
         "UPDATE public.payment_attempts SET status=$2,provider_status=$3,provider_transaction_id=$4,last_verification=$5::jsonb,verified_at=CASE WHEN $2='paid' THEN now() ELSE verified_at END,updated_at=now() WHERE id=$1",
-        [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", fields.transactionId, JSON.stringify(verification)],
+        [attempt.id, attemptStatus, fields.status || "UNCONFIRMED", fields.transactionId, JSON.stringify(redactArifPaySensitiveData(verification))],
       );
       if (verified && order.rows[0].payment_status !== "paid") {
         await client.query("UPDATE public.orders SET payment_status='paid',payment_provider_verified_at=now(),updated_at=now() WHERE id=$1", [orderId]);
