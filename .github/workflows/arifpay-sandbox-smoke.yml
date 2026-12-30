@@ -1,0 +1,40 @@
+name: ArifPay Sandbox Smoke
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/arifpay-sandbox-smoke.mjs'
+      - 'docs/integrations/arifpay-sandbox.md'
+      - '.github/workflows/arifpay-sandbox-smoke.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox-success:
+    name: ArifPay sandbox SUCCESS scenario
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run sandbox C2B M-Pesa success simulation
+        env:
+          ARIFPAY_SIM_MODE: SUCCESS
+        run: node scripts/arifpay-sandbox-smoke.mjs
+
+  sandbox-failure:
+    name: ArifPay sandbox FAIL scenario
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run sandbox C2B M-Pesa failure simulation
+        env:
+          ARIFPAY_SIM_MODE: FAIL
+        run: node scripts/arifpay-sandbox-smoke.mjs
