@@ -1,5 +1,5 @@
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
-import { extractPaymentFields, isVerifiedPaymentSuccess, redactChapaSensitiveData, verifyPayment } from "../../lib/server/chapa.mjs";
+import { assertChapaConfigured, extractPaymentFields, isVerifiedPaymentSuccess, redactChapaSensitiveData, verifyPayment } from "../../lib/server/chapa.mjs";
 
 type Req = ApiReq & { body?: unknown };
 
@@ -10,6 +10,7 @@ export default async function handler(req: Req, res: ApiRes) {
   if (!isAllowedOrigin(req)) return reject(res, 403, "This request is not allowed.");
   if (!validSession(req)) return reject(res, 401, "Staff login required.");
   if (!process.env.DATABASE_URL) return reject(res, 503, "Order service is not configured.");
+  try { assertChapaConfigured(); } catch { return reject(res, 503, "Chapa is not configured or enabled for this environment."); }
 
   const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body as Record<string, unknown> : {};
   const orderId = typeof body.orderId === "string" ? body.orderId : "";
