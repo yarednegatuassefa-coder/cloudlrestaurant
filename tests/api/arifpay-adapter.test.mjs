@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildVerifySessionPath, buildWebhookEventKey, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
+import { buildVerifySessionPath, buildWebhookEventKey, classifyVerificationAttempt, createNonce, extractVerificationFields, isVerifiedSuccess, resolveArifPayGatewayConfig, resolveArifPayWebhookHeaderName, safeHttpsUrl } from "../../lib/server/arifpay.mjs";
 
 test("ArifPay nonce is unique, opaque, and URL-safe", () => {
   const first = createNonce();
@@ -152,4 +152,12 @@ test("ArifPay webhook event keys deduplicate semantically identical callbacks", 
   assert.equal(buildWebhookEventKey(first), buildWebhookEventKey(reordered));
   assert.notEqual(buildWebhookEventKey(first), buildWebhookEventKey({ ...first, transactionStatus: "PENDING" }));
   assert.notEqual(buildWebhookEventKey(first), buildWebhookEventKey({ ...first, transaction: { transactionId: "tx-456" } }));
+});
+
+test("ArifPay webhook authentication header name is configurable and validated", () => {
+  assert.equal(resolveArifPayWebhookHeaderName("X-CloudL-ArifPay-Token"), "x-cloudl-arifpay-token");
+  assert.equal(resolveArifPayWebhookHeaderName(" X-Custom-Key "), "x-custom-key");
+  assert.equal(resolveArifPayWebhookHeaderName(""), null);
+  assert.equal(resolveArifPayWebhookHeaderName("bad header"), null);
+  assert.equal(resolveArifPayWebhookHeaderName("x-test\\r\\nInjected: yes"), null);
 });
