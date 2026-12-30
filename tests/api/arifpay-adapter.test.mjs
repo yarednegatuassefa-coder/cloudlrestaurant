@@ -177,7 +177,7 @@ test("ArifPay audit data redacts customer and credential fields recursively", ()
 
 
 test("ArifPay cannot confirm payment for cancelled or declined orders", async () => {
-  const { isOrderEligibleForPaymentConfirmation } = await import("../../lib/server/arifpay.mjs");
+  const { isOrderEligibleForPaymentConfirmation, requiresArifPayRefundReview } = await import("../../lib/server/arifpay.mjs");
   const base = { payment_method: "arifpay_checkout", status: "confirmed", total_etb: 275 };
   assert.equal(isOrderEligibleForPaymentConfirmation(base, 275), true);
   assert.equal(isOrderEligibleForPaymentConfirmation({ ...base, status: "cancelled" }, 275), false);
