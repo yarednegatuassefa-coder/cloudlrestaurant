@@ -90,8 +90,7 @@ export default async function handler(req: Req, res: ApiRes) {
           "SELECT id,payment_method,payment_status,status,total_etb FROM public.orders WHERE id=$1 FOR UPDATE",
           [attempt.order_id],
         );
-        if (locked.rowCount && locked.rows[0].payment_method === "arifpay_checkout"
-          && Number(locked.rows[0].total_etb) === expected.amount) {
+        if (locked.rowCount && isOrderEligibleForPaymentConfirmation(locked.rows[0], expected.amount)) {
           await client.query(
             "UPDATE public.payment_attempts SET status='paid',provider_transaction_id=$2,provider_status=$3,last_verification=$4::jsonb,verified_at=now(),updated_at=now() WHERE id=$1",
             [attempt.id, fields.transactionId, fields.status, JSON.stringify(redactArifPaySensitiveData(verification))],
