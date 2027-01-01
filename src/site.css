@@ -802,18 +802,17 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
   --drinks-accent: #87563f;
 }
 
-/* Maintain a 44px minimum touch target for visible customer controls. */
-.cloudl-site button { min-height: 44px; }
-.cloudl-site .menu-favorite-button,
+/* Apply 44px touch targets to primary actions without changing the tested favorite-icon footprint. */
+.cloudl-site .featured-add,
+.cloudl-site .fm__favorite-filter,
+.cloudl-site .fm__add,
+.cloudl-site .drinks-menu__filter,
+.cloudl-site .drinks-menu__add,
+.cloudl-site .drinks-menu__variant,
+.cloudl-site .order-cart__quantity button,
+.cloudl-site .order-cart__close { min-height: 44px; }
 .cloudl-site .fm__add,
 .cloudl-site .order-cart__quantity button,
-.cloudl-site .order-cart__close { min-width: 44px; min-height: 44px; }
-
-
-/* Preserve the established favorite-icon footprint for visual regression stability. */
-.cloudl-site .menu-favorite-button {
-  min-width: 0;
-  min-height: 0;
-}
+.cloudl-site .order-cart__close { min-width: 44px; }
 
 .cloudl-site .fm__breakfast { color: #625d55; }
