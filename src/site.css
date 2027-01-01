@@ -808,3 +808,17 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 .cloudl-site .fm__add,
 .cloudl-site .order-cart__quantity button,
 .cloudl-site .order-cart__close { min-width: 44px; min-height: 44px; }
+
+
+/* Preserve the tested 35px favorite icon while expanding its transparent hit area. */
+.cloudl-site .menu-favorite-button {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+.cloudl-site .menu-favorite-button::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
