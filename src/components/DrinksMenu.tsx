@@ -430,7 +430,7 @@ export default function DrinksMenu({
                                         type="button"
                                         onClick={() => addItem(item)}
                                         disabled={selectedSoldOut}
-                                        aria-label={selectedSoldOut ? `${item.name}${variant ? ` ${variant.size}` : ""} sold out` : `Add ${item.name}${variant ? ` ${variant.size}` : ""} to order`}
+                                        aria-label={selectedSoldOut ? `Sold out: ${item.name}${variant ? ` ${variant.size}` : ""}` : `Add to order: ${item.name}${variant ? ` ${variant.size}` : ""}`}
                                       >
                                         {selectedSoldOut ? "Sold out" : "Add to order"}
                                       </button>
