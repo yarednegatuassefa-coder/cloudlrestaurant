@@ -763,3 +763,60 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 @media(max-width:900px){.cloudl-site .hero-content{grid-template-columns:1fr  .85fr;gap:30px;padding-inline:5vw}.cloudl-site .hero-copy h1{font-size:clamp(52px,8vw,82px)}.cloudl-site .hero-food{height:420px}}
 @media(max-width:680px){.cloudl-site .site-nav{padding:14px 18px}.cloudl-site .site-brand img{width:116px}.cloudl-site .hero-content{min-height:auto;grid-template-columns:1fr;padding:64px 22px 72px;gap:42px}.cloudl-site .hero-copy h1{font-size:clamp(58px,15vw,84px)}.cloudl-site .hero-lede{font-size:14px;margin-top:23px}.cloudl-site .hero-proof{margin-top:28px;gap:12px}.cloudl-site .hero-proof span{padding:0 10px;font-size:8px}.cloudl-site .hero-visual{margin-inline:8px 0}.cloudl-site .hero-food{height:390px}.cloudl-site .story-section{grid-template-columns:1fr;padding-block:72px;gap:28px}.cloudl-site .story-photo-wrap img{height:300px}.cloudl-site .shortlist-heading{align-items:flex-start;gap:22px;flex-direction:column}.cloudl-site .featured-grid{grid-template-columns:1fr}.cloudl-site .featured-photo img{height:280px}.cloudl-site .menu-intro{align-items:flex-start;flex-direction:column;gap:18px;padding-block:72px 28px}.cloudl-site .visit-inner{grid-template-columns:1fr;padding-bottom:56px}.cloudl-site .visit-meta p{grid-template-columns:1fr;gap:5px}.cloudl-site .visit-card{padding:26px}.cloudl-site .site-footer{padding:22px;gap:12px;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.cloudl-site .featured-photo img{transition:none}}
+
+
+/* Cloud L checkout refinement — readable progress, reliable focus and touch ergonomics. */
+.order-cart-panel{overscroll-behavior:contain;scrollbar-gutter:stable}
+.checkout-progress{gap:9px;margin-bottom:18px}
+.checkout-progress li{font-size:9px;line-height:1.35}
+.checkout-progress li span{width:22px;height:22px;font-size:9px;font-weight:700}
+.checkout-progress li.is-current strong{color:#513b30}
+.checkout-label input:focus-visible,.checkout-label textarea:focus-visible{outline:2px solid #a8664d;outline-offset:2px;border-color:#a8664d;box-shadow:0 0 0 3px #a8664d20}
+.checkout-choice label{min-height:54px;border-radius:3px}
+.checkout-choice label:focus-within{outline:2px solid #a8664d;outline-offset:2px}
+.checkout-choice label.is-selected{border-color:#a8664d;background:#fffaf2;box-shadow:inset 3px 0 #a8664d}
+.order-cart__quantity button{width:34px;height:34px;border-radius:3px}
+.order-cart__close{flex:0 0 40px;width:40px;height:40px;border-radius:3px}
+.checkout-primary:focus-visible,.checkout-back:focus-visible,.order-cart__quantity button:focus-visible,.order-cart__close:focus-visible{outline:3px solid #a8664d;outline-offset:3px}
+@media(max-width:680px){
+  .order-cart-panel{right:8px;bottom:72px;left:8px;width:auto;max-height:min(72vh,calc(100dvh - 92px));padding:18px}
+  .order-cart__header h2{font-size:27px}
+  .checkout-progress{gap:5px}
+  .checkout-progress li{font-size:8px}
+  .checkout-choice label{min-height:58px;padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .checkout-progress li,.checkout-choice label,.order-cart__quantity button{transition:none}
+}
+
+
+/* Accessibility remediation from live WCAG 2.1 AA audit. */
+.cloudl-site .menu-intro > p { color: #62625d; }
+.cloudl-site .fm__favorites-note,
+.cloudl-site .fm__item-name > span,
+.cloudl-site .fm__price small { color: #625d55; }
+.cloudl-site .fm__amharic { color: #875239; }
+.cloudl-site .fm__description { color: #625b53; }
+.cloudl-site .drinks-menu {
+  --drinks-muted: #625e59;
+  --drinks-accent: #87563f;
+}
+
+/* Apply 44px touch targets to primary actions without changing the tested favorite-icon footprint. */
+.cloudl-site .featured-add,
+.cloudl-site .fm__favorite-filter,
+.cloudl-site .fm__add,
+.cloudl-site .drinks-menu__filter,
+.cloudl-site .drinks-menu__add,
+.cloudl-site .drinks-menu__variant,
+.cloudl-site .order-cart__quantity button,
+.cloudl-site .order-cart__close { min-height: 44px; }
+.cloudl-site .fm__add,
+.cloudl-site .order-cart__quantity button,
+.cloudl-site .order-cart__close { min-width: 44px; }
+
+.cloudl-site .fm__breakfast { color: #625d55; }
+
+
+/* Keep favorite state changes deterministic for the visual regression contract. */
+.cloudl-site .menu-favorite-button { transition: none; }
