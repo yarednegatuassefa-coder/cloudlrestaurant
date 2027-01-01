@@ -1,0 +1,1 @@
+The previous 29 MB standalone menu snapshot (reference/menu-digital-standalone.html) was removed from git history-forward to slim the repository from ~38 MB to ~9 MB. Regenerate it locally from the live menu if needed; do not commit large standalone snapshots.

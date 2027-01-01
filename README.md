@@ -2,6 +2,8 @@
 
 Cloud L is a customer-facing restaurant ordering and operations application for **Cloud L Trading P.L.C.** in Kebena, Addis Ababa, Ethiopia. It combines an English/Amharic menu and guest ordering experience with order tracking and staff-side order management.
 
+🌐 **Live demo:** https://cloudlrestaurant.vercel.app
+
 ## Product capabilities
 
 ### Customer experience
