@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { pool, isAllowedOrigin, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
+import { assertArifPayConfigured } from "../../lib/server/arifpay.mjs";
 
 const fieldLimits: Record<string, number> = { label: 120, bank_name: 120, recipient_name: 120, phone_number: 40, account_number: 80, merchant_id: 80, instructions: 1000 };
 const mutable = Object.keys(fieldLimits);
@@ -95,6 +96,16 @@ export default async function handler(req: Req, res: ApiRes) {
     let action: "edit" | "toggle";
     if (body.action === "toggle") {
       if (typeof body.is_enabled !== "boolean") { await client.query("ROLLBACK"); return reject(res, 400, "is_enabled must be true or false."); }
+      if (body.id === "arifpay_checkout" && body.is_enabled === true) {
+        if (process.env.ARIFPAY_ENV !== "production") {
+          await client.query("ROLLBACK");
+          return reject(res, 409, "Customer-facing ArifPay checkout can only be enabled against the production gateway.");
+        }
+        try { assertArifPayConfigured(); } catch {
+          await client.query("ROLLBACK");
+          return reject(res, 409, "ArifPay cannot be enabled until production credentials, settlement, and authenticated live webhook delivery are configured and confirmed.");
+        }
+      }
       action = "toggle";
       const result = await client.query("UPDATE public.payment_methods SET is_enabled=$2,updated_at=now() WHERE id=$1 RETURNING *", [body.id, body.is_enabled]); after = result.rows[0];
     } else {

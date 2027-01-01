@@ -30,6 +30,8 @@ jobs:
         run: npm run harness:check
       - name: Lint
         run: npm run lint
+      - name: Server API TypeScript check
+        run: npm run typecheck:api
       - name: API tests
         run: npm run test:api
       - name: Production build

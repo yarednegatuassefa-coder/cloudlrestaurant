@@ -6,7 +6,7 @@ import {
   type FormEvent,
 } from "react";
 
-type PaymentType = "cash" | "manual_transfer";
+type PaymentType = "cash" | "manual_transfer" | "online_payment";
 type Method = {
   id: string;
   label: string;
@@ -227,9 +227,9 @@ export default function StaffPaymentSettings() {
   async function toggle(method: Method) {
     const enabling = !method.is_enabled;
     const action = enabling ? "Enable" : "Disable";
-    const message = enabling
-      ? "Confirm that the bank/institution, recipient, account/phone/merchant ID, instructions, and optional QR are correct and belong to Cloud L."
-      : "New customers will no longer be able to select it; existing orders keep their saved details.";
+    const message = method.payment_type === "online_payment"
+      ? (enabling ? "This exposes ArifPay at customer checkout. Enable only after sandbox lifecycle tests pass and Cloud L production host, key, settlement, callback verification, and monitoring are validated." : "New customers will no longer be able to select ArifPay; existing orders and payment attempts remain unchanged.")
+      : (enabling ? "Confirm that the bank/institution, recipient, account/phone/merchant ID, instructions, and optional QR are correct and belong to Cloud L." : "New customers will no longer be able to select it; existing orders keep their saved details.");
     if (!window.confirm(`${action} “${method.label}” for customers? ${message}`)) return;
 
     setBusy(true);
@@ -274,6 +274,7 @@ export default function StaffPaymentSettings() {
   }
 
   const manualMethods = methods.filter((method) => method.payment_type === "manual_transfer");
+  const onlineMethods = methods.filter((method) => method.payment_type === "online_payment");
 
   return (
     <section className="payment-settings">
@@ -298,6 +299,19 @@ export default function StaffPaymentSettings() {
         these receiving details as well as order operations. There is no separate role for
         payment settings; access must be limited to owner-authorized staff only.
       </p>
+      {onlineMethods.length > 0 && <section className="payment-settings__list" aria-label="Online payment providers">
+        {onlineMethods.map((method) => <article className="payment-setting" key={method.id}>
+          <div>
+            <span className={method.is_enabled ? "payment-setting__state is-on" : "payment-setting__state"}>{method.is_enabled ? "Enabled for customers" : "Disabled · safe default"}</span>
+            <h3>{method.label}</h3>
+            <p>Hosted online checkout. Payment is confirmed only after independent server-side verification.</p>
+            <small>Keep disabled until sandbox tests pass and production credentials, settlement configuration, and callback verification have been validated.</small>
+          </div>
+          <div className="payment-setting__actions">
+            <button type="button" onClick={() => void toggle(method)} disabled={busy}>{method.is_enabled ? "Disable" : "Enable after validation"}</button>
+          </div>
+        </article>)}
+      </section>}
       {error && <p className="checkout-error" role="alert">{error}</p>}
 
       {loading ? (
