@@ -788,3 +788,23 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 @media(prefers-reduced-motion:reduce){
   .checkout-progress li,.checkout-choice label,.order-cart__quantity button{transition:none}
 }
+
+
+/* Accessibility remediation from live WCAG 2.1 AA audit. */
+.cloudl-site .menu-intro > p { color: #62625d; }
+.cloudl-site .fm__favorites-note,
+.cloudl-site .fm__item-name > span,
+.cloudl-site .fm__price small { color: #625d55; }
+.cloudl-site .fm__amharic { color: #875239; }
+.cloudl-site .fm__description { color: #625b53; }
+.cloudl-site .drinks-menu {
+  --drinks-muted: #625e59;
+  --drinks-accent: #87563f;
+}
+
+/* Maintain a 44px minimum touch target for visible customer controls. */
+.cloudl-site button { min-height: 44px; }
+.cloudl-site .menu-favorite-button,
+.cloudl-site .fm__add,
+.cloudl-site .order-cart__quantity button,
+.cloudl-site .order-cart__close { min-width: 44px; min-height: 44px; }
