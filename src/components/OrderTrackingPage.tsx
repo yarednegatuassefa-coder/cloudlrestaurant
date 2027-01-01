@@ -5,7 +5,7 @@ type Event = { at: string; status: string | null; message: string };
 type PaymentSnapshot = {
   id: string;
   label: string;
-  payment_type: "cash" | "manual_transfer";
+  payment_type: "cash" | "manual_transfer" | "online_payment";
   bank_name?: string | null;
   recipient_name?: string | null;
   phone_number?: string | null;
@@ -29,6 +29,8 @@ type Order = {
   fulfillment: string;
   payment_method: string;
   payment_status: string;
+  arifpay_payment_url?: string | null;
+  chapa_payment_url?: string | null;
   payment_destination_snapshot?: PaymentSnapshot | null;
   subtotal_etb: number;
   delivery_fee_etb: number | null;
@@ -326,9 +328,27 @@ export default function OrderTrackingPage({ token, onReorder, onEditOrder }: Pro
               {paymentMessage && <p role="status" className="tracking-muted">{paymentMessage}</p>}
             </form>}
           </section>}
+          {order.payment_method === "arifpay_checkout" && order.status === "confirmed" && order.payment_status !== "paid" && <section className="telebirr-card payment-instructions">
+            <p className="tracking-eyebrow">SECURE ONLINE PAYMENT · ARIFPAY</p>
+            <h2>Pay the confirmed amount</h2>
+            <p>Confirmed total: <strong>{order.total_etb === null ? "—" : money(order.total_etb) + " ETB"}</strong>. You will complete payment on ArifPay's hosted payment page.</p>
+            {order.arifpay_payment_url
+              ? <a className="tracking-submit" href={order.arifpay_payment_url} target="_blank" rel="noreferrer">Continue to secure payment ↗</a>
+              : <p className="tracking-payment-hold">Cloud L is preparing your secure payment session. Refresh this page shortly.</p>}
+            <p className="telebirr-note">Your order is not paid until ArifPay confirms the transaction. Do not send payment to a personal account.</p>
+          </section>}
+          {order.payment_method === "chapa_checkout" && order.status === "confirmed" && order.payment_status !== "paid" && <section className="telebirr-card payment-instructions">
+            <p className="tracking-eyebrow">SECURE ONLINE PAYMENT · CHAPA</p>
+            <h2>Pay the confirmed amount</h2>
+            <p>Confirmed total: <strong>{order.total_etb === null ? "—" : money(order.total_etb) + " ETB"}</strong>. You will complete payment on Chapa's hosted payment page.</p>
+            {order.chapa_payment_url
+              ? <a className="tracking-submit" href={order.chapa_payment_url} target="_blank" rel="noreferrer">Continue to secure payment ↗</a>
+              : <p className="tracking-payment-hold">Cloud L is preparing your secure payment session. Refresh this page shortly.</p>}
+            <p className="telebirr-note">Your order is not paid until Chapa confirms the transaction. Do not send payment to a personal account.</p>
+          </section>}
           {manualTransferPending && <p className="tracking-payment-hold">Please wait for Cloud L to confirm your order and exact total before transferring. No payment instructions are available yet.</p>}
           {order.payment_status === "submitted" && isManual && <p className="tracking-payment-hold">Your transfer reference has been submitted. Cloud L staff will verify it manually.</p>}
-          {order.payment_status === "paid" && <p className="tracking-payment-hold">Your payment has been verified by Cloud L staff. Payment status is separate from your order’s preparation status.</p>}
+          {order.payment_status === "paid" && <p className="tracking-payment-hold">{order.payment_method === "arifpay_checkout" ? "ArifPay has independently confirmed your payment. Payment status is separate from your order’s preparation status." : order.payment_method === "chapa_checkout" ? "Chapa has independently confirmed your payment. Payment status is separate from your order’s preparation status." : "Your payment has been verified by Cloud L staff. Payment status is separate from your order’s preparation status."}</p>}
           <section className="tracking-feedback" aria-labelledby="tracking-sms-preferences-title">
             <h2 id="tracking-sms-preferences-title">SMS preferences</h2>
             <p>Manage order updates separately from optional offers and loyalty messages. You can change these settings at any time.</p>

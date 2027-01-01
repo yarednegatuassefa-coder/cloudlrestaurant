@@ -1,4 +1,4 @@
-import { pool, reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
+import { reject, validSession, type ApiReq, type ApiRes } from "../_server.js";
 
 type ReadOnlyTool = {
   name: string;
