@@ -15,3 +15,9 @@ Mobile-first hospitality commerce. The experience should make menu discovery, cu
 
 ## Evaluation
 Measure mobile menu-to-order completion, checkout failure and retry rates, duplicate submissions, order-tracking comprehension, accessibility and real-device performance. Use synthetic accounts/orders for browser review. No production orders, payment calls, customer-data exports or deployment are part of design work.
+
+## Tool selection
+- Use **Hallmark** and **Taste Skill** for public landing-page/brand-site work; preserve real menu, pricing, delivery and checkout content/wiring.
+- Use **Impeccable** for responsive/accessibility critique and **Emil Kowalski** for purposeful interaction polish.
+- Use **GSAP** only for a campaign/marketing sequence with a clear narrative benefit; never to decorate checkout or suggest payment/order success.
+- Do not install affectUI in the customer app unless an actual agent-operations interface is part of the product scope.
