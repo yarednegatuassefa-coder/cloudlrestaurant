@@ -818,7 +818,5 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;font-weight:inherit}
 .cloudl-site .fm__breakfast { color: #625d55; }
 
 
-/* Keep favorite-state color changes immediate so the glyph does not rasterize mid-transition. */
-.cloudl-site .menu-favorite-button {
-  transition: background .16s, border-color .16s, transform .16s;
-}
+/* Keep favorite state changes deterministic for the visual regression contract. */
+.cloudl-site .menu-favorite-button { transition: none; }
